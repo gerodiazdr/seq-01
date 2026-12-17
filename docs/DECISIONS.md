@@ -87,3 +87,16 @@ Registro de decisiones donde el spec deja margen o donde elegí algo distinto. U
 - **D-063 · Qué no se deshace.** Tempo, swing y el pattern que suena se guardan pero no entran en el undo.
 - **D-064 · Controles del pattern.** Renombrar: doble click en un slot o click en el nombre. Largo: click (+1, de 8 vuelve a 1) y Shift+click (−1). Grilla: click cicla 1/8 → 1/16 → 1/32 → 1/16T.
 - **D-065 · Grupo en silencio.** Editar o grabar en un grupo que no suena lo pone a tocar el slot editado.
+
+## Fase 4 · FM4 y modo KEYS
+
+- **D-066 · Núcleo DSP compartido.** El DSP de los sintes es TypeScript puro (`synth/dsp`, `fm4core.ts`), testeado en Node; el worklet solo lo envuelve. Se carga con `?worker&url`: Vite lo empaqueta con sus imports en un archivo autocontenido.
+- **D-067 · Parámetros por mensaje.** Los ~70 parámetros de FM4 viajan como un array por el `port` (no como AudioParams); el núcleo los aplica cada 16 muestras.
+- **D-068 · Páginas de FM4.** Cada operador tiene 12 parámetros, así que OSC A–D se parten en dos páginas (OSC A, OSC A 2…). Key track va en ALGO para que FILTER entre en una página.
+- **D-069 · Nivel de operador cuadrático.** 50 % = −12 dB: más control en niveles bajos de modulación.
+- **D-070 · Robo de voz sin clicks.** La voz robada conserva su fase y sus envolventes arrancan desde el valor actual.
+- **D-071 · Tablas sin aliasing.** Además de los parciales elegidos, se baja la cantidad según la frecuencia para no pasar Nyquist.
+- **D-072 · Sintes en los pads.** Un pad de sinte toca la nota raíz mientras se mantiene (noteOn al apretar, noteOff al soltar). En el secuenciador el noteOff sale del largo del evento.
+- **D-073 · Stop.** Al parar el transporte los sintes descartan lo programado y sueltan todas las notas (también las sostenidas a mano).
+- **D-074 · KEYS.** Octava 3 = C3 (60); A–' cubre de C a F de la octava siguiente. La nota se fija en el keydown, así que cambiar de octava con teclas apretadas no deja notas colgadas. La grabación cuantiza el inicio y guarda el largo real.
+- **D-075 · Volumen de FM4.** Cada preset ajusta su `volume` (página ALGO): con una nota, pican entre −14 y −4 dBFS.
