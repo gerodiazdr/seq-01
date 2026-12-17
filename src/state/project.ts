@@ -6,7 +6,7 @@ import { TapTempo } from '../input/tapTempo';
 import { soundFromKit, soundFromModel } from '../presets/defaultProject';
 import { createDemoProject } from '../presets/demo';
 import type { Kit } from '../presets/kits';
-import { createSound, SOUNDS_PER_GROUP, type Project } from './projectModel';
+import { createSound, SOUNDS_PER_GROUP, type Project, type Sound } from './projectModel';
 import { writeParam, type SoundParam } from './soundParams';
 
 enablePatches();
@@ -174,6 +174,14 @@ export function loadKit(gi: number, kit: Kit): void {
       const k = kit.sounds[i];
       return k ? soundFromKit(k) : createSound();
     });
+  });
+}
+
+/** Pone un sonido armado (preset) en un pad. */
+export function loadSound(gi: number, si: number, sound: Sound): void {
+  update((d) => {
+    const g = d.groups[gi];
+    if (g && si >= 0 && si < SOUNDS_PER_GROUP) g.sounds[si] = sound;
   });
 }
 

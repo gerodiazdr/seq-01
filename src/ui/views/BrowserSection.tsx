@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { DRUM_MODEL_IDS, getDrumModel, type DrumModelId } from '../../audio/engines/drums';
 import { KITS, type Kit } from '../../presets/kits';
-import { loadDrumModel, loadKit } from '../../state/project';
+import { loadDrumModel, loadKit, loadSound } from '../../state/project';
+import { FM4_PRESETS } from '../../presets/fm4';
+import { soundFromFm4 } from '../../presets/defaultProject';
 import { useSelection } from '../../state/selection';
 import { Button } from '../components/Button';
 import { noMouseFocus } from '../components/noMouseFocus';
@@ -12,8 +14,7 @@ import styles from './BrowserSection.module.css';
 type Tab = 'kits' | 'presets' | 'sonidos' | 'fx';
 const TABS: Tab[] = ['kits', 'presets', 'sonidos', 'fx'];
 
-const PENDING: Record<'presets' | 'fx', string> = {
-  presets: 'los presets llegan con FM4 y SUBTRACT (Fases 4 y 5)',
+const PENDING: Record<'fx', string> = {
   fx: 'los efectos llegan en la Fase 6',
 };
 
@@ -49,21 +50,38 @@ export function BrowserSection() {
     load: () => loadDrumModel(gi, si, id),
   });
 
+  const presetItems: Item[] = FM4_PRESETS.map((pr) => ({
+    key: `fm4:${pr.name}`,
+    name: pr.name,
+    meta: 'fm4',
+    chip: color.green,
+    load: () => loadSound(gi, si, soundFromFm4(pr)),
+  }));
   const items =
-    tab === 'kits' ? KITS.map(kitItem) : tab === 'sonidos' ? DRUM_MODEL_IDS.map(modelItem) : [];
+    tab === 'kits'
+      ? KITS.map(kitItem)
+      : tab === 'sonidos'
+        ? DRUM_MODEL_IDS.map(modelItem)
+        : tab === 'presets'
+          ? presetItems
+          : [];
   const current =
     tab === 'kits'
       ? KITS.find((k) => k.name === group.name)?.id
-      : sound.engine.type === 'drum'
-        ? sound.engine.model
-        : undefined;
+      : tab === 'presets'
+        ? sound.engine.type === 'fm4'
+          ? `fm4:${sound.name}`
+          : undefined
+        : sound.engine.type === 'drum'
+          ? sound.engine.model
+          : undefined;
   const selected = picked?.context === pickContext ? picked.key : current;
   useEffect(() => {
     listRef.current?.querySelector('[data-selected]')?.scrollIntoView({ block: 'nearest' });
   }, [selected, tab]);
 
-  const target =
-    tab === 'sonidos' ? `→ pad ${String(si + 1).padStart(2, '0')}` : `→ grupo ${GROUP_IDS[gi]}`;
+  const toPad = tab === 'sonidos' || tab === 'presets';
+  const target = toPad ? `→ pad ${String(si + 1).padStart(2, '0')}` : `→ grupo ${GROUP_IDS[gi]}`;
 
   return (
     <Panel title="Browser" aside={target} className={styles.panel}>
@@ -83,7 +101,7 @@ export function BrowserSection() {
         ))}
       </div>
 
-      {tab === 'presets' || tab === 'fx' ? (
+      {tab === 'fx' ? (
         <p className={styles.empty}>{PENDING[tab]}</p>
       ) : (
         <ul ref={listRef} className={styles.list}>
@@ -107,7 +125,7 @@ export function BrowserSection() {
       )}
 
       <footer className={styles.footer}>
-        doble click: cargar en {tab === 'sonidos' ? 'el pad' : 'el grupo'}
+        doble click: cargar en {toPad ? 'el pad' : 'el grupo'}
       </footer>
     </Panel>
   );
