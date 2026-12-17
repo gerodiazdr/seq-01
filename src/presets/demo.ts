@@ -1,6 +1,6 @@
 /**
- * Proyecto demo (124 BPM): escena 1 house (PUNCH), escena 2 electro (BOOM), escena 3
- * breakdown. Se completa con FM4 y SUBTRACT en las Fases 4 y 5.
+ * Proyecto demo (124 BPM): escena 1 house (PUNCH + bajo FM + stabs de bell), escena 2
+ * electro (BOOM), escena 3 breakdown. El acid bass de SUBTRACT se suma en la Fase 5.
  */
 import {
   createEvent,
@@ -94,6 +94,76 @@ const lift = patternFrom(
   2,
 );
 
+/** Notas sueltas: [paso (1/16), nota, largo en pasos, velocity]. */
+function notesFrom(
+  name: string,
+  sound: number,
+  notes: [number, number, number, number][],
+  bars: number,
+): Pattern {
+  return {
+    id: newId(),
+    name,
+    lengthTicks: bars * 384,
+    events: notes.map(([step, note, len, velocity]) =>
+      createEvent({ sound, tick: step * 24, note, lengthTicks: len * 24, velocity }),
+    ),
+  };
+}
+
+// FM4 (grupo C): 1 bell · 3 fm bass. Bajo en contratiempo (La menor → Fa) y stabs de bell.
+const A1 = 33;
+const F1 = 29;
+const G1 = 31;
+const chord = (
+  step: number,
+  notes: number[],
+  len = 2,
+  vel = 88,
+): [number, number, number, number][] => notes.map((n) => [step, n, len, vel]);
+const houseKeys = (() => {
+  const bass = notesFrom(
+    'house fm',
+    3,
+    [
+      [2, A1, 1, 110],
+      [6, A1, 1, 100],
+      [10, A1, 1, 110],
+      [14, A1 + 12, 1, 96],
+      [18, F1, 1, 110],
+      [22, F1, 1, 100],
+      [26, G1, 1, 110],
+      [30, G1 + 12, 1, 96],
+    ],
+    2,
+  );
+  const stabs = notesFrom(
+    'house fm',
+    1,
+    [
+      ...chord(3, [57, 60, 64, 67]),
+      ...chord(11, [57, 60, 64, 67], 2, 76),
+      ...chord(19, [53, 57, 60, 64]),
+      ...chord(27, [55, 59, 62, 65], 2, 76),
+    ],
+    2,
+  );
+  return { ...bass, events: [...bass.events, ...stabs.events] };
+})();
+const breakPad = notesFrom(
+  'break pad',
+  15,
+  [
+    [0, 57, 16, 80],
+    [0, 60, 16, 70],
+    [0, 64, 16, 70],
+    [16, 53, 16, 80],
+    [16, 57, 16, 70],
+    [16, 60, 16, 70],
+  ],
+  2,
+);
+
 export function createDemoProject(): Project {
   const p = createDefaultProject();
   p.name = 'demo';
@@ -103,12 +173,18 @@ export function createDemoProject(): Project {
   p.groups[1]!.patterns[1] = breakdown;
   p.groups[0]!.patterns[0] = electro;
   p.groups[4]!.patterns[0] = lift;
+  p.groups[2]!.patterns[0] = houseKeys;
+  p.groups[2]!.patterns[1] = breakPad;
   const scene = (name: string, map: Record<number, number>): Scene => ({
     id: newId(),
     name,
     patternByGroup: Array.from({ length: 8 }, (_, g) => map[g] ?? null),
   });
-  p.scenes = [scene('house', { 1: 0 }), scene('electro', { 0: 0 }), scene('break', { 1: 1, 4: 0 })];
+  p.scenes = [
+    scene('house', { 1: 0, 2: 0 }),
+    scene('electro', { 0: 0 }),
+    scene('break', { 1: 1, 2: 1, 4: 0 }),
+  ];
   p.currentPatterns = [...p.scenes[0]!.patternByGroup];
   return p;
 }

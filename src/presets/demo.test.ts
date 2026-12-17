@@ -18,11 +18,21 @@ describe('demo', () => {
     const p = createDemoProject();
     expect(p.bpm).toBe(124);
     expect(p.scenes.map((s) => s.name)).toEqual(['house', 'electro', 'break']);
-    expect(p.currentPatterns).toEqual([null, 0, null, null, null, null, null, null]);
+    expect(p.currentPatterns).toEqual([null, 0, 0, null, null, null, null, null]);
     expect(p.groups[1]!.patterns[0]!.events.length).toBeGreaterThan(20);
     // Usa probabilidad y ratchets para que se note que existen.
     const hats = p.groups[1]!.patterns[0]!.events.filter((e) => e.sound === 6);
     expect(hats.some((e) => e.probability < 100)).toBe(true);
     expect(hats.some((e) => e.ratchet > 1)).toBe(true);
+  });
+
+  it('house con bajo FM y stabs de bell en el grupo C', () => {
+    const p = createDemoProject();
+    const c = p.groups[2]!.patterns[0]!.events;
+    expect(p.groups[2]!.sounds[3]!.name).toBe('fm bass');
+    expect(p.groups[2]!.sounds[1]!.name).toBe('bell');
+    expect(c.filter((e) => e.sound === 3).length).toBe(8);
+    expect(c.filter((e) => e.sound === 1).length).toBe(16);
+    expect(c.every((e) => e.lengthTicks > 0)).toBe(true);
   });
 });
