@@ -1,0 +1,56 @@
+.bank {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 108px;
+  padding: 10px 10px 10px 8px;
+  background: var(--c-panel);
+  border: var(--line) solid var(--c-line);
+  border-radius: var(--radius-3);
+}
+
+.row {
+  display: flex;
+  flex: none;
+  width: 568px;
+}
+
+.page {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  align-self: stretch;
+  width: 96px;
+  padding-left: 10px;
+  border-left: var(--line) solid var(--c-line);
+}
+
+.title {
+  composes: sectionTitle from '../../text.module.css';
+}
+
+.pageName {
+  font-size: var(--fs-value);
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.pageHint {
+  composes: hint from '../../text.module.css';
+  line-height: 12px;
+}
+
+.nav {
+  display: flex;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.navButton {
+  width: 28px;
+  padding: 0;
+}

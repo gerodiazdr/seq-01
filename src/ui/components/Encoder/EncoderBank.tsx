@@ -1,0 +1,81 @@
+import { formatParam, toNormalized, type ParamPage } from '../../../audio/params';
+import { Button } from '../Button';
+import { IconChevron } from '../icons';
+import { Encoder } from './Encoder';
+import styles from './EncoderBank.module.css';
+
+type Props = {
+  pages: ParamPage[];
+  pageIndex: number;
+  values: Record<string, number>;
+  armed: number | null;
+  onPageChange: (index: number) => void;
+  onArm: (index: number) => void;
+  onChange: (id: string, value: number) => void;
+  /** Para el display: nombre, texto y posición del parámetro tocado. */
+  onTouch?: (p: { label: string; text: string; encoder: number; n: number }) => void;
+};
+
+/** Los 8 encoders de la página actual + el selector de página. */
+export function EncoderBank({
+  pages,
+  pageIndex,
+  values,
+  armed,
+  onPageChange,
+  onArm,
+  onChange,
+  onTouch,
+}: Props) {
+  const page = pages[pageIndex] ?? pages[0];
+  const count = pages.length;
+  return (
+    <div className={styles.bank}>
+      <div className={styles.row}>
+        {page?.params.map((spec, i) => (
+          <Encoder
+            key={spec?.id ?? `empty-${i}`}
+            index={i}
+            spec={spec}
+            value={spec ? (values[spec.id] ?? spec.default) : 0}
+            armed={armed === i}
+            onArm={() => onArm(i)}
+            onChange={(v) => {
+              if (!spec) return;
+              onChange(spec.id, v);
+              onTouch?.({
+                label: spec.label,
+                text: formatParam(spec, v),
+                encoder: i,
+                n: toNormalized(spec, v),
+              });
+            }}
+          />
+        ))}
+      </div>
+      <div className={styles.page}>
+        <span className={styles.title}>Página</span>
+        <span className={styles.pageName}>{page?.name ?? '—'}</span>
+        <span className={styles.pageHint}>{count ? `${pageIndex + 1}/${count}` : '0/0'} · ← →</span>
+        <div className={styles.nav}>
+          <Button
+            className={styles.navButton}
+            aria-label="Página anterior"
+            disabled={pageIndex <= 0}
+            onClick={() => onPageChange(pageIndex - 1)}
+          >
+            <IconChevron dir="left" />
+          </Button>
+          <Button
+            className={styles.navButton}
+            aria-label="Página siguiente"
+            disabled={pageIndex >= count - 1}
+            onClick={() => onPageChange(pageIndex + 1)}
+          >
+            <IconChevron dir="right" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}

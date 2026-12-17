@@ -1,0 +1,78 @@
+.encoder {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 71px;
+  height: 86px;
+  cursor: ns-resize;
+  touch-action: none;
+  border-radius: var(--radius-2);
+}
+
+.encoder[data-empty] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.label {
+  height: 14px;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.value {
+  composes: mono from '../../text.module.css';
+  height: 14px;
+  font-size: var(--fs-small);
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.ring {
+  fill: none;
+  stroke: var(--enc-color);
+  stroke-width: 1.5;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.encoder[data-armed] .ring {
+  opacity: 1;
+}
+
+.track {
+  fill: none;
+  stroke: var(--c-line);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.arc {
+  fill: none;
+  stroke: var(--enc-color);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.disc {
+  fill: var(--c-body);
+  stroke: var(--c-line);
+  stroke-width: 1;
+  transition: fill var(--dur-fast) var(--ease-out);
+}
+
+.encoder:not([data-empty]):hover .disc,
+.encoder[data-dragging] .disc {
+  fill: var(--c-cell-beat);
+}
+
+.needle {
+  stroke: var(--c-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
