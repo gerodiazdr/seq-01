@@ -159,37 +159,3 @@
   font-weight: 600;
   letter-spacing: 0;
 }
-
-/* Master */
-.master {
-  composes: box;
-  flex: 1;
-  min-width: 0;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: center;
-  gap: 4px;
-  padding: 0 12px;
-}
-
-.masterHead {
-  display: flex;
-  justify-content: space-between;
-}
-
-.peak {
-  composes: hint;
-  color: var(--c-ink);
-}
-
-.meterRow {
-  display: flex;
-  gap: 2px;
-}
-
-.segment {
-  width: 5px;
-  height: 5px;
-  flex: none;
-  background: var(--c-meter-off);
-}

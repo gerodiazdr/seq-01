@@ -13,9 +13,8 @@ import {
   IconStop,
 } from '../components/icons';
 import { color } from '../palette';
+import { MasterMeter } from './MasterMeter';
 import styles from './TopBar.module.css';
-
-const METER_SEGMENTS = 24;
 
 /** Barra superior: transporte, tempo, velocity, modo, herramientas y master. */
 export function TopBar() {
@@ -153,19 +152,7 @@ export function TopBar() {
         </Button>
       </div>
 
-      <div className={styles.master}>
-        <div className={styles.masterHead}>
-          <span className={styles.label}>Master</span>
-          <span className={styles.peak}>−∞ dB</span>
-        </div>
-        {[0, 1].map((ch) => (
-          <div key={ch} className={styles.meterRow} aria-hidden="true">
-            {Array.from({ length: METER_SEGMENTS }, (_, i) => (
-              <span key={i} className={styles.segment} />
-            ))}
-          </div>
-        ))}
-      </div>
+      <MasterMeter />
     </div>
   );
 }
