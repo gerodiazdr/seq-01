@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { formatParam } from '../../audio/params';
 import { useUi } from '../../state/ui';
 import { Button } from '../components/Button';
+import { noMouseFocus } from '../components/noMouseFocus';
 import { Panel } from '../components/Panel';
 import { onColor } from '../color';
 import { groupColor } from '../palette';
@@ -36,6 +37,7 @@ export function GroupsSection() {
               aria-pressed={i === groupIndex}
               data-selected={i === groupIndex || undefined}
               data-empty={g.sounds.length === 0 || undefined}
+              onMouseDown={noMouseFocus}
               onClick={() => selectGroup(i)}
             >
               <span className={styles.groupTop}>

@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes } from 'react';
+import { noMouseFocus } from './noMouseFocus';
 import styles from './Button.module.css';
 
 export type ButtonTone = 'ink' | 'green' | 'yellow' | 'rec';
@@ -22,6 +23,7 @@ export function Button({
   quiet = false,
   className,
   type = 'button',
+  onMouseDown,
   ...rest
 }: Props) {
   return (
@@ -33,6 +35,10 @@ export function Button({
       data-active={active || undefined}
       data-square={square || undefined}
       data-quiet={quiet || undefined}
+      onMouseDown={(e) => {
+        noMouseFocus(e);
+        onMouseDown?.(e);
+      }}
       {...rest}
     />
   );

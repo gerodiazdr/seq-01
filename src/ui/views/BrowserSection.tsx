@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useUi } from '../../state/ui';
 import { Button } from '../components/Button';
+import { noMouseFocus } from '../components/noMouseFocus';
 import { Panel } from '../components/Panel';
 import { color, groupColor } from '../palette';
 import { PLACEHOLDER_GROUPS } from './placeholder';
@@ -51,6 +52,7 @@ export function BrowserSection() {
                 type="button"
                 className={styles.item}
                 data-selected={k.name === selected || undefined}
+                onMouseDown={noMouseFocus}
                 onClick={() => setPicked(k.name)}
               >
                 <span

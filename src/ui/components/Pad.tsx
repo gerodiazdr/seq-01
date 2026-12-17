@@ -2,6 +2,7 @@ import { useEffect, useRef, type CSSProperties } from 'react';
 import { onColor } from '../color';
 import { color as palette } from '../palette';
 import { FLASH_ATTACK_MS, FLASH_DECAY_MS, flashPeak, registerPadFlash } from '../padFlash';
+import { noMouseFocus } from './noMouseFocus';
 import styles from './Pad.module.css';
 
 type Props = {
@@ -55,6 +56,7 @@ export function Pad({ index, label, keyLabel, color, selected = false, onPress }
       aria-label={`Pad ${index + 1} ${label ?? 'vacío'}`}
       data-selected={selected || undefined}
       data-empty={label === null || undefined}
+      onMouseDown={noMouseFocus}
       onPointerDown={(e) => {
         if (e.button !== 0) return;
         onPress?.(index, { select: true, trigger: !e.shiftKey });
