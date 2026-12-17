@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { registerActions } from './actions';
 import { formatBinding } from './keyLabels';
 import { DEFAULT_KEYMAP, type KeyBinding } from './keymap';
-import { handleKeyDown } from './listener';
+import { KeyboardController } from './listener';
 import { chordOf, findBinding, isEditableTarget } from './match';
 
 const chordKey = (b: KeyBinding) => `${b.code}|${!!b.shift}|${!!b.mod}`;
@@ -86,11 +86,14 @@ describe('match', () => {
   });
 });
 
-describe('handleKeyDown', () => {
+describe('KeyboardController', () => {
   let off = () => {};
   afterEach(() => off());
 
   const opts = { keymap: () => DEFAULT_KEYMAP, mode: () => 'pad' as const, isMac: false };
+  const kb = new KeyboardController(opts);
+  const handleKeyDown = (e: Parameters<KeyboardController['keydown']>[0], _o?: unknown) =>
+    kb.keydown(e);
   const key = (
     code: string,
     extra: Partial<{
@@ -111,7 +114,9 @@ describe('handleKeyDown', () => {
       target: null as EventTarget | null,
       preventDefault: vi.fn(),
       ...extra,
-    }) as Parameters<typeof handleKeyDown>[0] & { preventDefault: ReturnType<typeof vi.fn> };
+    }) as Parameters<KeyboardController['keydown']>[0] & {
+      preventDefault: ReturnType<typeof vi.fn>;
+    };
 
   it('ejecuta la acción registrada y anula el default', () => {
     const run = vi.fn();
@@ -143,10 +148,37 @@ describe('handleKeyDown', () => {
     expect(run).not.toHaveBeenCalled();
   });
 
-  it('anula Tab y flechas aunque la acción todavía no exista', () => {
-    const e = key('Tab');
+  it('anula Tab y flechas aunque su acción no esté registrada', () => {
+    const e = key('ArrowLeft');
     expect(handleKeyDown(e, opts)).toBe(false);
     expect(e.preventDefault).toHaveBeenCalled();
+  });
+
+  it('las teclas mantenidas se sueltan en el keyup aunque cambie Shift', () => {
+    const release = vi.fn();
+    off = registerActions([{ id: 'hold.mute', label: 'x', run: vi.fn(), release }]);
+    const c = new KeyboardController(opts);
+    c.keydown(key('KeyM'));
+    expect(c.heldCount).toBe(1);
+    c.keyup({ code: 'KeyM', key: 'M' });
+    expect(release).toHaveBeenCalledOnce();
+    expect(c.heldCount).toBe(0);
+  });
+
+  it('releaseAll suelta todo (blur, pestaña oculta) y Meta también', () => {
+    const release = vi.fn();
+    off = registerActions([
+      { id: 'hold.mute', label: 'x', run: vi.fn(), release },
+      { id: 'hold.solo', label: 'x', run: vi.fn(), release },
+    ]);
+    const c = new KeyboardController(opts);
+    c.keydown(key('KeyM'));
+    c.keydown(key('KeyB'));
+    c.releaseAll();
+    expect(release).toHaveBeenCalledTimes(2);
+    c.keydown(key('KeyM'));
+    c.keyup({ code: 'MetaLeft', key: 'Meta' });
+    expect(release).toHaveBeenCalledTimes(3);
   });
 });
 

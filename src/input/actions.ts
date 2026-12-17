@@ -5,6 +5,8 @@ export type ActionDef = {
   /** Si la autorrepetición del teclado vuelve a dispararla (BPM, encoders). */
   repeat?: boolean;
   run: () => void;
+  /** Para teclas mantenidas (M, B, N…): se llama al soltar la tecla o al perder el foco. */
+  release?: () => void;
 };
 
 const registry = new Map<string, ActionDef>();
