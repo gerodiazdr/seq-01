@@ -1,6 +1,7 @@
 import { Panel } from './ui/components/Panel';
 import { Device } from './ui/views/Device';
 import { EncoderSection } from './ui/views/EncoderSection';
+import { PadsSection } from './ui/views/PadsSection';
 
 export function App() {
   return (
@@ -10,7 +11,7 @@ export function App() {
       display={<div style={{ height: 198, background: 'var(--c-display)', borderRadius: 4 }} />}
       encoders={<EncoderSection />}
       browser={<Panel title="Browser" />}
-      pads={<Panel title="Pads" />}
+      pads={<PadsSection />}
       sequencer={<Panel title="Secuenciador" />}
     />
   );
