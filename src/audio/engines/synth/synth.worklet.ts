@@ -10,6 +10,11 @@ declare const sampleRate: number;
 declare const currentTime: number;
 declare class AudioWorkletProcessor {
   readonly port: MessagePort;
+  process?(
+    inputs: Float32Array[][],
+    outputs: Float32Array[][],
+    params: Record<string, Float32Array>,
+  ): boolean;
 }
 declare function registerProcessor(
   name: string,
@@ -129,3 +134,53 @@ registerProcessor(
   'seq-o1-subtract',
   makeProcessor((sr) => new SubtractSynth(sr)),
 );
+
+/**
+ * Crusher (spec §6): reducción de bits y de sample rate (sample & hold).
+ * Parámetros k-rate: alcanza con un valor por bloque.
+ */
+class CrusherProcessor extends AudioWorkletProcessor {
+  static get parameterDescriptors() {
+    return [
+      { name: 'bits', defaultValue: 8, minValue: 1, maxValue: 16, automationRate: 'k-rate' },
+      {
+        name: 'rate',
+        defaultValue: 12000,
+        minValue: 100,
+        maxValue: 96000,
+        automationRate: 'k-rate',
+      },
+    ];
+  }
+
+  private phase = 0;
+  private readonly held = new Float32Array(2);
+
+  process(
+    inputs: Float32Array[][],
+    outputs: Float32Array[][],
+    params: Record<string, Float32Array>,
+  ): boolean {
+    const input = inputs[0];
+    const output = outputs[0];
+    if (!input || !output || input.length === 0) return true;
+    const half = 2 ** ((params.bits?.[0] ?? 8) - 1);
+    const step = Math.min(1, (params.rate?.[0] ?? sampleRate) / sampleRate);
+    const frames = input[0]!.length;
+    let phase = this.phase;
+    for (let n = 0; n < frames; n++) {
+      phase += step;
+      const take = phase >= 1;
+      if (take) phase -= 1;
+      for (let ch = 0; ch < output.length; ch++) {
+        const x = (input[ch] ?? input[0]!)[n]!;
+        if (take) this.held[ch] = Math.round(x * half) / half;
+        output[ch]![n] = this.held[ch]!;
+      }
+    }
+    this.phase = phase;
+    return true;
+  }
+}
+
+registerProcessor('seq-o1-crusher', CrusherProcessor);
