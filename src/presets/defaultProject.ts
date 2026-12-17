@@ -1,4 +1,6 @@
 import { defaultDrumParams, getDrumModel, resolveDrumParams } from '../audio/engines/drums';
+import { FM4_PARAMS, fm4Values } from '../audio/engines/fm4/params';
+import { FM4_PRESETS, type Fm4Preset } from './fm4';
 import {
   createGroup,
   createProject,
@@ -20,6 +22,19 @@ export function soundFromKit(k: KitSound): Sound {
   });
 }
 
+/** Sonido de FM4 con todos sus parámetros resueltos. */
+export function soundFromFm4(preset: Fm4Preset): Sound {
+  const values = fm4Values(preset.params);
+  return createSound({
+    name: preset.name,
+    engine: {
+      type: 'fm4',
+      params: Object.fromEntries(FM4_PARAMS.map((s, i) => [s.id, values[i]!])),
+    },
+    rootNote: preset.rootNote ?? 60,
+  });
+}
+
 /** Sonido nuevo con un modelo de drum y sus defaults. */
 export function soundFromModel(model: Parameters<typeof defaultDrumParams>[0]): Sound {
   return createSound({
@@ -30,13 +45,13 @@ export function soundFromModel(model: Parameters<typeof defaultDrumParams>[0]): 
 
 /**
  * Proyecto de fábrica: A BOOM, B PUNCH, C FM4, D SUBTRACT, E EXTRAS, F–H vacíos.
- * FM4 y SUBTRACT se llenan en las Fases 4 y 5; el demo, en la Fase 3.
+ * SUBTRACT se llena en la Fase 5.
  */
 export function createDefaultProject(): Project {
   return createProject('demo', [
     createGroup(0, 'BOOM', KIT_BOOM.sounds.map(soundFromKit)),
     createGroup(1, 'PUNCH', KIT_PUNCH.sounds.map(soundFromKit)),
-    createGroup(2, 'FM4'),
+    createGroup(2, 'FM4', FM4_PRESETS.map(soundFromFm4)),
     createGroup(3, 'SUBTRACT'),
     createGroup(4, 'EXTRAS', KIT_EXTRAS.sounds.map(soundFromKit)),
   ]);

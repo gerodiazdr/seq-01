@@ -3,6 +3,7 @@
  * del canal (level, pan, choke). Encoders, display y atajos salen de acá.
  */
 import { getDrumModel, resolveDrumParams } from '../audio/engines/drums';
+import { FM4_PARAMS } from '../audio/engines/fm4/params';
 import { clampParam, paginate, type ParamPage, type ParamSpec } from '../audio/params';
 import type { Sound } from './projectModel';
 
@@ -52,10 +53,13 @@ export const CHANNEL_PARAMS: readonly SoundParam[] = [
 
 export function soundParams(sound: Sound | undefined): SoundParam[] {
   if (!sound || sound.engine.type === 'empty') return [];
-  const engine: SoundParam[] =
+  const specs =
     sound.engine.type === 'drum'
-      ? getDrumModel(sound.engine.model).params.map((p) => ({ ...p, target: 'engine' as const }))
-      : [];
+      ? getDrumModel(sound.engine.model).params
+      : sound.engine.type === 'fm4'
+        ? FM4_PARAMS
+        : [];
+  const engine: SoundParam[] = specs.map((p) => ({ ...p, target: 'engine' as const }));
   return [...engine, ...CHANNEL_PARAMS];
 }
 
