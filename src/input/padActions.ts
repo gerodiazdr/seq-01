@@ -1,18 +1,25 @@
-import { useUi } from '../state/ui';
-import { pressPad } from '../ui/performance';
+import { cycle, REPEAT_RATES, useSettings } from '../state/settings';
+import { useUi, type PadHold } from '../state/ui';
+import { pressPad, releasePad, stopRepeats } from '../ui/performance';
 import type { ActionDef } from './actions';
 
 /**
  * Modo PAD: la tecla dispara (sin seleccionar, D-021), Shift + tecla selecciona y
- * M / B mantenidas cambian mute y solo.
+ * M / B / ⌫ / N mantenidas cambian mute, solo, borran o repiten.
  */
 export function padActions(): ActionDef[] {
-  const hold = (id: string, label: string, value: 'mute' | 'solo'): ActionDef => ({
+  const hold = (
+    id: string,
+    label: string,
+    value: Exclude<PadHold, null>,
+    onRelease?: () => void,
+  ): ActionDef => ({
     id,
     label,
     run: () => useUi.getState().setHold(value),
     release: () => {
       if (useUi.getState().hold === value) useUi.getState().setHold(null);
+      onRelease?.();
     },
   });
   return [
@@ -20,6 +27,7 @@ export function padActions(): ActionDef[] {
       id: `pad.trigger.${i + 1}`,
       label: `Disparar el pad ${i + 1}`,
       run: () => pressPad(i, { trigger: true, select: false }),
+      release: () => releasePad(i),
     })),
     ...Array.from({ length: 16 }, (_, i) => ({
       id: `pad.select.${i + 1}`,
@@ -28,5 +36,12 @@ export function padActions(): ActionDef[] {
     })),
     hold('hold.mute', 'Mantener: mute', 'mute'),
     hold('hold.solo', 'Mantener: solo', 'solo'),
+    hold('hold.erase', 'Mantener: borrar en vivo', 'erase'),
+    hold('hold.repeat', 'Mantener: note repeat', 'repeat', stopRepeats),
   ];
+}
+
+export function nextRepeatRate(): void {
+  const s = useSettings.getState();
+  s.set({ repeatRate: cycle(REPEAT_RATES, s.repeatRate) });
 }

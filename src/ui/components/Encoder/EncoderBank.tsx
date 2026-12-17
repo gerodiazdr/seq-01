@@ -22,6 +22,8 @@ type Props = {
   onChange: (id: string, value: number) => void;
   /** Para el display: nombre, texto y posición del parámetro tocado. */
   onTouch?: (p: { label: string; text: string; encoder: number; n: number }) => void;
+  onGestureStart?: () => void;
+  onGestureEnd?: () => void;
 };
 
 /** Los 8 encoders de la página actual + el selector de página. */
@@ -34,6 +36,8 @@ export function EncoderBank({
   onArm,
   onChange,
   onTouch,
+  onGestureStart,
+  onGestureEnd,
 }: Props) {
   const page = pages[pageIndex] ?? pages[0];
   const count = pages.length;
@@ -48,6 +52,8 @@ export function EncoderBank({
             value={spec ? (values[spec.id] ?? spec.default) : 0}
             armed={armed === i}
             onArm={() => onArm(i)}
+            onGestureStart={onGestureStart}
+            onGestureEnd={onGestureEnd}
             onChange={(v) => {
               if (!spec) return;
               onChange(spec.id, v);

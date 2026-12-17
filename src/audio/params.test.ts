@@ -5,6 +5,7 @@ import {
   fromNormalized,
   paginate,
   toNormalized,
+  noteName,
   validateSpec,
   type ParamSpec,
 } from './params';
@@ -112,5 +113,19 @@ describe('paginate', () => {
   it('parte las páginas de más de 8', () => {
     const specs = Array.from({ length: 10 }, (_, i) => spec({ id: `p${i}` }));
     expect(paginate(specs).map((p) => p.name)).toEqual(['MAIN', 'MAIN 2']);
+  });
+});
+
+describe('noteName', () => {
+  it('60 = C3, 61 = C#3, 48 = C2', () => {
+    expect(noteName(60)).toBe('C3');
+    expect(noteName(61)).toBe('C#3');
+    expect(noteName(48)).toBe('C2');
+    expect(noteName(0)).toBe('C-2');
+  });
+
+  it('format propio gana', () => {
+    const s = spec({ format: (v) => `x${v}` });
+    expect(formatParam(s, 3)).toBe('x3');
   });
 });

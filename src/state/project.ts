@@ -3,7 +3,8 @@ import { create } from 'zustand';
 import type { DrumModelId } from '../audio/engines/drums';
 import { clampBpm, clampSwing } from '../audio/scheduler/timing';
 import { TapTempo } from '../input/tapTempo';
-import { createDefaultProject, soundFromKit, soundFromModel } from '../presets/defaultProject';
+import { soundFromKit, soundFromModel } from '../presets/defaultProject';
+import { createDemoProject } from '../presets/demo';
 import type { Kit } from '../presets/kits';
 import { createSound, SOUNDS_PER_GROUP, type Project } from './projectModel';
 import { writeParam, type SoundParam } from './soundParams';
@@ -58,7 +59,7 @@ export const useProject = create<ProjectState>()((set, get) => {
   };
 
   return {
-    project: createDefaultProject(),
+    project: createDemoProject(),
     canUndo: false,
     canRedo: false,
     update(recipe, opts = {}) {

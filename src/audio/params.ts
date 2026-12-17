@@ -24,6 +24,8 @@ export type ParamSpec = {
   options?: readonly string[];
   /** El arco del encoder sale del centro (pan, transposición). */
   bipolar?: boolean;
+  /** Formato propio del valor (gana sobre `unit` y `options`). */
+  format?: (value: number) => string;
 };
 
 export const ENCODERS_PER_PAGE = 8;
@@ -68,6 +70,7 @@ function plain(v: number, digits: number): string {
 
 /** Texto corto para el encoder y el display (`55 Hz`, `340 ms`, `−3.0 dB`, `C`). */
 export function formatParam(spec: ParamSpec, value: number): string {
+  if (spec.format) return spec.format(value);
   if (spec.options) return spec.options[Math.round(value)] ?? String(value);
   switch (spec.unit) {
     case 'Hz':
@@ -128,4 +131,12 @@ export function paginate<T extends ParamSpec>(specs: readonly T[]): ParamPage<T>
     }
   }
   return pages;
+}
+
+const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'] as const;
+
+/** Nombre de una nota MIDI con la convención de los DAWs: 60 = C3. */
+export function noteName(midi: number): string {
+  const n = Math.round(midi);
+  return `${NOTE_NAMES[((n % 12) + 12) % 12]}${Math.floor(n / 12) - 2}`;
 }

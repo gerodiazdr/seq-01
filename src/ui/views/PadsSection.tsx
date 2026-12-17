@@ -3,51 +3,72 @@ import { PAD_GRID_CODES, padIndexAt } from '../../input/padLayout';
 import { useSelection } from '../../state/selection';
 import { useUi } from '../../state/ui';
 import { Pad } from '../components/Pad';
-import { pressPad } from '../performance';
+import { StepPads } from './StepPads';
+import { useSettings } from '../../state/settings';
+import { pressPad, releasePad } from '../performance';
 import { GROUP_IDS } from '../palette';
 import styles from './PadsSection.module.css';
 
-const HOLD_TEXT = { mute: 'M · mute', solo: 'B · solo' } as const;
+const TITLE = { pad: 'Pads', keys: 'Teclado', step: 'Pasos' } as const;
+const HINTS = {
+  pad: ['⇧ + tecla: seleccionar sin disparar', 'mantener M mute · B solo · N repeat · ⌫ borrar'],
+  keys: ['el modo KEYS llega con FM4 (Fase 4)', 'Tab o Esc para volver'],
+  step: ['⇧ + tecla: seleccionar paso', '⇧ ← →: compás · ⌫: borrar pasos'],
+} as const;
 
 export function PadsSection() {
   const mode = useUi((s) => s.mode);
   const hold = useUi((s) => s.hold);
+  const seqPage = useUi((s) => s.seqPage);
+  const rate = useSettings((s) => s.repeatRate);
   const { gi, si, group } = useSelection();
+  const holdText =
+    hold &&
+    { mute: 'M · mute', solo: 'B · solo', erase: '⌫ · borrar', repeat: `N · repeat ${rate}` }[hold];
+  const sound = group.sounds[si]!;
 
   return (
     <section className={styles.panel}>
       <header className={styles.header}>
-        <span className={styles.title}>Pads</span>
+        <span className={styles.title}>{TITLE[mode]}</span>
         <span className={styles.mode}>{mode}</span>
-        {hold && <span className={styles.hold}>{HOLD_TEXT[hold]}</span>}
+        {holdText && <span className={styles.hold}>{holdText}</span>}
         <span className={styles.group}>
-          {GROUP_IDS[gi]} · {group.name || 'vacío'}
+          {mode === 'step'
+            ? `${GROUP_IDS[gi]} · ${String(si + 1).padStart(2, '0')} ${sound.name || 'vacío'} · ${seqPage + 1}`
+            : `${GROUP_IDS[gi]} · ${group.name || 'vacío'}`}
         </span>
       </header>
-      <div className={styles.grid}>
-        {PAD_GRID_CODES.map((row, r) =>
-          row.map((code, c) => {
-            const index = padIndexAt(r, c);
-            const sound = group.sounds[index]!;
-            const empty = sound.engine.type === 'empty';
-            return (
-              <Pad
-                key={index}
-                index={index}
-                label={empty ? null : sound.name}
-                keyLabel={usLabel(code)}
-                color={group.color}
-                selected={index === si}
-                badge={sound.mute ? 'M' : sound.solo ? 'S' : null}
-                onPress={(i, opts) => pressPad(i, opts)}
-              />
-            );
-          }),
-        )}
-      </div>
+      {mode === 'step' ? (
+        <StepPads />
+      ) : (
+        <div className={styles.grid}>
+          {PAD_GRID_CODES.map((row, r) =>
+            row.map((code, c) => {
+              const index = padIndexAt(r, c);
+              const sound = group.sounds[index]!;
+              const empty = sound.engine.type === 'empty';
+              return (
+                <Pad
+                  key={index}
+                  index={index}
+                  label={empty ? null : sound.name}
+                  keyLabel={usLabel(code)}
+                  color={group.color}
+                  selected={index === si}
+                  badge={sound.mute ? 'M' : sound.solo ? 'S' : null}
+                  onPress={(i, opts) => pressPad(i, opts)}
+                  onRelease={releasePad}
+                />
+              );
+            }),
+          )}
+        </div>
+      )}
       <footer className={styles.hints}>
-        <span>⇧ + tecla: seleccionar sin disparar</span>
-        <span>mantener M mute · B solo</span>
+        {HINTS[mode].map((h) => (
+          <span key={h}>{h}</span>
+        ))}
       </footer>
     </section>
   );

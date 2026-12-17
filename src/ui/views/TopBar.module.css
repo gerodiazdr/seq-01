@@ -75,6 +75,14 @@
   background: var(--c-line);
 }
 
+.dot[data-status='saved'] {
+  background: var(--c-green);
+}
+
+.dot[data-status='error'] {
+  background: var(--c-orange);
+}
+
 /* Lecturas numéricas (BPM, SWING, VEL) */
 .readouts {
   composes: box;
@@ -146,4 +154,16 @@
   font-size: var(--fs-value);
   font-weight: 600;
   letter-spacing: 0;
+}
+
+/* Count-in: REC con borde rojo titilando hasta que empieza la toma. */
+.countIn {
+  border-color: var(--c-rec);
+  animation: count-in 0.5s steps(1) infinite;
+}
+
+@keyframes count-in {
+  50% {
+    border-color: var(--c-line);
+  }
 }

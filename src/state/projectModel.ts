@@ -85,8 +85,8 @@ export type Project = {
   scenes: Scene[];
   song: { sceneId: string; repeats: number }[];
   master: { level: number; inserts: FxSlot[]; sendA: FxSlot; sendB: FxSlot };
-  /** Slot de pattern (0–15) que toca cada grupo (D-053). */
-  currentPatterns: number[];
+  /** Slot de pattern (0–15) que toca cada grupo, o null si el grupo está en silencio (D-053). */
+  currentPatterns: (number | null)[];
 };
 
 export function newId(): string {
@@ -143,7 +143,7 @@ export function createProject(name = 'sin título', groups: Group[] = []): Proje
     scenes: [],
     song: [],
     master: { level: 0, inserts: [], sendA: { ...EMPTY_FX }, sendB: { ...EMPTY_FX } },
-    currentPatterns: Array.from({ length: GROUP_COUNT }, () => 0),
+    currentPatterns: Array.from({ length: GROUP_COUNT }, () => null),
   };
 }
 

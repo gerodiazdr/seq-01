@@ -16,7 +16,7 @@ export type TouchedParam = {
 };
 
 /** Tecla mantenida que cambia lo que hacen los pads (M = mute, B = solo). */
-export type PadHold = 'mute' | 'solo' | null;
+export type PadHold = 'mute' | 'solo' | 'erase' | 'repeat' | null;
 
 type UiState = {
   mode: InputMode;
@@ -30,6 +30,12 @@ type UiState = {
   hold: PadHold;
   /** `performance.now()` de la última interacción: el display vuelve al osciloscopio en reposo. */
   lastInteraction: number;
+  /** Celda (de la grilla) seleccionada para editar sus propiedades, o null. */
+  selectedStep: number | null;
+  /** Página de 16 celdas visible en el secuenciador. */
+  seqPage: number;
+  /** Última escena lanzada (para Shift+, / Shift+.). */
+  scene: number;
   setMode: (mode: InputMode) => void;
   selectGroup: (index: number) => void;
   selectSound: (index: number) => void;
@@ -39,6 +45,9 @@ type UiState = {
   setVelocity: (velocity: number) => void;
   setHold: (hold: PadHold) => void;
   noteInteraction: () => void;
+  selectStep: (cell: number | null) => void;
+  setSeqPage: (page: number) => void;
+  setScene: (scene: number) => void;
 };
 
 const clampIndex = (i: number, n: number) => Math.min(n - 1, Math.max(0, i));
@@ -55,15 +64,32 @@ export const useUi = create<UiState>()((set) => ({
   velocity: 100,
   hold: null,
   lastInteraction: 0,
+  selectedStep: null,
+  seqPage: 0,
+  scene: 0,
   setMode: (mode) => set({ mode }),
   selectGroup: (index) =>
-    set({ groupIndex: clampIndex(index, 8), paramPage: 0, lastInteraction: now() }),
+    set({
+      groupIndex: clampIndex(index, 8),
+      paramPage: 0,
+      selectedStep: null,
+      seqPage: 0,
+      lastInteraction: now(),
+    }),
   selectSound: (index) =>
-    set({ soundIndex: clampIndex(index, 16), paramPage: 0, lastInteraction: now() }),
+    set({
+      soundIndex: clampIndex(index, 16),
+      paramPage: 0,
+      selectedStep: null,
+      lastInteraction: now(),
+    }),
   setParamPage: (paramPage) => set({ paramPage: Math.max(0, paramPage), lastInteraction: now() }),
   armEncoder: (armedEncoder) => set({ armedEncoder, lastInteraction: now() }),
   touchParam: (p) => set({ touched: { ...p, at: now() }, lastInteraction: now() }),
   setVelocity: (velocity) => set({ velocity: Math.round(Math.min(127, Math.max(1, velocity))) }),
   setHold: (hold) => set({ hold }),
   noteInteraction: () => set({ lastInteraction: now() }),
+  selectStep: (selectedStep) => set({ selectedStep, paramPage: 0, lastInteraction: now() }),
+  setSeqPage: (seqPage) => set({ seqPage: Math.max(0, seqPage), selectedStep: null }),
+  setScene: (scene) => set({ scene }),
 }));

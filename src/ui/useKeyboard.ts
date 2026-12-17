@@ -5,6 +5,7 @@ import { attachKeyboard } from '../input/listener';
 import { isMacPlatform } from '../input/match';
 import { encoderActions } from '../input/encoderActions';
 import { padActions } from '../input/padActions';
+import { sequencerActions } from '../input/sequencerActions';
 import { transportActions } from '../input/transportActions';
 import { uiActions } from '../input/uiActions';
 import { useUi } from '../state/ui';
@@ -17,6 +18,7 @@ export function useKeyboard(): void {
       ...uiActions(),
       ...encoderActions(),
       ...padActions(),
+      ...sequencerActions(),
     ]);
     const detach = attachKeyboard(window, {
       keymap: () => DEFAULT_KEYMAP,

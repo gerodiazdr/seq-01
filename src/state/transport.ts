@@ -13,8 +13,10 @@ type TransportState = {
   playing: boolean;
   metronome: boolean;
   rec: RecState;
-  /** Pattern pedido por grupo, que entra al final del compás (`undefined` = nada pendiente). */
-  queued: (number | undefined)[];
+  /** Tiempo del count-in que está sonando (1–4) o 0. */
+  countBeat: number;
+  /** Pattern pedido por grupo, que entra al final del compás (`undefined` = nada pendiente, null = silencio). */
+  queued: (number | null | undefined)[];
   /** Se incrementa para pedir "volver al compás 1 y reproducir". */
   restartSeq: number;
   play: () => void;
@@ -23,7 +25,8 @@ type TransportState = {
   restart: () => void;
   toggleMetronome: () => void;
   setRec: (rec: RecState) => void;
-  setQueued: (group: number, slot: number | undefined) => void;
+  setCountBeat: (beat: number) => void;
+  setQueued: (group: number, slot: number | null | undefined) => void;
   clearQueue: () => void;
 };
 
@@ -56,6 +59,7 @@ export const useTransport = create<TransportState>()((set) => ({
   playing: false,
   metronome: false,
   rec: 'off',
+  countBeat: 0,
   queued: Array.from({ length: 8 }, () => undefined),
   restartSeq: 0,
   play: () => set({ playing: true }),
@@ -63,7 +67,8 @@ export const useTransport = create<TransportState>()((set) => ({
   togglePlay: () => set((s) => ({ playing: !s.playing })),
   restart: () => set((s) => ({ playing: true, restartSeq: s.restartSeq + 1 })),
   toggleMetronome: () => set((s) => ({ metronome: !s.metronome })),
-  setRec: (rec) => set({ rec }),
+  setRec: (rec) => set({ rec, countBeat: 0 }),
+  setCountBeat: (countBeat) => set({ countBeat }),
   setQueued: (group, slot) =>
     set((s) => ({ queued: s.queued.map((q, i) => (i === group ? slot : q)) })),
   clearQueue: () => set({ queued: Array.from({ length: 8 }, () => undefined) }),

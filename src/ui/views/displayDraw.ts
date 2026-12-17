@@ -106,3 +106,209 @@ export function drawTouched(
   ctx.fillRect(0, y, Math.max(2, w * t.n), 4);
   ctx.globalAlpha = 1;
 }
+
+const UI = "'Inter Variable', Inter, system-ui, sans-serif";
+
+export type RecInfo = {
+  countIn: boolean;
+  /** Tiempo del count-in (1–4) o 0. */
+  beat: number;
+  rows: { label: string; value: string }[];
+};
+
+/** Grabación: count-in grande (o "grabando") y a la derecha dónde y cómo graba. */
+export function drawRec(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  _h: number,
+  info: RecInfo,
+  alpha: number,
+) {
+  ctx.globalAlpha = alpha;
+  ctx.textBaseline = 'alphabetic';
+  const left = 12;
+  ctx.fillStyle = color.displayInk2;
+  ctx.font = `10px ${MONO}`;
+  ctx.fillText(info.countIn ? 'COUNT-IN · 1 COMPÁS' : 'GRABANDO · OVERDUB', left, 22);
+  if (info.countIn) {
+    ctx.fillStyle = color.displayInk;
+    ctx.font = `700 96px ${UI}`;
+    const n = String(Math.max(1, info.beat || 1));
+    ctx.fillText(n, left, 104);
+    const nw = ctx.measureText(n).width;
+    ctx.fillStyle = color.displayInk2;
+    ctx.font = `12px ${MONO}`;
+    ctx.fillText('de 4', left + nw + 14, 96);
+  } else {
+    ctx.fillStyle = color.rec;
+    ctx.beginPath();
+    ctx.arc(left + 30, 70, 26, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (let i = 0; i < 4; i++) {
+    ctx.fillStyle = info.countIn && i < info.beat ? color.displayInk : color.displayLine;
+    ctx.fillRect(left + i * 36, 118, 28, 8);
+  }
+  ctx.fillStyle = '#2A2A28';
+  ctx.fillRect(left + 236, 12, 1, 112);
+  const x0 = left + 264;
+  ctx.font = `11px ${MONO}`;
+  info.rows.forEach((r, i) => {
+    const y = 24 + i * 26;
+    ctx.fillStyle = color.displayInk2;
+    ctx.textAlign = 'left';
+    ctx.fillText(r.label, x0, y);
+    ctx.fillStyle = color.displayInk;
+    ctx.textAlign = 'right';
+    ctx.fillText(r.value, w - 12, y);
+    ctx.fillStyle = '#222220';
+    ctx.fillRect(x0, y + 8, w - 12 - x0, 1);
+  });
+  ctx.textAlign = 'left';
+  ctx.globalAlpha = 1;
+}
+
+export type StepCellInfo = {
+  label: string;
+  on: boolean;
+  velocity: number;
+  ratchet: number;
+  nudge: number;
+  selected: boolean;
+};
+export type StepInfo = {
+  cells: StepCellInfo[];
+  probability: number;
+  velocity: number;
+  ratchet: number;
+  nudge: number;
+  empty: boolean;
+};
+
+/** Paso seleccionado: los 4 pasos de su tiempo, ratchet, nudge, probabilidad y velocity. */
+export function drawStepDetail(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  s: StepInfo,
+  alpha: number,
+) {
+  ctx.globalAlpha = alpha;
+  const top = 18;
+  const bottom = h - 18;
+  const colW = 105;
+  const x0 = 20;
+  const cVel = encoderColor(0);
+  const cProb = encoderColor(1);
+  const cRat = encoderColor(2);
+  const cNudge = encoderColor(3);
+  ctx.font = `10px ${MONO}`;
+  ctx.textAlign = 'center';
+  s.cells.forEach((c, i) => {
+    const x = x0 + i * colW;
+    if (c.selected) {
+      ctx.fillStyle = '#161616';
+      ctx.fillRect(x, top, colW, bottom - top);
+      ctx.strokeStyle = color.displayInk;
+      ctx.setLineDash([3, 3]);
+      ctx.strokeRect(x + 0.5, top + 0.5, colW - 1, bottom - top - 1);
+      ctx.setLineDash([]);
+    }
+    ctx.fillStyle = c.selected ? color.displayInk : color.displayInk2;
+    ctx.fillText(c.label, x + colW / 2, top - 6);
+    if (!c.on) return;
+    const barH = Math.max(4, ((bottom - top - 10) * c.velocity) / 127);
+    const span = colW * 0.75;
+    const start = x + 4 + (c.nudge / 100) * colW;
+    for (let r = 0; r < c.ratchet; r++) {
+      ctx.fillStyle = cVel;
+      ctx.fillRect(start + (r * span) / c.ratchet, bottom - barH, 6, barH);
+    }
+    if (c.selected && c.ratchet > 1) {
+      ctx.strokeStyle = cRat;
+      ctx.lineWidth = 1.5;
+      const ry = bottom - barH - 8;
+      ctx.beginPath();
+      ctx.moveTo(start, ry + 6);
+      ctx.lineTo(start, ry);
+      ctx.lineTo(start + span, ry);
+      ctx.lineTo(start + span, ry + 6);
+      ctx.stroke();
+      ctx.fillStyle = cRat;
+      ctx.textAlign = 'left';
+      ctx.fillText(`×${c.ratchet}`, start + span + 6, ry + 4);
+      ctx.textAlign = 'center';
+    }
+    if (c.selected && c.nudge !== 0) {
+      ctx.strokeStyle = cNudge;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x, bottom + 8);
+      ctx.lineTo(start, bottom + 8);
+      ctx.moveTo(start, bottom + 4);
+      ctx.lineTo(start, bottom + 12);
+      ctx.stroke();
+      ctx.fillStyle = cNudge;
+      ctx.textAlign = 'left';
+      ctx.fillText(`${c.nudge > 0 ? '+' : '−'}${Math.abs(c.nudge)}%`, start + 6, bottom + 12);
+      ctx.textAlign = 'center';
+    }
+  });
+  ctx.strokeStyle = color.displayLine;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = 0; i <= 4; i++) {
+    ctx.moveTo(x0 + i * colW + 0.5, top);
+    ctx.lineTo(x0 + i * colW + 0.5, bottom);
+  }
+  ctx.moveTo(x0, bottom + 0.5);
+  ctx.lineTo(x0 + 4 * colW, bottom + 0.5);
+  ctx.stroke();
+
+  if (s.empty) {
+    ctx.fillStyle = color.displayInk2;
+    ctx.font = `11px ${MONO}`;
+    ctx.fillText('paso vacío · tocá la tecla para prenderlo', (x0 + 4 * colW + w) / 2 + 20, h / 2);
+    ctx.textAlign = 'left';
+    ctx.globalAlpha = 1;
+    return;
+  }
+
+  // Probabilidad: anillo con el porcentaje.
+  const cx = w - 152;
+  const cy = h / 2 - 8;
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = '#2A2A28';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = cProb;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 30, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * s.probability) / 100);
+  ctx.stroke();
+  ctx.fillStyle = color.displayInk;
+  ctx.font = `600 14px ${MONO}`;
+  ctx.fillText(`${s.probability}%`, cx, cy + 5);
+  ctx.fillStyle = color.displayInk2;
+  ctx.font = `10px ${MONO}`;
+  ctx.fillText(`suena ${Math.round(s.probability / 10)} de cada 10`, cx, cy + 50);
+
+  // Velocity: barra vertical.
+  const vx = w - 68;
+  const vh = bottom - top - 16;
+  ctx.fillStyle = '#2A2A28';
+  ctx.fillRect(vx, top + 8, 10, vh);
+  ctx.fillStyle = cVel;
+  const filled = (vh * s.velocity) / 127;
+  ctx.fillRect(vx, top + 8 + vh - filled, 10, filled);
+  ctx.fillStyle = color.displayInk;
+  ctx.font = `600 14px ${MONO}`;
+  ctx.textAlign = 'left';
+  ctx.fillText(String(s.velocity), vx + 18, top + 8 + vh - filled + 5);
+  ctx.fillStyle = color.displayInk2;
+  ctx.font = `10px ${MONO}`;
+  ctx.textAlign = 'center';
+  ctx.fillText('vel', vx + 5, bottom + 12);
+  ctx.textAlign = 'left';
+  ctx.globalAlpha = 1;
+}

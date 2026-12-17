@@ -29,6 +29,7 @@ export function uiActions(): ActionDef[] {
         ui().setMode('pad');
         ui().armEncoder(null);
         ui().setHold(null);
+        ui().selectStep(null);
       },
     },
     {

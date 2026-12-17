@@ -4,9 +4,16 @@
  */
 export type VisualEvent = {
   time: number;
-  /** `step`: semicorchea (ref = paso 0–15 del compás) · `stop`: transporte detenido. */
-  kind: 'step' | 'stop';
+  /**
+   * `step`: semicorchea (ref = posición en ticks dentro del pattern, group = grupo) ·
+   * `pad`: golpe programado (ref = pad, group, value = velocity) ·
+   * `count`: tiempo del count-in (ref = 1–4) · `recStart`: empieza a grabar ·
+   * `stop`: transporte detenido.
+   */
+  kind: 'step' | 'pad' | 'count' | 'recStart' | 'stop';
   ref: number;
+  group?: number;
+  value?: number;
 };
 
 export const VISUAL_QUEUE_MAX = 2048;

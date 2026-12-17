@@ -2,7 +2,13 @@ import { useEffect } from 'react';
 import { audibleTime, readClock } from '../audio/clock';
 import { getRuntime, type Runtime } from '../audio/runtime';
 import type { VisualEvent } from '../audio/scheduler/visualQueue';
+import { useTransport } from '../state/transport';
+import { useUi } from '../state/ui';
+import { flashPad } from './padFlash';
 import { setPlayhead } from './playhead';
+
+/** Golpes que llegan tarde (pestaña que vuelve de segundo plano) no se animan. */
+const STALE_S = 0.1;
 
 export type FrameFn = (rt: Runtime, dt: number) => void;
 
@@ -28,9 +34,29 @@ export function startVisualLoop(rt: Runtime): () => void {
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
     drained.length = 0;
-    rt.visual.drainInto(audibleTime(readClock(rt.ctx, now)), drained);
+    const t = audibleTime(readClock(rt.ctx, now));
+    rt.visual.drainInto(t, drained);
+    const viewGroup = useUi.getState().groupIndex;
     let step: number | null | undefined;
-    for (const e of drained) step = e.kind === 'step' ? e.ref : null;
+    for (const e of drained) {
+      switch (e.kind) {
+        case 'step':
+          if (e.group === viewGroup) step = e.ref;
+          break;
+        case 'stop':
+          step = null;
+          break;
+        case 'pad':
+          if (e.group === viewGroup && t - e.time < STALE_S) flashPad(e.ref, e.value);
+          break;
+        case 'count':
+          useTransport.getState().setCountBeat(e.ref);
+          break;
+        case 'recStart':
+          if (useTransport.getState().rec === 'countIn') useTransport.getState().setRec('on');
+          break;
+      }
+    }
     if (step !== undefined) setPlayhead(step);
 
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));

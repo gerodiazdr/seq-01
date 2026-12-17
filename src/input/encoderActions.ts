@@ -1,5 +1,7 @@
 import { formatParam, fromNormalized, toNormalized } from '../audio/params';
 import { setSoundParam } from '../state/project';
+import { editSlot, selectedStepEvents, setStepProp, stepTicks } from '../state/sequencerActions';
+import { readStepProp, stepParams } from '../state/stepParams';
 import { currentSelection } from '../state/selection';
 import { readParam, soundParamPages } from '../state/soundParams';
 import { useUi } from '../state/ui';
@@ -11,7 +13,29 @@ export function nudgeArmedEncoder(dir: 1 | -1, fine: boolean): void {
   const ui = useUi.getState();
   const index = ui.armedEncoder;
   if (index === null) return;
-  const { gi, si, sound } = currentSelection();
+  const { gi, si, sound, group } = currentSelection();
+  if (ui.selectedStep !== null) {
+    const step = stepTicks();
+    const e = selectedStepEvents()[0];
+    const p = stepParams(step)[index];
+    const pattern = group.patterns[editSlot(gi)];
+    if (!e || !p || !pattern) return;
+    const n = applyWheel(
+      p,
+      toNormalized(p, readStepProp(e, p, pattern, step)),
+      -dir * WHEEL_NOTCH_PX,
+      fine,
+    );
+    const value = fromNormalized(p, n);
+    setStepProp(p.id, value);
+    ui.touchParam({
+      label: p.label,
+      text: formatParam(p, value),
+      encoder: index,
+      n: toNormalized(p, value),
+    });
+    return;
+  }
   const pages = soundParamPages(sound);
   const p = pages[Math.min(ui.paramPage, pages.length - 1)]?.params[index];
   if (!p) return;

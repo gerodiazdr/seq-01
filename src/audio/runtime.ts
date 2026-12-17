@@ -4,14 +4,19 @@
  * y sirve igual en un contexto offline); esto es solo la instancia en vivo.
  */
 import { useProject } from '../state/project';
+import { addRecordedEvent } from '../state/sequencerActions';
+import { REPEAT_TICKS, useSettings } from '../state/settings';
 import { useTransport } from '../state/transport';
+import { useUi } from '../state/ui';
 import { createEngine, type Engine } from './engine';
 import { createMetronome, type Metronome } from './metronome';
 import { Mixer } from './mixer';
+import { NoteRepeat } from './noteRepeat';
 import { createPlayer, type Player } from './player';
+import { Sequencer } from './sequencer';
 import { createClock } from './scheduler/clock';
-import { TICKS_PER_16TH } from './scheduler/timing';
-import { LOOKAHEAD, ticksIn, Transport } from './scheduler/transport';
+import { TICKS_PER_BAR } from './scheduler/timing';
+import { LOOKAHEAD, Transport } from './scheduler/transport';
 import { VisualQueue } from './scheduler/visualQueue';
 
 export type Runtime = {
@@ -21,13 +26,14 @@ export type Runtime = {
   metronome: Metronome;
   mixer: Mixer;
   player: Player;
+  sequencer: Sequencer;
+  noteRepeat: NoteRepeat;
   visual: VisualQueue;
   dispose: () => void;
 };
 
 /** Con la pestaña oculta se programa más adelante: el reloj puede atrasarse (D-025). */
 export const LOOKAHEAD_HIDDEN = 0.25;
-const STEPS_PER_BAR = 16;
 
 let runtime: Runtime | null = null;
 
@@ -88,14 +94,45 @@ function createRuntime(): Runtime {
   });
   metronome.enabled = initial.metronome;
 
+  const sequencer = new Sequencer({
+    getProject: () => useProject.getState().project,
+    player,
+    visual,
+    transport,
+    queued: (gi) => useTransport.getState().queued[gi],
+    switchTo: (gi, slot) => {
+      useProject.getState().update((d) => void (d.currentPatterns[gi] = slot), { history: false });
+      useTransport.getState().setQueued(gi, undefined);
+    },
+    launchMode: () => useSettings.getState().launchQuantize,
+    viewGroup: () => useUi.getState().groupIndex,
+    addEvent: addRecordedEvent,
+  });
+
+  let freeRepeat = false;
+  const noteRepeat = new NoteRepeat({
+    player,
+    visual,
+    main: transport,
+    now: () => ctx.currentTime,
+    rateTicks: () => REPEAT_TICKS[useSettings.getState().repeatRate],
+    bpm: () => useProject.getState().project.bpm,
+    record: (gi, sound, tick, velocity, length) => {
+      if (useTransport.getState().rec !== 'off')
+        sequencer.recordAt(gi, sound, tick, velocity, length);
+    },
+    onFreeRunning: (running) => {
+      freeRepeat = running;
+      if (running) clock.start();
+      else if (!transport.isPlaying) clock.stop();
+    },
+  });
+
+  // Orden: el secuenciador antes que el note repeat (lo grabado en esta ventana no se duplica).
+  transport.addListener(sequencer);
+  transport.addListener(noteRepeat);
   transport.addListener(metronome);
   transport.addListener({
-    onWindow: (w) => {
-      for (const tick of ticksIn(w.fromTick, w.toTick, TICKS_PER_16TH)) {
-        const step = (tick / TICKS_PER_16TH) % STEPS_PER_BAR;
-        visual.push({ time: w.timeOf(tick), kind: 'step', ref: step });
-      }
-    },
     onStop: (time) => {
       player.cancelAfter(time);
       visual.clear();
@@ -106,6 +143,7 @@ function createRuntime(): Runtime {
   let skips = 0;
   const clock = createClock(() => {
     transport.pump();
+    noteRepeat.pump();
     if (transport.skips !== skips) {
       skips = transport.skips;
       warnDev('el reloj se atrasó y se saltearon eventos');
@@ -116,14 +154,14 @@ function createRuntime(): Runtime {
     if (s.metronome !== prev.metronome) metronome.enabled = s.metronome;
     if (s.playing !== prev.playing) {
       if (s.playing) {
-        transport.start(0);
+        transport.start(s.rec === 'countIn' ? -TICKS_PER_BAR : 0);
         clock.start();
       } else {
         transport.stop();
-        clock.stop();
+        if (!freeRepeat) clock.stop();
       }
     } else if (s.playing && s.restartSeq !== prev.restartSeq) {
-      transport.start(0);
+      transport.start(s.rec === 'countIn' ? -TICKS_PER_BAR : 0);
     }
   });
 
@@ -148,6 +186,8 @@ function createRuntime(): Runtime {
     metronome,
     mixer,
     player,
+    sequencer,
+    noteRepeat,
     visual,
     dispose() {
       unsubscribe();
@@ -156,6 +196,7 @@ function createRuntime(): Runtime {
       window.removeEventListener('pointerdown', resume, true);
       window.removeEventListener('keydown', resume, true);
       transport.stop();
+      noteRepeat.releaseAll();
       clock.dispose();
       metronome.dispose();
       player.stopAll(ctx.currentTime);

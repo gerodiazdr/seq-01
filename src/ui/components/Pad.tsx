@@ -18,6 +18,8 @@ type Props = {
   badge?: 'M' | 'S' | null;
   /** Click = disparar y seleccionar; Shift + click = solo seleccionar. */
   onPress?: (index: number, opts: { select: boolean; trigger: boolean }) => void;
+  /** Al soltar (note repeat). */
+  onRelease?: (index: number) => void;
 };
 
 const DURATION = FLASH_ATTACK_MS + FLASH_DECAY_MS;
@@ -31,6 +33,7 @@ export function Pad({
   selected = false,
   badge = null,
   onPress,
+  onRelease,
 }: Props) {
   const flashRef = useRef<HTMLSpanElement>(null);
   const contentRef = useRef<HTMLSpanElement>(null);
@@ -70,8 +73,11 @@ export function Pad({
       onMouseDown={noMouseFocus}
       onPointerDown={(e) => {
         if (e.button !== 0) return;
+        e.currentTarget.setPointerCapture(e.pointerId);
         onPress?.(index, { select: true, trigger: !e.shiftKey });
       }}
+      onPointerUp={() => onRelease?.(index)}
+      onPointerCancel={() => onRelease?.(index)}
       onKeyDown={(e) => {
         // El teclado de la página dispara pads por el registro de acciones, no por foco.
         if (e.key === ' ' || e.key === 'Enter') e.preventDefault();

@@ -56,9 +56,14 @@ export function createMetronome(engine: Engine, opts: MetronomeOptions = {}): Me
     enabled: false,
     level: 1,
     onWindow(w) {
-      if (!m.enabled) return;
       for (const tick of ticksIn(w.fromTick, w.toTick, PPQ)) {
-        click(w.timeOf(tick), tick % TICKS_PER_BAR === 0, m.level);
+        // El count-in (ticks negativos) siempre suena, aunque el metrónomo esté apagado.
+        if (!m.enabled && tick >= 0) continue;
+        click(
+          w.timeOf(tick),
+          ((tick % TICKS_PER_BAR) + TICKS_PER_BAR) % TICKS_PER_BAR === 0,
+          m.level,
+        );
       }
     },
     onStop(time) {

@@ -6,8 +6,15 @@ import './ui/tokens.css';
 import './ui/global.css';
 import { App } from './App';
 import { PRODUCT_NAME } from './brand';
+import { useProject } from './state/project';
+import { useTransport } from './state/transport';
+import { useUi } from './state/ui';
 
 document.title = PRODUCT_NAME;
+
+// Acceso a los stores desde la consola en desarrollo.
+if (import.meta.env.DEV)
+  Object.assign(window, { __stores: { ui: useUi, project: useProject, transport: useTransport } });
 
 const root = document.getElementById('root');
 if (!root) throw new Error('No se encontró #root');

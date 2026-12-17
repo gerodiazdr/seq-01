@@ -1,6 +1,6 @@
-import { useState } from 'react';
 import { PRODUCT_NAME } from '../../brand';
 import { setBpm, setSwing, useProject } from '../../state/project';
+import { play, stop, toggleRec } from '../../state/recording';
 import { BPM_SPEC, SWING_SPEC, useTransport } from '../../state/transport';
 import { INPUT_MODES, useUi } from '../../state/ui';
 import { Button } from '../components/Button';
@@ -15,6 +15,7 @@ import {
 } from '../components/icons';
 import { color } from '../palette';
 import { MasterMeter } from './MasterMeter';
+
 import type { ParamSpec } from '../../audio/params';
 
 const VEL_SPEC: ParamSpec = {
@@ -39,9 +40,9 @@ export function TopBar() {
   const bpm = useProject((s) => s.project.bpm);
   const swing = useProject((s) => s.project.swing);
   const metro = useTransport((s) => s.metronome);
-  const { play, stop, toggleMetronome } = useTransport.getState();
-  // REC se conecta en la Fase 3 (grabación en vivo); por ahora solo cambia de estado visual.
-  const [rec, setRec] = useState(false);
+  const rec = useTransport((s) => s.rec);
+  const projectName = useProject((s) => s.project.name);
+  const { toggleMetronome } = useTransport.getState();
 
   return (
     <div className={styles.bar}>
@@ -49,7 +50,7 @@ export function TopBar() {
         <span className={styles.name}>{PRODUCT_NAME}</span>
         <span className={styles.divider} />
         <div className={styles.project}>
-          <span className={styles.projectName}>sin título</span>
+          <span className={styles.projectName}>{projectName}</span>
           <span className={styles.saved}>
             <span className={styles.dot} />
             sin guardar
@@ -90,27 +91,20 @@ export function TopBar() {
         >
           <IconPlay />
         </Button>
-        <Button
-          size="lg"
-          square
-          aria-label="Stop"
-          onClick={() => {
-            stop();
-            setRec(false);
-          }}
-        >
+        <Button size="lg" square aria-label="Stop" onClick={stop}>
           <IconStop />
         </Button>
         <Button
           size="lg"
           square
           tone="rec"
-          active={rec}
+          active={rec === 'on'}
+          className={rec === 'countIn' ? styles.countIn : undefined}
           aria-label="Grabar"
-          aria-pressed={rec}
-          onClick={() => setRec((r) => !r)}
+          aria-pressed={rec !== 'off'}
+          onClick={toggleRec}
         >
-          <IconRec color={rec ? color.white : color.rec} />
+          <IconRec color={rec === 'on' ? color.white : color.rec} />
         </Button>
         <Button
           size="lg"

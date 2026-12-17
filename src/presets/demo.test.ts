@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest';
+import { createDemoProject, patternFrom } from './demo';
+
+describe('demo', () => {
+  it('notación compacta', () => {
+    const p = patternFrom('t', { 3: 'x.o. g.p. 2...' });
+    expect(p.lengthTicks).toBe(384);
+    expect(p.events.map((e) => [e.tick, e.velocity, e.probability, e.ratchet])).toEqual([
+      [0, 110, 100, 1],
+      [48, 80, 100, 1],
+      [96, 50, 100, 1],
+      [144, 80, 60, 1],
+      [192, 90, 100, 2],
+    ]);
+  });
+
+  it('124 BPM, 3 escenas, la primera suena al apretar play', () => {
+    const p = createDemoProject();
+    expect(p.bpm).toBe(124);
+    expect(p.scenes.map((s) => s.name)).toEqual(['house', 'electro', 'break']);
+    expect(p.currentPatterns).toEqual([null, 0, null, null, null, null, null, null]);
+    expect(p.groups[1]!.patterns[0]!.events.length).toBeGreaterThan(20);
+    // Usa probabilidad y ratchets para que se note que existen.
+    const hats = p.groups[1]!.patterns[0]!.events.filter((e) => e.sound === 6);
+    expect(hats.some((e) => e.probability < 100)).toBe(true);
+    expect(hats.some((e) => e.ratchet > 1)).toBe(true);
+  });
+});
