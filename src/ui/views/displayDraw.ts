@@ -16,9 +16,29 @@ export function touchAlpha(touched: TouchedParam | null, now: number): number {
 
 const MONO = "'JetBrains Mono Variable', 'JetBrains Mono', monospace";
 
-/** Reposo: osciloscopio del master (plano hasta que haya audio en la Fase 1). */
-export function drawIdleScope(ctx: CanvasRenderingContext2D, w: number, h: number, alpha: number) {
+/** Muestras del osciloscopio (~21 ms a 48 kHz). */
+export const SCOPE_SAMPLES = 1024;
+
+/** Primer cruce por cero ascendente antes de `maxStart`, para que la onda quede quieta. */
+export function findTrigger(data: Float32Array, maxStart: number): number {
+  for (let i = 1; i < maxStart; i++) {
+    if (data[i - 1]! < 0 && data[i]! >= 0) return i;
+  }
+  return 0;
+}
+
+/** Reposo: osciloscopio del master. Sin datos (audio apagado) dibuja una línea plana. */
+export function drawScope(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  data: Float32Array | null,
+  alpha: number,
+  info: string,
+) {
   const mid = Math.round(h / 2) + 0.5;
+  const x0 = 40;
+  const span = w - 80;
   ctx.globalAlpha = alpha;
   ctx.strokeStyle = color.displayLine;
   ctx.lineWidth = 1;
@@ -26,18 +46,34 @@ export function drawIdleScope(ctx: CanvasRenderingContext2D, w: number, h: numbe
   ctx.moveTo(0, mid);
   ctx.lineTo(w, mid);
   ctx.stroke();
+
   ctx.strokeStyle = color.displayInk;
   ctx.lineWidth = 1.5;
+  ctx.lineJoin = 'round';
   ctx.beginPath();
-  ctx.moveTo(40, mid);
-  ctx.lineTo(w - 40, mid);
+  if (!data) {
+    ctx.moveTo(x0, mid);
+    ctx.lineTo(x0 + span, mid);
+  } else {
+    const n = Math.min(SCOPE_SAMPLES, data.length);
+    const start = findTrigger(data, data.length - n);
+    const amp = h / 2 - 18;
+    for (let i = 0; i < n; i++) {
+      const v = Math.max(-1, Math.min(1, data[start + i]!));
+      const x = x0 + (i / (n - 1)) * span;
+      const y = mid - v * amp;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+  }
   ctx.stroke();
+
   ctx.fillStyle = color.displayInk2;
   ctx.font = `10px ${MONO}`;
   ctx.textBaseline = 'top';
   ctx.fillText('master', 0, 0);
   ctx.textAlign = 'right';
-  ctx.fillText('sin audio', w, 0);
+  ctx.fillText(info, w, 0);
   ctx.textAlign = 'left';
   ctx.globalAlpha = 1;
 }
