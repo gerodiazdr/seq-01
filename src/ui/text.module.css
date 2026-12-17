@@ -1,0 +1,31 @@
+/* Estilos tipográficos compartidos; los componentes los usan con `composes`. */
+
+.sectionTitle {
+  font-size: var(--fs-label);
+  font-weight: 600;
+  line-height: 12px;
+  letter-spacing: var(--tracking-title);
+  text-transform: uppercase;
+  color: var(--c-ink-2);
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  composes: mono;
+  font-size: var(--fs-label);
+  line-height: 13px;
+  color: var(--c-ink-2);
+  white-space: nowrap;
+}
+
+.value {
+  composes: mono;
+  font-size: var(--fs-big);
+  font-weight: 500;
+  line-height: 22px;
+}
