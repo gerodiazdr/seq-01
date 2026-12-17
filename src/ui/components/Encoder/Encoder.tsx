@@ -1,15 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { formatParam, fromNormalized, toNormalized, type ParamSpec } from '../../../audio/params';
+import type { CSSProperties } from 'react';
+import { formatParam, toNormalized, type ParamSpec } from '../../../audio/params';
 import { encoderColor } from '../../palette';
-import {
-  angleOf,
-  applyDrag,
-  applyKey,
-  applyWheel,
-  arcPath,
-  polar,
-  wheelPixels,
-} from './encoderMath';
+import { useValueGesture } from '../useValueGesture';
+import { angleOf, arcPath, polar } from './encoderMath';
 import styles from './Encoder.module.css';
 
 type Props = {
@@ -27,111 +20,14 @@ type Props = {
 };
 
 const TRACK = arcPath(-135, 135, 21);
-const DOUBLE_CLICK_MS = 300;
-const WHEEL_GESTURE_IDLE_MS = 400;
 
-export function Encoder(props: Props) {
-  const { index, spec, value, armed = false } = props;
-  const rootRef = useRef<HTMLDivElement>(null);
-  const [dragging, setDragging] = useState(false);
-
-  // Valor normalizado sin cuantizar: acumula movimientos chicos en parámetros discretos.
-  const nRef = useRef(0);
-  const lastYRef = useRef(0);
-  const lastDownRef = useRef(0);
-  const movedRef = useRef(false);
-  const wheelTimerRef = useRef<number | undefined>(undefined);
-  const latest = useRef(props);
-  useLayoutEffect(() => {
-    latest.current = props;
+export function Encoder({ index, spec, value, armed = false, onArm, ...rest }: Props) {
+  const { ref, dragging, handlers } = useValueGesture<HTMLDivElement>({
+    spec,
+    value,
+    onPress: onArm,
+    ...rest,
   });
-
-  const syncFromValue = () => {
-    const { spec: s, value: v } = latest.current;
-    if (s && fromNormalized(s, nRef.current) !== v) nRef.current = toNormalized(s, v);
-  };
-
-  const emit = (n: number) => {
-    const { spec: s, value: v, onChange } = latest.current;
-    if (!s) return;
-    nRef.current = n;
-    const next = fromNormalized(s, n);
-    if (next !== v) onChange?.(next);
-  };
-
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
-    const onWheel = (e: WheelEvent) => {
-      const { spec: s, onGestureStart, onGestureEnd } = latest.current;
-      if (!s) return;
-      e.preventDefault();
-      if (wheelTimerRef.current === undefined) {
-        syncFromValue();
-        onGestureStart?.();
-      }
-      window.clearTimeout(wheelTimerRef.current);
-      wheelTimerRef.current = window.setTimeout(() => {
-        wheelTimerRef.current = undefined;
-        onGestureEnd?.();
-      }, WHEEL_GESTURE_IDLE_MS);
-      emit(applyWheel(s, nRef.current, wheelPixels(e), e.shiftKey));
-    };
-    el.addEventListener('wheel', onWheel, { passive: false });
-    return () => {
-      el.removeEventListener('wheel', onWheel);
-      window.clearTimeout(wheelTimerRef.current);
-    };
-  }, []);
-
-  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!spec || e.button !== 0) return;
-    props.onArm?.();
-    const now = performance.now();
-    if (now - lastDownRef.current < DOUBLE_CLICK_MS && !movedRef.current) {
-      lastDownRef.current = 0;
-      props.onGestureStart?.();
-      emit(toNormalized(spec, spec.default));
-      props.onGestureEnd?.();
-      return;
-    }
-    lastDownRef.current = now;
-    movedRef.current = false;
-    syncFromValue();
-    lastYRef.current = e.clientY;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    setDragging(true);
-    props.onGestureStart?.();
-  };
-
-  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragging || !spec) return;
-    const dy = e.clientY - lastYRef.current;
-    if (dy === 0) return;
-    lastYRef.current = e.clientY;
-    movedRef.current = true;
-    emit(applyDrag(nRef.current, dy, e.shiftKey));
-  };
-
-  const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragging) return;
-    if (e.currentTarget.hasPointerCapture(e.pointerId))
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    setDragging(false);
-    props.onGestureEnd?.();
-  };
-
-  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (!spec) return;
-    syncFromValue();
-    const n = applyKey(spec, nRef.current, e.key, e.shiftKey);
-    if (n === null) return;
-    e.preventDefault();
-    e.stopPropagation();
-    props.onGestureStart?.();
-    emit(n);
-    props.onGestureEnd?.();
-  };
 
   const n = spec ? toNormalized(spec, value) : 0;
   const angle = spec ? angleOf(n) : -135;
@@ -140,7 +36,7 @@ export function Encoder(props: Props) {
 
   return (
     <div
-      ref={rootRef}
+      ref={ref}
       className={styles.encoder}
       style={{ '--enc-color': encoderColor(index) } as CSSProperties}
       role="slider"
@@ -154,11 +50,7 @@ export function Encoder(props: Props) {
       data-empty={!spec || undefined}
       data-armed={armed || undefined}
       data-dragging={dragging || undefined}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={endDrag}
-      onPointerCancel={endDrag}
-      onKeyDown={onKeyDown}
+      {...handlers}
     >
       <span className={styles.label}>{spec ? spec.label : '—'}</span>
       <svg width="50" height="50" viewBox="-1 -1 50 50" aria-hidden="true">

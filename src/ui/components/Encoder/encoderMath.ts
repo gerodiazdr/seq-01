@@ -11,8 +11,8 @@ export const KEY_STEP = 0.1;
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
 /** Valor normalizado después de mover el mouse `dyPx` (positivo = hacia abajo). */
-export function applyDrag(n: number, dyPx: number, fine: boolean): number {
-  return clamp01(n - dyPx / (DRAG_RANGE_PX * (fine ? FINE_FACTOR : 1)));
+export function applyDrag(n: number, dyPx: number, fine: boolean, rangePx = DRAG_RANGE_PX): number {
+  return clamp01(n - dyPx / (rangePx * (fine ? FINE_FACTOR : 1)));
 }
 
 /** Delta de rueda en px, sin importar el modo (líneas/páginas) ni el eje. */
@@ -24,13 +24,24 @@ export function wheelPixels(e: { deltaX: number; deltaY: number; deltaMode: numb
   return d;
 }
 
-/** Un paso de rueda mueve un `step` en los parámetros discretos y 1 % (0,1 % fino) en los continuos. */
-export function applyWheel(spec: ParamSpec, n: number, deltaPx: number, fine: boolean): number {
+/**
+ * Un paso de rueda mueve un `step` en los parámetros discretos y 1 % (0,1 % fino) en
+ * los continuos. `wheelStep` (en unidades del parámetro, curva lineal) lo reemplaza;
+ * con Shift se divide por 10.
+ */
+export function applyWheel(
+  spec: ParamSpec,
+  n: number,
+  deltaPx: number,
+  fine: boolean,
+  wheelStep?: number,
+): number {
   const notches = -deltaPx / WHEEL_NOTCH_PX;
-  const unit =
-    spec.step !== undefined && spec.curve === 'lin'
-      ? spec.step / (spec.max - spec.min)
-      : WHEEL_STEP / (fine ? FINE_FACTOR : 1);
+  const range = spec.max - spec.min;
+  let unit: number;
+  if (wheelStep !== undefined) unit = wheelStep / range / (fine ? FINE_FACTOR : 1);
+  else if (spec.step !== undefined && spec.curve === 'lin') unit = spec.step / range;
+  else unit = WHEEL_STEP / (fine ? FINE_FACTOR : 1);
   return clamp01(n + notches * unit);
 }
 

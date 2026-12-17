@@ -41,6 +41,16 @@ describe('rueda', () => {
     expect(applyWheel(cont, 0.5, -100, true)).toBeCloseTo(0.501, 9);
   });
 
+  it('wheelStep fija el paso en unidades del parámetro (Shift = 1/10)', () => {
+    const bpm: ParamSpec = { ...cont, min: 40, max: 240, default: 120, step: 0.1 };
+    expect(applyWheel(bpm, 0.5, -100, false, 1)).toBeCloseTo(0.5 + 1 / 200, 9);
+    expect(applyWheel(bpm, 0.5, -100, true, 1)).toBeCloseTo(0.5 + 0.1 / 200, 9);
+  });
+
+  it('el rango de drag se puede ajustar', () => {
+    expect(applyDrag(0, -100, false, 400)).toBe(0.25);
+  });
+
   it('un paso = un step en discretos', () => {
     expect(applyWheel(disc, 0, -100, false)).toBeCloseTo(0.1, 9);
   });
