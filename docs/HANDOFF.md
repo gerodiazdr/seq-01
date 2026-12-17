@@ -84,6 +84,21 @@ Flujo de un golpe en vivo: tecla o click → `pressPad` → `player.trigger(…,
 8. Largo del pattern (click en "1 compás"), grilla (click en "grilla 1/16") y renombrar (doble click en un slot).
 9. Recargar la página: está todo como lo dejaste (la barra superior dice "guardado").
 
-## Próximo paso
+## Próximo paso (pausa en medio de la Fase 4)
 
-Fase 4 (FM4 y modo KEYS): worklet de FM4 (PM, 11 algoritmos, wavetables, feedback, SVF, LFO, pitch env, glide, 8 voces), presets en el grupo C, display del algoritmo y modo KEYS (octava, velocity, acordes, noteOn/noteOff, grabación con duración real). Probar `build && preview` apenas exista el worklet.
+Hecho en la Fase 4:
+
+- Núcleo FM4 en TypeScript puro (`src/audio/engines/synth/fm4core.ts`): PM, 4 operadores, 11 algoritmos (`fm4/params.ts`), wavetables con armónicos limitados por frecuencia, feedback promediado, SVF por voz, LFO, pitch env, glide, 8 voces con robo y legato en mono. Tests en Node (`fm4core.test.ts`).
+- Worklet autocontenido (`synth.worklet.ts`, cargado con `?worker&url`) y `SynthNode` (`node.ts`): notas con timestamp, `stop` al parar el transporte, niveles por operador ~30 Hz. Verificado en dev y en `build && preview`.
+- `player.ts` ahora tiene `noteOn` / `noteOff` (drums: −1/0; sintes: id > 0). El secuenciador manda noteOff según el largo del evento; los pads de sintes sostienen mientras se mantienen.
+- 16 presets en el grupo C (`src/presets/fm4.ts`), calibrados entre −14 y −4 dBFS.
+
+Falta para cerrar la Fase 4:
+
+1. Modo KEYS: acciones `keys.note.0–17` (noteOn en keydown, noteOff en el release del `KeyboardController`), `Z`/`X` octava, `C`/`V` velocity ±10, acordes, en drums transpone, `N` + notas = note repeat, grabación con noteOn/noteOff (largo real). Vista de teclado en el panel de pads (ver `docs/design/Pads.dc.html` modo keys).
+2. Display de FM4: diagrama del algoritmo (4 cajas que "respiran" con `player.synthLevels`) y curva de la envolvente del operador de la página actual; mini teclado con la octava en KEYS (`docs/design/Keys.dc.html`).
+3. Etiqueta del engine en el display y en el panel de grupos (`fm4 · algoritmo N`) y pestaña PRESETS del browser (cargar un preset de FM4 en el pad).
+4. Demo: bajo FM y stabs de bell en la escena house (grupo C).
+5. DECISIONS de la Fase 4 (páginas OSC partidas en dos por tener 12 parámetros; nivel de operador cuadrático; `volume` propio del engine), QA y HANDOFF.
+
+Después: Fases 5 a 9 según el spec. El usuario pidió seguir sin frenar entre fases hasta que todo funcione; solo confirmar antes de crear el repo en GitHub o deployar.
