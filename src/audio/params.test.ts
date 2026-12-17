@@ -77,6 +77,11 @@ describe('validateSpec', () => {
     expect(validateSpec(spec({}))).toEqual([]);
   });
 
+  it('acepta la letra de un bus en el label pero no un label en mayúscula', () => {
+    expect(validateSpec(spec({ label: 'send A' }))).toEqual([]);
+    expect(validateSpec(spec({ label: 'Tune' }))).toHaveLength(1);
+  });
+
   it('rechaza exp con min ≤ 0 y default fuera de rango', () => {
     expect(validateSpec(spec({ curve: 'exp' }))).toHaveLength(1);
     expect(validateSpec(spec({ default: 200 }))).toHaveLength(1);

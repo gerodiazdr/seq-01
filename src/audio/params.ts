@@ -8,7 +8,7 @@ export type ParamUnit = '' | 'Hz' | 'ms' | 'dB' | '%' | 'st' | 'ct' | 'pan' | 'x
 
 export type ParamSpec = {
   id: string;
-  /** Nombre corto, en inglés y en minúscula (`tune`, `decay`). */
+  /** Nombre corto, en inglés y en minúscula (`tune`, `decay`; `send A` nombra el bus). */
   label: string;
   min: number;
   max: number;
@@ -103,7 +103,7 @@ export function validateSpec(spec: ParamSpec): string[] {
   if (spec.default < spec.min || spec.default > spec.max)
     errors.push(`${spec.id}: default fuera de rango`);
   if (spec.curve === 'exp' && spec.min <= 0) errors.push(`${spec.id}: exp requiere min > 0`);
-  if (spec.label !== spec.label.toLowerCase()) errors.push(`${spec.id}: label en minúscula`);
+  if (!/^[a-z]/.test(spec.label)) errors.push(`${spec.id}: label en minúscula`);
   if (spec.options && spec.options.length !== spec.max - spec.min + 1)
     errors.push(`${spec.id}: options no coincide con el rango`);
   return errors;
