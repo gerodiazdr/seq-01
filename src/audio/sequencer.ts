@@ -130,16 +130,12 @@ export class Sequencer implements TransportListener {
         if (!passesProbability(pattern.id, k, e.id, e.probability)) continue;
         const sub = e.lengthTicks / e.ratchet;
         for (let r = 0; r < e.ratchet; r++) {
-          const time = w.timeOf(t + r * sub);
-          if (this.deps.player.trigger(gi, e.sound, time, e.velocity)) {
-            this.deps.visual.push({
-              time,
-              kind: 'pad',
-              ref: e.sound,
-              group: gi,
-              value: e.velocity,
-            });
-          }
+          const on = t + r * sub;
+          const time = w.timeOf(on);
+          const id = this.deps.player.noteOn(gi, e.sound, time, e.note, e.velocity);
+          if (id < 0) continue;
+          if (id > 0) this.deps.player.noteOff(gi, e.sound, w.timeOf(on + sub), id);
+          this.deps.visual.push({ time, kind: 'pad', ref: e.sound, group: gi, value: e.velocity });
         }
       }
     }

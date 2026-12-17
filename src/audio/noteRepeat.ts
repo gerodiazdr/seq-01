@@ -94,7 +94,8 @@ export class NoteRepeat implements TransportListener {
     for (const t of ticksIn(Math.max(0, w.fromTick), w.toTick, rate)) {
       const time = w.timeOf(t);
       for (const h of this.held.values()) {
-        if (!this.deps.player.trigger(h.group, h.sound, time, h.velocity)) continue;
+        const length = w.timeOf(t + rate) - time;
+        if (!this.deps.player.trigger(h.group, h.sound, time, h.velocity, length * 0.9)) continue;
         this.deps.visual.push({
           time,
           kind: 'pad',

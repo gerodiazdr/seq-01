@@ -11,14 +11,23 @@ import { useTransport } from '../state/transport';
 import { useUi } from '../state/ui';
 import { flashPad } from './padFlash';
 
+/** Notas de sintes sostenidas por un pad apretado (se sueltan al levantar). */
+const heldPadNotes = new Map<number, { group: number; id: number }>();
+
 export function hitPad(index: number, velocity = useUi.getState().velocity): boolean {
   const ui = useUi.getState();
   const rt = getRuntime();
   ui.noteInteraction();
   if (!rt) return false;
   const now = rt.ctx.currentTime;
-  const played = rt.player.trigger(ui.groupIndex, index, now, velocity);
-  if (!played) return false;
+  const sound = useProject.getState().project.groups[ui.groupIndex]?.sounds[index];
+  const id = rt.player.noteOn(ui.groupIndex, index, now, sound?.rootNote ?? 60, velocity);
+  if (id < 0) return false;
+  if (id > 0) {
+    const prev = heldPadNotes.get(index);
+    if (prev) rt.player.noteOff(prev.group, index, now, prev.id);
+    heldPadNotes.set(index, { group: ui.groupIndex, id });
+  }
   flashPad(index, velocity);
   const t = useTransport.getState();
   if (t.rec !== 'off' && t.playing) {
@@ -55,9 +64,16 @@ export function pressPad(index: number, opts: { trigger: boolean; select: boolea
   if (opts.select) ui.selectSound(index);
 }
 
-/** Pad soltado: corta su note repeat. */
+/** Pad soltado: corta su note repeat y la nota sostenida (sintes). */
 export function releasePad(index: number): void {
-  getRuntime()?.noteRepeat.release(useUi.getState().groupIndex, index);
+  const rt = getRuntime();
+  if (!rt) return;
+  rt.noteRepeat.release(useUi.getState().groupIndex, index);
+  const held = heldPadNotes.get(index);
+  if (held) {
+    heldPadNotes.delete(index);
+    rt.player.noteOff(held.group, index, rt.ctx.currentTime, held.id);
+  }
 }
 
 /** Soltar N: se cortan todas las repeticiones. */

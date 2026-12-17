@@ -11,12 +11,17 @@ function rig(project: Project) {
   let now = 0;
   const hits: { gi: number; sound: number; time: number; vel: number }[] = [];
   const player: Player = {
-    trigger: (gi, sound, time, vel) => {
+    noteOn: (gi, sound, time, _note, vel) => {
       hits.push({ gi, sound, time, vel });
-      return true;
+      return 0;
     },
+    noteOff: () => {},
+    trigger: () => true,
     cancelAfter: () => {},
     stopAll: () => {},
+    syncParams: () => {},
+    setBpm: () => {},
+    synthLevels: () => null,
     activeVoices: 0,
   };
   const queued: (number | null | undefined)[] = Array.from({ length: 8 }, () => undefined);

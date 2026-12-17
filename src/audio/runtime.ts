@@ -11,6 +11,7 @@ import { useUi } from '../state/ui';
 import { createEngine, type Engine } from './engine';
 import { createMetronome, type Metronome } from './metronome';
 import { Mixer } from './mixer';
+import { loadSynthWorklet } from './engines/synth/node';
 import { NoteRepeat } from './noteRepeat';
 import { createPlayer, type Player } from './player';
 import { Sequencer } from './sequencer';
@@ -26,6 +27,8 @@ export type Runtime = {
   metronome: Metronome;
   mixer: Mixer;
   player: Player;
+  /** Si los sintes (AudioWorklet) están disponibles. */
+  synthsReady: boolean;
   sequencer: Sequencer;
   noteRepeat: NoteRepeat;
   visual: VisualQueue;
@@ -56,7 +59,8 @@ export async function bootAudio(): Promise<boolean> {
     // Acceso para depurar desde la consola en desarrollo.
     if (import.meta.env.DEV) (window as unknown as { __seq: Runtime }).__seq = runtime;
   }
-  const { ctx } = runtime;
+  const rt = runtime;
+  const { ctx } = rt;
   if (ctx.state !== 'running') {
     try {
       await ctx.resume();
@@ -64,7 +68,10 @@ export async function bootAudio(): Promise<boolean> {
       // Sin activación de usuario: queda suspendido hasta el próximo gesto.
     }
   }
-  return ctx.state === 'running';
+  if (ctx.state !== 'running') return false;
+  rt.synthsReady = await loadSynthWorklet(ctx);
+  if (!rt.synthsReady) warnDev('no se pudo cargar el AudioWorklet de los sintes');
+  return true;
 }
 
 function warnDev(msg: string) {
@@ -82,11 +89,21 @@ function createRuntime(): Runtime {
   const visual = new VisualQueue();
   const mixer = new Mixer(engine);
   mixer.sync(useProject.getState().project);
-  const player = createPlayer(engine, mixer, () => useProject.getState().project);
+  const player = createPlayer(
+    engine,
+    mixer,
+    () => useProject.getState().project,
+    () => runtime?.synthsReady ?? false,
+  );
+  player.setBpm(useProject.getState().project.bpm);
   const unsubscribeProject = useProject.subscribe((s, prev) => {
     if (s.project === prev.project) return;
     mixer.sync(s.project);
-    if (s.project.bpm !== prev.project.bpm) transport.setBpm(s.project.bpm);
+    player.syncParams(s.project);
+    if (s.project.bpm !== prev.project.bpm) {
+      transport.setBpm(s.project.bpm);
+      player.setBpm(s.project.bpm);
+    }
     if (s.project.swing !== prev.project.swing) transport.setSwing(s.project.swing);
   });
   const metronome = createMetronome(engine, {
@@ -186,6 +203,7 @@ function createRuntime(): Runtime {
     metronome,
     mixer,
     player,
+    synthsReady: false,
     sequencer,
     noteRepeat,
     visual,
