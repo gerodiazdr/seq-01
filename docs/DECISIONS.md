@@ -26,6 +26,8 @@ Registro de decisiones donde el spec deja margen o donde elegí algo distinto. U
 - **D-014 · Sensibilidad del encoder.** Drag vertical: el rango completo en 200 px (con Shift, 10 veces más fino). Rueda: 1 % del rango por paso (con Shift, 0,1 %). Doble click: valor por defecto. Click: arma el encoder.
 - **D-015 · Display en canvas.** Canvas 2D con backing store a `devicePixelRatio × escala del lienzo`, para que se vea nítido aunque el dispositivo esté escalado. El loop de rAF corre solo si el display es visible y la pestaña está activa.
 - **D-016 · Elementos del canvas que el spec no nombra.** Se suman al layout: botones de proyectos, exportar, ajustes y mapa de teclado en la barra superior; pestañas KITS / PRESETS / SONIDOS / FX en el browser; vistas GRID / PIANO ROLL / SONG en el secuenciador.
+- **D-021 · Pads con mouse vs. teclado.** Click en un pad = disparar y seleccionar; `Shift`+click = solo seleccionar. Con el teclado (Fase 2), la tecla solo dispara: así tocar no mueve los encoders a otro sonido.
+- **D-022 · Datos de muestra en la Fase 0.** Nombres de kits y sonidos y un set de parámetros de kick viven en `src/ui/views/placeholder.ts` para ver el layout con contenido. Transporte, M/S y browser solo cambian de estado visual. Todo eso se reemplaza en las Fases 1–3.
 
 ## Audio y secuenciador _(preliminares)_
 
