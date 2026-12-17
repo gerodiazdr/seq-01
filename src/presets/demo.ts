@@ -1,6 +1,6 @@
 /**
  * Proyecto demo (124 BPM): escena 1 house (PUNCH + bajo FM + stabs de bell), escena 2
- * electro (BOOM), escena 3 breakdown. El acid bass de SUBTRACT se suma en la Fase 5.
+ * electro (BOOM + acid bass de SUBTRACT), escena 3 breakdown.
  */
 import {
   createEvent,
@@ -150,6 +150,32 @@ const houseKeys = (() => {
   );
   return { ...bass, events: [...bass.events, ...stabs.events] };
 })();
+// SUBTRACT (grupo D): 0 acid bass. Notas largas (2 pasos) se ligan = slide; velocity 120 = accent.
+const acid = notesFrom(
+  'acid',
+  0,
+  [
+    [0, 33, 1, 100],
+    [2, 33, 2, 120],
+    [4, 45, 1, 100],
+    [6, 43, 2, 100],
+    [7, 45, 1, 120],
+    [10, 36, 1, 100],
+    [12, 33, 2, 120],
+    [13, 40, 1, 100],
+    [14, 43, 1, 100],
+    [16, 33, 1, 120],
+    [18, 33, 1, 100],
+    [20, 45, 2, 100],
+    [21, 48, 1, 120],
+    [24, 36, 1, 100],
+    [26, 38, 2, 100],
+    [27, 40, 1, 120],
+    [30, 43, 1, 100],
+  ],
+  2,
+);
+
 const breakPad = notesFrom(
   'break pad',
   15,
@@ -175,6 +201,7 @@ export function createDemoProject(): Project {
   p.groups[4]!.patterns[0] = lift;
   p.groups[2]!.patterns[0] = houseKeys;
   p.groups[2]!.patterns[1] = breakPad;
+  p.groups[3]!.patterns[0] = acid;
   const scene = (name: string, map: Record<number, number>): Scene => ({
     id: newId(),
     name,
@@ -182,7 +209,7 @@ export function createDemoProject(): Project {
   });
   p.scenes = [
     scene('house', { 1: 0, 2: 0 }),
-    scene('electro', { 0: 0 }),
+    scene('electro', { 0: 0, 3: 0 }),
     scene('break', { 1: 1, 2: 1, 4: 0 }),
   ];
   p.currentPatterns = [...p.scenes[0]!.patternByGroup];

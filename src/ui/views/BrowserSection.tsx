@@ -3,7 +3,8 @@ import { DRUM_MODEL_IDS, getDrumModel, type DrumModelId } from '../../audio/engi
 import { KITS, type Kit } from '../../presets/kits';
 import { loadDrumModel, loadKit, loadSound } from '../../state/project';
 import { FM4_PRESETS } from '../../presets/fm4';
-import { soundFromFm4 } from '../../presets/defaultProject';
+import { soundFromFm4, soundFromSubtract } from '../../presets/defaultProject';
+import { SUBTRACT_PRESETS } from '../../presets/subtract';
 import { useSelection } from '../../state/selection';
 import { Button } from '../components/Button';
 import { noMouseFocus } from '../components/noMouseFocus';
@@ -50,13 +51,22 @@ export function BrowserSection() {
     load: () => loadDrumModel(gi, si, id),
   });
 
-  const presetItems: Item[] = FM4_PRESETS.map((pr) => ({
-    key: `fm4:${pr.name}`,
-    name: pr.name,
-    meta: 'fm4',
-    chip: color.green,
-    load: () => loadSound(gi, si, soundFromFm4(pr)),
-  }));
+  const presetItems: Item[] = [
+    ...FM4_PRESETS.map((pr) => ({
+      key: `fm4:${pr.name}`,
+      name: pr.name,
+      meta: 'fm4',
+      chip: color.green,
+      load: () => loadSound(gi, si, soundFromFm4(pr)),
+    })),
+    ...SUBTRACT_PRESETS.map((pr) => ({
+      key: `subtract:${pr.name}`,
+      name: pr.name,
+      meta: 'subtract',
+      chip: color.yellow,
+      load: () => loadSound(gi, si, soundFromSubtract(pr)),
+    })),
+  ];
   const items =
     tab === 'kits'
       ? KITS.map(kitItem)
@@ -69,8 +79,8 @@ export function BrowserSection() {
     tab === 'kits'
       ? KITS.find((k) => k.name === group.name)?.id
       : tab === 'presets'
-        ? sound.engine.type === 'fm4'
-          ? `fm4:${sound.name}`
+        ? sound.engine.type === 'fm4' || sound.engine.type === 'subtract'
+          ? `${sound.engine.type}:${sound.name}`
           : undefined
         : sound.engine.type === 'drum'
           ? sound.engine.model

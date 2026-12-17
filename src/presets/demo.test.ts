@@ -26,6 +26,15 @@ describe('demo', () => {
     expect(hats.some((e) => e.ratchet > 1)).toBe(true);
   });
 
+  it('electro con acid bass (slides y accents) en el grupo D', () => {
+    const p = createDemoProject();
+    expect(p.scenes[1]!.patternByGroup[3]).toBe(0);
+    const acid = p.groups[3]!.patterns[0]!.events;
+    expect(p.groups[3]!.sounds[0]!.name).toBe('acid bass');
+    expect(acid.some((e) => e.velocity >= 110)).toBe(true);
+    expect(acid.some((e) => e.lengthTicks > 24)).toBe(true);
+  });
+
   it('house con bajo FM y stabs de bell en el grupo C', () => {
     const p = createDemoProject();
     const c = p.groups[2]!.patterns[0]!.events;
