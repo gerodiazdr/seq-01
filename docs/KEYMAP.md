@@ -4,7 +4,7 @@ Las teclas se reconocen por **posición física** (`event.code`), así que el ma
 
 `Mod` = Cmd en Mac, Ctrl en Windows/Linux. Ningún atajo por defecto usa Alt.
 
-> **Estado:** el keymap completo vive como datos en `src/input/keymap.ts`. Hoy responden: transporte y tempo, modo (`Tab`, `Esc`), sonido / página / grupo (flechas y corchetes), encoders (`5`–`0`) y todo el modo PAD salvo `Backspace` y `N` mantenidas (Fase 3). Faltan pattern, escena y edición (Fases 3 y 8), STEP (Fase 3), KEYS (Fase 4) y el overlay `?` (Fase 7).
+> **Estado:** el keymap completo vive como datos en `src/input/keymap.ts`. Responden todos los atajos globales, PAD y STEP. Faltan el modo KEYS (Fase 4) y el overlay `?` (Fase 7).
 
 ## Contextos
 

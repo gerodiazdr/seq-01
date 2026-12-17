@@ -71,3 +71,19 @@ Registro de decisiones donde el spec deja margen o donde elegí algo distinto. U
 - **D-050 · Ruido determinístico.** El ruido es un buffer xorshift fijo y cada voz lo lee desde un offset de una secuencia áurea: el mismo sonido en vivo y en el export.
 - **D-051 · Teclas mantenidas.** M y B (mute/solo) funcionan desde la Fase 2; Backspace (borrar en vivo) y N (note repeat) llegan con el secuenciador en la Fase 3.
 - **D-052 · EXTRAS.** 12 sonidos: los 9 FX de la tabla y 3 variaciones (laser, blip hi, bit low).
+
+## Fase 3 · Secuenciador
+
+- **D-053 · Pattern que suena.** El proyecto guarda qué slot toca cada grupo (`currentPatterns`, null = silencio). Cambiarlo no entra en el undo; los pedidos pendientes (cuantizados) viven en el store de transporte.
+- **D-054 · Páginas de 16 celdas.** La grilla se ve y se toca de a 16 celdas: en 1/16 una página es un compás; en 1/32 medio, en 1/8 dos. El modo STEP siempre direcciona las 16 celdas de la página visible.
+- **D-055 · Loops por grupo.** Cada pattern loopea con su propio largo desde que empezó a sonar. Los cambios de pattern y escena entran al final del compás (o al final del pattern, según la preferencia).
+- **D-056 · Ratchet.** Divide el largo del evento (la duración del paso al crearlo) en N golpes iguales; el swing se aplica a cada golpe.
+- **D-057 · Grabación.** El golpe se ubica en `currentTime − latencia de salida`, se le saca el swing y se cuantiza. Si la posición cuantizada todavía no se programó, no se repite en esa vuelta.
+- **D-058 · Borrar en vivo.** `⌫` + pad borra en el momento todos los eventos de ese sonido en el pattern actual (una entrada de undo).
+- **D-059 · Note repeat.** El primer golpe cae en la próxima posición de la grilla del transporte; con el transporte parado arranca en el acto con un reloj propio al tempo.
+- **D-060 · Escenas en la Fase 3.** El demo necesita escenas, así que la fila de escenas ya las lanza (cuantizado) y `Shift+,` / `Shift+.` las recorren. Song y edición de escenas, en la Fase 8.
+- **D-061 · Preferencias.** Count-in, cuantización de entrada, modo de lanzamiento, rate de note repeat y grilla van a localStorage (pesan poco). La pantalla de ajustes llega en la Fase 7.
+- **D-062 · Autosave.** IndexedDB con debounce de 1 s y un guardado extra al ocultar la página. Al abrir se carga el último proyecto; si no hay ninguno, el demo.
+- **D-063 · Qué no se deshace.** Tempo, swing y el pattern que suena se guardan pero no entran en el undo.
+- **D-064 · Controles del pattern.** Renombrar: doble click en un slot o click en el nombre. Largo: click (+1, de 8 vuelve a 1) y Shift+click (−1). Grilla: click cicla 1/8 → 1/16 → 1/32 → 1/16T.
+- **D-065 · Grupo en silencio.** Editar o grabar en un grupo que no suena lo pone a tocar el slot editado.

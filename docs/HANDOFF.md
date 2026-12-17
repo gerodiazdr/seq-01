@@ -14,8 +14,8 @@ Documento para retomar el trabajo en una sesión nueva sin contexto. Se actualiz
 | 0 · Scaffold y sistema de diseño      | ✅ 2026-12-17 |
 | 1 · Núcleo de audio y transporte      | ✅ 2026-12-17 |
 | 2 · Drums, pads y modo PAD            | ✅ 2026-12-17 |
-| 3 · Secuenciador                      | en curso      |
-| 4 · FM4 y modo KEYS                   | pendiente     |
+| 3 · Secuenciador                      | ✅ 2026-12-17 |
+| 4 · FM4 y modo KEYS                   | en curso      |
 | 5 · SUBTRACT, SAMPLER y piano roll    | pendiente     |
 | 6 · Efectos                           | pendiente     |
 | 7 · Editor de atajos                  | pendiente     |
@@ -68,23 +68,22 @@ Flujo de un golpe en vivo: tecla o click → `pressPad` → `player.trigger(…,
 
 ## Problemas conocidos y notas
 
-- REC y los slots de pattern/escena todavía son visuales (Fase 3 en curso).
 - La pestaña en segundo plano solo se puede verificar a mano (Playwright no oculta la página).
 - El limiter (`DynamicsCompressor`) suma ~+0,6 dB y ~6 ms de retardo (D-032).
 - Los sonidos se calibraron con mediciones (picos, frecuencias, largos); el carácter final se ajusta a oído.
 
-## QA manual de la Fase 2
+## QA manual de la Fase 3
 
-1. Entrar (cualquier tecla). Grupo B (PUNCH) seleccionado. Tocar pads con el mouse y con `1–4 / Q–R / A–F / Z–V`: suenan sin clicks; el pad se ilumina con el color del grupo.
-2. `[` / `]` cambian de grupo (A BOOM, E EXTRAS). Recorrer los 16 sonidos de BOOM y PUNCH y los 12 de EXTRAS.
-3. Choke: en BOOM, `S` (open hat) y enseguida `A` (closed hat): el abierto se corta.
-4. `Shift` + tecla selecciona sin sonar. `↑` / `↓` cambian de sonido; `←` / `→` de página (MAIN / MIX).
-5. Encoders: drag o `5` + `9` / `0` (Shift = fino). El sonido cambia en el próximo golpe; el display muestra la gráfica y el valor en grande. Level y pan cambian en vivo.
-6. `M` mantenida + tecla = mute; `B` mantenida + tecla = solo. Los pads muestran M/S. Botones M/S del panel de grupos y de las filas.
-7. Browser: doble click en un kit lo carga en el grupo; en SONIDOS, doble click carga el modelo en el pad seleccionado.
-8. Cambiar de pestaña con `M` apretada: al volver no queda trabada. Nada queda sonando.
-9. VEL (barra superior) cambia la fuerza de los golpes.
+1. Recargar con IndexedDB limpio: abre el demo (124 BPM). `Space`: suena el house de PUNCH (hats con probabilidad y un ratchet al final del compás 2).
+2. Escenas: click en `electro` o `break` (o `Shift+.`): el cambio entra al final del compás. `,` / `.` cambian el pattern del grupo (el slot pedido se marca con borde naranja).
+3. GRID: click prende o apaga un paso; drag vertical sobre un paso cambia la velocity; `Shift`+click selecciona el paso y los encoders pasan a la página PASO (velocity, probability, ratchet, nudge, note, length).
+4. STEP (`Tab` dos veces): las teclas 1–4 / Q–R / A–F / Z–V prenden los 16 pasos del sonido seleccionado; `Shift` + tecla selecciona; `Shift + ← / →` cambian de compás; `⌫` borra los pasos del sonido.
+5. Grabar: parado, `Enter` → count-in de un compás (el display cuenta 1–4) y graba; tocar pads; `Enter` corta. `Mod+Z` deshace la toma entera y `Mod+Shift+Z` la rehace. Lo grabado cae en la grilla, cuantizado a 1/16.
+6. Note repeat: mantener `N` + un pad (también con el transporte parado). `Shift+N` cambia el rate (se ve en el panel de pads).
+7. `⌫` mantenida + pad borra los eventos de ese sonido. `Mod+D` duplica el pattern; `Mod+C` / `Mod+V` copian y pegan (en STEP con un paso seleccionado, el paso); `Shift+⌫` limpia el pattern.
+8. Largo del pattern (click en "1 compás"), grilla (click en "grilla 1/16") y renombrar (doble click en un slot).
+9. Recargar la página: está todo como lo dejaste (la barra superior dice "guardado").
 
 ## Próximo paso
 
-Fase 3 (secuenciador): eventos y patterns en el store con undo/redo (patches de Immer), vista GRID interactiva, modo STEP, propiedades de paso, cambio de pattern cuantizado, grabación en vivo con count-in, note repeat (N), borrado en vivo (Backspace), autosave en IndexedDB y proyecto demo.
+Fase 4 (FM4 y modo KEYS): worklet de FM4 (PM, 11 algoritmos, wavetables, feedback, SVF, LFO, pitch env, glide, 8 voces), presets en el grupo C, display del algoritmo y modo KEYS (octava, velocity, acordes, noteOn/noteOff, grabación con duración real). Probar `build && preview` apenas exista el worklet.
