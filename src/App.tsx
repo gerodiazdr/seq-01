@@ -1,13 +1,18 @@
-import { Device } from './ui/views/Device';
+import { useCallback, useState } from 'react';
+import { BootScreen } from './ui/views/BootScreen';
 import { BrowserSection } from './ui/views/BrowserSection';
+import { Device } from './ui/views/Device';
 import { DisplaySection } from './ui/views/DisplaySection';
-import { GroupsSection } from './ui/views/GroupsSection';
 import { EncoderSection } from './ui/views/EncoderSection';
+import { GroupsSection } from './ui/views/GroupsSection';
 import { PadsSection } from './ui/views/PadsSection';
 import { SequencerSection } from './ui/views/SequencerSection';
 import { TopBar } from './ui/views/TopBar';
 
 export function App() {
+  const [booted, setBooted] = useState(false);
+  const onBooted = useCallback(() => setBooted(true), []);
+  if (!booted) return <BootScreen onBooted={onBooted} />;
   return (
     <Device
       top={<TopBar />}

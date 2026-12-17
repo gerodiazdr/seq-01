@@ -26,6 +26,7 @@ export const color = {
   magenta: '#E0359B',
   gray: '#8C8C88',
   rec: '#FF3B30',
+  orangeTint: '#FFD3C2',
   white: '#FFFFFF',
 } as const;
 

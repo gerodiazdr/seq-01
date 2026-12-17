@@ -1,0 +1,19 @@
+/* Superficies compartidas; los componentes las usan con `composes`. */
+
+/* Pantalla negra con grilla de puntos. */
+.screen {
+  background-color: var(--c-display);
+  background-image: radial-gradient(var(--c-display-dot) 1px, transparent 1.3px);
+  background-size: 12px 12px;
+  border-radius: var(--radius-3);
+  color: var(--c-display-ink);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Panel plano del cuerpo. */
+.card {
+  background: var(--c-panel);
+  border: var(--line) solid var(--c-line);
+  border-radius: var(--radius-3);
+}

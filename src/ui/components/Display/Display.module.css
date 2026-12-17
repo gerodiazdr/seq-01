@@ -1,17 +1,11 @@
 .display {
+  composes: screen from '../../surfaces.module.css';
   display: flex;
   flex: none;
   flex-direction: column;
   gap: 6px;
   height: 198px;
   padding: 10px;
-  background-color: var(--c-display);
-  background-image: radial-gradient(var(--c-display-dot) 1px, transparent 1.3px);
-  background-size: 12px 12px;
-  border-radius: var(--radius-3);
-  color: var(--c-display-ink);
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
 }
 
 .header {
