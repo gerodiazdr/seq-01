@@ -1,0 +1,262 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 12px;
+  background: var(--c-panel);
+  border: var(--line) solid var(--c-line);
+  border-radius: var(--radius-3);
+}
+
+.title {
+  composes: sectionTitle from '../text.module.css';
+}
+
+.hint {
+  composes: hint from '../text.module.css';
+}
+
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  height: 26px;
+}
+
+.views {
+  display: flex;
+  gap: 4px;
+}
+
+.view {
+  height: 26px;
+}
+
+.patterns {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.patterns .title {
+  margin-right: 6px;
+}
+
+/* Slot de pattern o de escena: actual, con contenido, vacío o en cola. */
+.slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--c-panel);
+  color: var(--c-ink-2);
+  border: var(--line) dashed var(--c-line);
+  border-radius: var(--radius-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+}
+
+.slot[data-state='has'] {
+  background: var(--c-body);
+  color: var(--c-ink);
+  border: var(--line) solid var(--c-gray);
+}
+
+.slot[data-state='cur'] {
+  background: var(--c-ink);
+  color: var(--c-panel);
+  border: var(--line) solid var(--c-ink);
+}
+
+.slot[data-state='queued'] {
+  border: var(--line) dashed var(--c-orange);
+}
+
+.patternSlot {
+  composes: slot;
+  width: 22px;
+  height: 22px;
+}
+
+.where {
+  display: flex;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.whereStrong {
+  composes: hint;
+  color: var(--c-ink);
+}
+
+.body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: 10px;
+}
+
+/* Grilla: 159 px de cabecera de fila + 16 pasos de 47 px (4 px entre pasos, 10 entre tiempos). */
+.stepHead {
+  display: flex;
+  align-items: center;
+  height: 14px;
+}
+
+.rowLabel {
+  composes: hint;
+  width: 159px;
+  flex: none;
+}
+
+.steps {
+  display: flex;
+}
+
+.step,
+.cell {
+  width: 47px;
+  flex: none;
+  margin-left: 4px;
+}
+
+.step:first-child,
+.cell:first-child {
+  margin-left: 0;
+}
+
+.step:nth-child(4n + 1):not(:first-child),
+.cell:nth-child(4n + 1):not(:first-child) {
+  margin-left: 10px;
+}
+
+.step {
+  composes: mono from '../text.module.css';
+  height: 14px;
+  color: var(--c-ink-2);
+  font-size: var(--fs-label);
+  line-height: 14px;
+  text-align: center;
+}
+
+.step:nth-child(4n + 1) {
+  color: var(--c-ink);
+  font-weight: 600;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  height: 19px;
+  border-radius: var(--radius-1);
+}
+
+.row[data-selected] {
+  background: var(--c-cell-beat);
+}
+
+.idx {
+  composes: hint;
+  width: 24px;
+  flex: none;
+  padding-left: 4px;
+}
+
+.row[data-selected] .idx {
+  color: var(--c-ink);
+}
+
+.name {
+  width: 88px;
+  flex: none;
+  overflow: hidden;
+  font-size: var(--fs-small);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.row[data-selected] .name {
+  font-weight: 600;
+}
+
+.row[data-empty] .name {
+  color: var(--c-ink-2);
+}
+
+.ms {
+  width: 18px;
+  height: 15px;
+  padding: 0;
+  background: var(--c-panel);
+  color: var(--c-ink-2);
+}
+
+.ms + .ms {
+  margin-left: 3px;
+}
+
+.cells {
+  display: flex;
+  margin-left: 8px;
+}
+
+.cell {
+  height: 15px;
+  background: var(--c-cell);
+  border-radius: var(--radius-1);
+}
+
+.cell:nth-child(4n + 1) {
+  background: var(--c-cell-beat);
+}
+
+.pending {
+  composes: hint;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.scenes {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  margin-top: 10px;
+}
+
+.scenes .title {
+  width: 64px;
+  flex: none;
+}
+
+.sceneSlot {
+  composes: slot;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 52px;
+  height: 28px;
+  padding: 0 5px;
+}
+
+.sceneNum {
+  line-height: 11px;
+}
+
+.sceneName {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  font-weight: 500;
+  line-height: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
