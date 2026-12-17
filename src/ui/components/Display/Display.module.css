@@ -1,0 +1,61 @@
+.display {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  height: 198px;
+  padding: 10px;
+  background-color: var(--c-display);
+  background-image: radial-gradient(var(--c-display-dot) 1px, transparent 1.3px);
+  background-size: 12px 12px;
+  border-radius: var(--radius-3);
+  color: var(--c-display-ink);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 16px;
+  font-size: var(--fs-small);
+  white-space: nowrap;
+}
+
+.info {
+  overflow: hidden;
+  color: var(--c-display-ink-2);
+  text-overflow: ellipsis;
+}
+
+.canvas {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+.legend {
+  display: flex;
+  flex: none;
+  gap: 18px;
+  height: 14px;
+  font-size: var(--fs-label);
+  color: #d6d6d2;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.swatch {
+  width: 8px;
+  height: 8px;
+  flex: none;
+}
