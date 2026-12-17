@@ -40,7 +40,11 @@ export function audioSupported(): boolean {
  * gesto no alcanzó (por ejemplo, Esc), se reintenta en el próximo.
  */
 export async function bootAudio(): Promise<boolean> {
-  runtime ??= createRuntime();
+  if (!runtime) {
+    runtime = createRuntime();
+    // Acceso para depurar desde la consola en desarrollo.
+    if (import.meta.env.DEV) (window as unknown as { __seq: Runtime }).__seq = runtime;
+  }
   const { ctx } = runtime;
   if (ctx.state !== 'running') {
     try {
