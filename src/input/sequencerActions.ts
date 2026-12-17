@@ -15,6 +15,7 @@ import {
 } from '../state/sequencerActions';
 import { useUi } from '../state/ui';
 import { pageCount } from '../sequencer/ops';
+import { saveNow } from '../persistence/projects';
 import type { ActionDef } from './actions';
 import { nextRepeatRate } from './padActions';
 
@@ -59,6 +60,7 @@ export function sequencerActions(): ActionDef[] {
       label: 'Pegar',
       run: () => (inStep() ? pasteStep() : pastePattern(ui().groupIndex)),
     },
+    { id: 'project.save', label: 'Guardar el proyecto', run: () => void saveNow() },
     { id: 'noteRepeat.nextRate', label: 'Rate de note repeat', run: nextRepeatRate },
     ...Array.from({ length: 16 }, (_, i) => ({
       id: `step.toggle.${i + 1}`,

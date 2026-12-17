@@ -15,7 +15,15 @@ import {
 } from '../components/icons';
 import { color } from '../palette';
 import { MasterMeter } from './MasterMeter';
+import { usePersistence, type SaveStatus } from '../../persistence/projects';
 
+const SAVE_TEXT: Record<SaveStatus, string> = {
+  idle: 'sin cambios',
+  dirty: 'sin guardar',
+  saving: 'guardando…',
+  saved: 'guardado',
+  error: 'no se pudo guardar',
+};
 import type { ParamSpec } from '../../audio/params';
 
 const VEL_SPEC: ParamSpec = {
@@ -42,6 +50,8 @@ export function TopBar() {
   const metro = useTransport((s) => s.metronome);
   const rec = useTransport((s) => s.rec);
   const projectName = useProject((s) => s.project.name);
+  const saveStatus = usePersistence((s) => s.status);
+  const saveError = usePersistence((s) => s.error);
   const { toggleMetronome } = useTransport.getState();
 
   return (
@@ -51,9 +61,9 @@ export function TopBar() {
         <span className={styles.divider} />
         <div className={styles.project}>
           <span className={styles.projectName}>{projectName}</span>
-          <span className={styles.saved}>
-            <span className={styles.dot} />
-            sin guardar
+          <span className={styles.saved} title={saveError ?? undefined}>
+            <span className={styles.dot} data-status={saveStatus} />
+            {SAVE_TEXT[saveStatus]}
           </span>
         </div>
       </div>

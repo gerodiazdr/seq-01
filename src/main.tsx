@@ -6,6 +6,7 @@ import './ui/tokens.css';
 import './ui/global.css';
 import { App } from './App';
 import { PRODUCT_NAME } from './brand';
+import { loadLastProject, startAutosave } from './persistence/projects';
 import { useProject } from './state/project';
 import { useTransport } from './state/transport';
 import { useUi } from './state/ui';
@@ -19,8 +20,13 @@ if (import.meta.env.DEV)
 const root = document.getElementById('root');
 if (!root) throw new Error('No se encontró #root');
 
-createRoot(root).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+// Abre el último proyecto guardado (o el demo) antes de mostrar nada.
+void loadLastProject().then((project) => {
+  if (project) useProject.getState().replace(project);
+  startAutosave();
+  createRoot(root).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+});
