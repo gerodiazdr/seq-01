@@ -1,0 +1,194 @@
+.bar {
+  display: flex;
+  gap: 8px;
+  height: 48px;
+}
+
+.box {
+  display: flex;
+  flex: none;
+  align-items: center;
+  background: var(--c-panel);
+  border: var(--line) solid var(--c-line);
+  border-radius: var(--radius-3);
+}
+
+.label {
+  composes: sectionTitle from '../text.module.css';
+}
+
+.hint {
+  composes: hint from '../text.module.css';
+  line-height: 12px;
+}
+
+/* Marca + proyecto */
+.brand {
+  composes: box;
+  gap: 12px;
+  width: 232px;
+  padding: 0 14px;
+}
+
+.name {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.divider {
+  width: 1px;
+  height: 22px;
+  flex: none;
+  background: var(--c-line);
+}
+
+.project {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.projectName {
+  overflow: hidden;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  line-height: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.saved {
+  composes: hint;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 3px;
+  background: var(--c-line);
+}
+
+/* Lecturas numéricas (BPM, SWING, VEL) */
+.readouts {
+  composes: box;
+  width: 188px;
+  align-items: stretch;
+}
+
+.readout {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  padding: 0 12px;
+}
+
+.readout + .readout {
+  border-left: var(--line) solid var(--c-line);
+}
+
+.vel {
+  composes: box;
+  width: 92px;
+  align-items: stretch;
+}
+
+.value {
+  composes: value from '../text.module.css';
+}
+
+/* Transporte */
+.transport {
+  composes: box;
+  gap: 5px;
+  width: 210px;
+  padding: 0 5px;
+}
+
+.metro {
+  flex: 1;
+}
+
+/* Modo de entrada */
+.modeBox {
+  composes: box;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 3px;
+  width: 230px;
+  padding: 4px 6px;
+}
+
+.modeHead {
+  display: flex;
+  justify-content: space-between;
+}
+
+.modes {
+  display: flex;
+  gap: 3px;
+}
+
+.mode {
+  flex: 1;
+  font-size: var(--fs-small);
+  border-radius: var(--radius-1);
+}
+
+/* Herramientas */
+.tools {
+  composes: box;
+  gap: 4px;
+  width: 140px;
+  padding: 0 6px;
+}
+
+.help {
+  font-family: var(--font-mono);
+  font-size: var(--fs-value);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Master */
+.master {
+  composes: box;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 12px;
+}
+
+.masterHead {
+  display: flex;
+  justify-content: space-between;
+}
+
+.peak {
+  composes: hint;
+  color: var(--c-ink);
+}
+
+.meterRow {
+  display: flex;
+  gap: 2px;
+}
+
+.segment {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  background: var(--c-meter-off);
+}
