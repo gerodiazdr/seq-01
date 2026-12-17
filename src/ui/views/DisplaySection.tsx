@@ -27,6 +27,9 @@ import { editSlot, stepTicks } from '../../state/sequencerActions';
 import { useSettings } from '../../state/settings';
 import { useTransport } from '../../state/transport';
 import { drawDrumGraph } from './drumGraphDraw';
+import { drawFm4, drawMiniKeys, type Fm4Info } from './fm4Draw';
+import { engineLabel } from './engineLabel';
+import { chordName } from '../../sequencer/chords';
 
 let scopeBuf: Float32Array<ArrayBuffer> | null = null;
 
@@ -118,24 +121,73 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, now: number) 
   if (useTransport.getState().rec !== 'off') return drawRec(ctx, w, h, recInfo(), rest);
   if (ui.selectedStep !== null) return drawStepDetail(ctx, w, h, stepInfo(ui.selectedStep), rest);
 
-  const { sound } = currentSelection();
+  const { gi, si, sound, group } = currentSelection();
   const g = graphOf(sound);
+  const fm4 = sound.engine.type === 'fm4';
   const idle = now - ui.lastInteraction - IDLE_MS;
-  const scopeMix = g ? Math.min(1, Math.max(0, idle / IDLE_FADE_MS)) : 1;
+  const scopeMix = g || fm4 ? Math.min(1, Math.max(0, idle / IDLE_FADE_MS)) : 1;
+  const page = soundParamPages(sound)[ui.paramPage] ?? soundParamPages(sound)[0];
+  const pos = new Map(page?.params.flatMap((p, i) => (p ? [[p.id, i] as const] : [])) ?? []);
+  const colorOf = (param: string) => {
+    const i = pos.get(param);
+    return i === undefined ? color.displayInk2 : encoderColor(i);
+  };
 
-  if (g && scopeMix < 1) {
-    const page = soundParamPages(sound)[ui.paramPage] ?? soundParamPages(sound)[0];
-    const pos = new Map(page?.params.flatMap((p, i) => (p ? [[p.id, i] as const] : [])) ?? []);
-    const colorOf = (param: string) => {
-      const i = pos.get(param);
-      return i === undefined ? color.displayInk2 : encoderColor(i);
-    };
-    drawDrumGraph(ctx, w, h, g, colorOf, rest * (1 - scopeMix));
-  }
+  if (g && scopeMix < 1) drawDrumGraph(ctx, w, h, g, colorOf, rest * (1 - scopeMix));
+  if (fm4 && scopeMix < 1)
+    drawFm4(ctx, w, h, fm4Info(gi, si, sound, page?.name ?? '', colorOf), rest * (1 - scopeMix));
   if (scopeMix > 0) {
     const { data, info } = scopeInfo();
     drawScope(ctx, w, h, data, rest * scopeMix, info);
   }
+  if (ui.mode === 'keys') {
+    const levels = getRuntime()?.player.synthLevels(gi, si);
+    drawMiniKeys(
+      ctx,
+      w,
+      h,
+      {
+        octave: ui.octave,
+        held: ui.heldNotes,
+        chord: chordName(ui.heldNotes),
+        voices: fm4 ? (levels?.voices ?? 0) : null,
+        color: group.color,
+      },
+      rest,
+    );
+  }
+}
+
+function fm4Info(
+  gi: number,
+  si: number,
+  sound: Sound,
+  pageName: string,
+  colorOf: (p: string) => string,
+): Fm4Info {
+  const params = sound.engine.type === 'fm4' ? sound.engine.params : {};
+  const v = (id: string) => params[id] ?? 0;
+  const op = Math.max(0, 'ABCD'.indexOf(pageName.match(/^OSC ([A-D])/)?.[1] ?? 'A'));
+  const k = 'abcd'[op]!;
+  const levels = getRuntime()?.player.synthLevels(gi, si)?.ops ?? [0, 0, 0, 0];
+  return {
+    algorithm: Math.round(v('algorithm')) || 1,
+    levels,
+    feedback: ['a', 'b', 'c', 'd'].map((o) => v(`${o}Feedback`)),
+    op,
+    env: {
+      attack: v(`${k}Attack`) / 1000,
+      decay: v(`${k}Decay`) / 1000,
+      sustain: v(`${k}Sustain`) / 100,
+      release: v(`${k}Release`) / 1000,
+    },
+    envColors: {
+      attack: colorOf(`${k}Attack`),
+      decay: colorOf(`${k}Decay`),
+      sustain: colorOf(`${k}Sustain`),
+      release: colorOf(`${k}Release`),
+    },
+  };
 }
 
 export function DisplaySection() {
@@ -146,8 +198,7 @@ export function DisplaySection() {
   const pages = soundParamPages(sound);
   const page = pages[Math.min(pageIndex, pages.length - 1)];
   const num = String(si + 1).padStart(2, '0');
-  const engine =
-    sound.engine.type === 'drum' ? `drum · ${getDrumModel(sound.engine.model).label}` : 'vacío';
+  const engine = engineLabel(sound);
 
   const context = `${GROUP_IDS[gi]} ${group.name || 'vacío'} › ${num} ${sound.name || 'vacío'}`;
   if (rec !== 'off') {

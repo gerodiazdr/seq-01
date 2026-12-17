@@ -1,5 +1,4 @@
 import type { CSSProperties } from 'react';
-import { getDrumModel } from '../../audio/engines/drums';
 import { formatParam } from '../../audio/params';
 import { useProject, toggleSoundMute, toggleSoundSolo } from '../../state/project';
 import { groupIsEmpty } from '../../state/projectModel';
@@ -11,6 +10,7 @@ import { noMouseFocus } from '../components/noMouseFocus';
 import { Panel } from '../components/Panel';
 import { onColor } from '../color';
 import { GROUP_IDS } from '../palette';
+import { engineLabel } from './engineLabel';
 import styles from './GroupsSection.module.css';
 
 const LEVEL = CHANNEL_PARAMS.find((p) => p.id === 'level')!;
@@ -22,8 +22,7 @@ export function GroupsSection() {
   const selectGroup = useUi((s) => s.selectGroup);
   const { gi, si, group, sound } = useSelection();
   const empty = sound.engine.type === 'empty';
-  const engine =
-    sound.engine.type === 'drum' ? `drum · ${getDrumModel(sound.engine.model).label}` : '';
+  const engine = engineLabel(sound);
   const stats = [
     { label: 'level', value: empty ? '—' : formatParam(LEVEL, sound.level) },
     { label: 'pan', value: empty ? '—' : formatParam(PAN, sound.pan) },

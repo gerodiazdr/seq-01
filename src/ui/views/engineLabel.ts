@@ -1,0 +1,18 @@
+import { getDrumModel } from '../../audio/engines/drums';
+import type { Sound } from '../../state/projectModel';
+
+/** Etiqueta corta del engine de un sonido: `drum · kick boom`, `fm4 · algoritmo 5`. */
+export function engineLabel(sound: Sound): string {
+  switch (sound.engine.type) {
+    case 'drum':
+      return `drum · ${getDrumModel(sound.engine.model).label}`;
+    case 'fm4':
+      return `fm4 · algoritmo ${Math.round(sound.engine.params.algorithm ?? 1)}`;
+    case 'subtract':
+      return 'subtract';
+    case 'sampler':
+      return 'sampler';
+    default:
+      return 'vacío';
+  }
+}
