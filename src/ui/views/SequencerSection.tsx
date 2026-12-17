@@ -28,6 +28,7 @@ import { noMouseFocus } from '../components/noMouseFocus';
 import { onPlayhead } from '../playhead';
 import { mix } from '../color';
 import { color } from '../palette';
+import { PianoRoll } from './PianoRoll';
 import { playheadX } from './sequencerLayout';
 import styles from './SequencerSection.module.css';
 
@@ -37,8 +38,7 @@ const VIEWS: { id: View; label: string }[] = [
   { id: 'roll', label: 'PIANO ROLL' },
   { id: 'song', label: 'SONG' },
 ];
-const PENDING: Record<Exclude<View, 'grid'>, string> = {
-  roll: 'el piano roll llega en la Fase 5',
+const PENDING: Record<'song', string> = {
   song: 'la lista de escenas (song) llega en la Fase 8',
 };
 
@@ -371,6 +371,8 @@ export function SequencerSection() {
               })}
             </div>
           </div>
+        ) : view === 'roll' ? (
+          <PianoRoll />
         ) : (
           <p className={styles.pending}>{PENDING[view]}</p>
         )}

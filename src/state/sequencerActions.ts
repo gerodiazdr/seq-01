@@ -228,3 +228,42 @@ export function setEventLength(gi: number, slot: number, id: string, lengthTicks
     if (e) e.lengthTicks = Math.max(1, Math.min(p.lengthTicks, Math.round(lengthTicks)));
   });
 }
+
+// ── Piano roll ───────────────────────────────────────────────────────────────
+
+export function addNote(
+  gi: number,
+  sound: number,
+  tick: number,
+  note: number,
+  lengthTicks: number,
+  velocity: number,
+): string {
+  const slot = editSlot(gi);
+  const ev = createEvent({ sound, tick, note, lengthTicks, velocity });
+  withPattern(gi, slot, (p) => void p.events.push(ev));
+  ensurePlaying(gi, slot);
+  return ev.id;
+}
+
+export function updateNote(
+  gi: number,
+  id: string,
+  patch: Partial<Pick<NoteEvent, 'tick' | 'note' | 'lengthTicks' | 'velocity'>>,
+): void {
+  withPattern(gi, editSlot(gi), (p) => {
+    const e = p.events.find((x) => x.id === id);
+    if (!e) return;
+    if (patch.tick !== undefined)
+      e.tick = Math.max(0, Math.min(p.lengthTicks - 1, Math.round(patch.tick)));
+    if (patch.note !== undefined) e.note = Math.max(0, Math.min(127, Math.round(patch.note)));
+    if (patch.lengthTicks !== undefined)
+      e.lengthTicks = Math.max(1, Math.min(p.lengthTicks, Math.round(patch.lengthTicks)));
+    if (patch.velocity !== undefined)
+      e.velocity = Math.max(1, Math.min(127, Math.round(patch.velocity)));
+  });
+}
+
+export function deleteNote(gi: number, id: string): void {
+  withPattern(gi, editSlot(gi), (p) => void (p.events = p.events.filter((e) => e.id !== id)));
+}

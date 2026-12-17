@@ -1,0 +1,167 @@
+.roll {
+  display: flex;
+  flex-direction: column;
+}
+
+.main {
+  display: flex;
+  gap: 4px;
+}
+
+.keys {
+  width: 40px;
+  flex: none;
+}
+
+.keyRow {
+  position: relative;
+  height: 11px;
+}
+
+.keyRow[data-c] {
+  border-bottom: var(--line) solid var(--c-line);
+}
+
+.keyLabel {
+  composes: hint from '../text.module.css';
+  position: absolute;
+  top: 0;
+  left: 0;
+  line-height: 10px;
+}
+
+.blackKey {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  width: 22px;
+  height: 8px;
+  background: var(--c-ink);
+  border-radius: 1px;
+}
+
+.grid {
+  position: relative;
+  width: 944px;
+  height: 264px;
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.lane {
+  height: 11px;
+  background: var(--c-panel);
+}
+
+.lane[data-black] {
+  background: var(--c-body);
+}
+
+.lane[data-c] {
+  border-bottom: var(--line) solid var(--c-line);
+}
+
+.vline {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 264px;
+  background: #e2e2de;
+  pointer-events: none;
+}
+
+.vline[data-beat] {
+  background: var(--c-line);
+}
+
+.note {
+  position: absolute;
+  height: 9px;
+  border: var(--line) solid;
+  border-radius: var(--radius-1);
+  cursor: grab;
+}
+
+.note::after {
+  position: absolute;
+  top: -2px;
+  right: -1px;
+  bottom: -2px;
+  width: 6px;
+  cursor: ew-resize;
+  content: '';
+}
+
+.note[data-selected] {
+  box-shadow: 0 0 0 2px var(--c-ink);
+}
+
+.accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 7px;
+  background: var(--c-ink);
+}
+
+.info {
+  composes: mono from '../text.module.css';
+  position: absolute;
+  display: flex;
+  align-items: center;
+  height: 14px;
+  padding: 0 5px;
+  background: var(--c-ink);
+  color: var(--c-panel);
+  border-radius: var(--radius-1);
+  font-size: var(--fs-label);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.playhead {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 264px;
+  background: var(--c-ink);
+  pointer-events: none;
+}
+
+.velRow {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.velLabel {
+  composes: sectionTitle from '../text.module.css';
+  width: 40px;
+  flex: none;
+  align-self: flex-end;
+}
+
+.velLane {
+  position: relative;
+  width: 944px;
+  height: 40px;
+  border-bottom: var(--line) solid var(--c-line);
+}
+
+.velBar {
+  position: absolute;
+  bottom: 0;
+  width: 6px;
+  cursor: ns-resize;
+}
+
+.pending {
+  composes: hint from '../text.module.css';
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
