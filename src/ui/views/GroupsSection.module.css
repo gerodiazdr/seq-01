@@ -1,0 +1,143 @@
+.groups {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 44px;
+  padding: 5px;
+  background: var(--c-body);
+  color: var(--c-ink);
+  border: var(--line) solid var(--c-line);
+  border-radius: var(--radius-2);
+  text-align: left;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.group:hover {
+  border-color: var(--c-ink-2);
+}
+
+.group[data-selected] {
+  background: var(--group-color);
+  border-color: var(--group-color);
+  color: var(--group-fg);
+}
+
+.group[data-empty]:not([data-selected]) {
+  color: var(--c-ink-2);
+}
+
+.groupTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.letter {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+.chip {
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  background: var(--group-color);
+}
+
+.group[data-selected] .chip {
+  background: currentColor;
+}
+
+.groupName {
+  overflow: hidden;
+  font-size: var(--fs-label);
+  font-weight: 500;
+  line-height: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.soundHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 12px;
+  margin-top: 14px;
+}
+
+.title {
+  composes: sectionTitle from '../text.module.css';
+}
+
+.hint {
+  composes: hint from '../text.module.css';
+}
+
+.soundName {
+  margin-top: 6px;
+  overflow: hidden;
+  font-size: var(--fs-big);
+  font-weight: 600;
+  line-height: 22px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.engine {
+  composes: hint;
+  margin-top: 2px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.stat {
+  padding-top: 4px;
+  border-top: var(--line) solid var(--c-line);
+}
+
+.statLabel {
+  font-size: var(--fs-label);
+  line-height: 12px;
+  color: var(--c-ink-2);
+}
+
+.statValue {
+  composes: mono from '../text.module.css';
+  font-size: var(--fs-body);
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.ms {
+  width: 30px;
+  padding: 0;
+  font-size: var(--fs-small);
+}
+
+.choke {
+  composes: hint;
+  margin-left: auto;
+}

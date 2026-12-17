@@ -1,6 +1,8 @@
 import { Panel } from './ui/components/Panel';
 import { Device } from './ui/views/Device';
+import { BrowserSection } from './ui/views/BrowserSection';
 import { DisplaySection } from './ui/views/DisplaySection';
+import { GroupsSection } from './ui/views/GroupsSection';
 import { EncoderSection } from './ui/views/EncoderSection';
 import { PadsSection } from './ui/views/PadsSection';
 import { TopBar } from './ui/views/TopBar';
@@ -9,10 +11,10 @@ export function App() {
   return (
     <Device
       top={<TopBar />}
-      groups={<Panel title="Grupos" />}
+      groups={<GroupsSection />}
       display={<DisplaySection />}
       encoders={<EncoderSection />}
-      browser={<Panel title="Browser" />}
+      browser={<BrowserSection />}
       pads={<PadsSection />}
       sequencer={<Panel title="Secuenciador" />}
     />

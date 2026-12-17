@@ -5,13 +5,21 @@
 import type { ParamSpec } from '../../audio/params';
 import type { GroupId } from '../palette';
 
-export type PlaceholderGroup = { id: GroupId; name: string; engine: string; sounds: string[] };
+export type PlaceholderGroup = {
+  id: GroupId;
+  name: string;
+  engine: string;
+  /** Lo que muestra el browser junto a la cantidad de sonidos. */
+  kind: 'drums' | 'presets' | 'fx' | '';
+  sounds: string[];
+};
 
 export const PLACEHOLDER_GROUPS: PlaceholderGroup[] = [
   {
     id: 'A',
     name: 'BOOM',
     engine: 'drum',
+    kind: 'drums',
     sounds: [
       'kick',
       'kick long',
@@ -35,6 +43,7 @@ export const PLACEHOLDER_GROUPS: PlaceholderGroup[] = [
     id: 'B',
     name: 'PUNCH',
     engine: 'drum',
+    kind: 'drums',
     sounds: [
       'kick',
       'kick drive',
@@ -58,6 +67,7 @@ export const PLACEHOLDER_GROUPS: PlaceholderGroup[] = [
     id: 'C',
     name: 'FM4',
     engine: 'fm4',
+    kind: 'presets',
     sounds: [
       'e-piano',
       'bell',
@@ -75,12 +85,14 @@ export const PLACEHOLDER_GROUPS: PlaceholderGroup[] = [
     id: 'D',
     name: 'SUBTRACT',
     engine: 'subtract',
+    kind: 'presets',
     sounds: ['acid bass', 'reese bass', 'square lead', 'soft pad', 'chord stab', 'sub'],
   },
   {
     id: 'E',
     name: 'EXTRAS',
     engine: 'drum',
+    kind: 'fx',
     sounds: [
       'zap',
       'riser',
@@ -93,9 +105,9 @@ export const PLACEHOLDER_GROUPS: PlaceholderGroup[] = [
       'reverse crash',
     ],
   },
-  { id: 'F', name: 'vacío', engine: '', sounds: [] },
-  { id: 'G', name: 'vacío', engine: '', sounds: [] },
-  { id: 'H', name: 'vacío', engine: '', sounds: [] },
+  { id: 'F', name: 'vacío', engine: '', kind: '', sounds: [] },
+  { id: 'G', name: 'vacío', engine: '', kind: '', sounds: [] },
+  { id: 'H', name: 'vacío', engine: '', kind: '', sounds: [] },
 ];
 
 const p = (spec: Omit<ParamSpec, 'curve'> & { curve?: ParamSpec['curve'] }): ParamSpec => ({
