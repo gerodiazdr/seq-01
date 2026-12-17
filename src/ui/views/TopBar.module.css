@@ -80,6 +80,11 @@
   composes: box;
   width: 188px;
   align-items: stretch;
+  overflow: hidden;
+}
+
+.divided {
+  border-left: var(--line) solid var(--c-line);
 }
 
 .readout {
@@ -89,10 +94,6 @@
   justify-content: center;
   gap: 1px;
   padding: 0 12px;
-}
-
-.readout + .readout {
-  border-left: var(--line) solid var(--c-line);
 }
 
 .vel {

@@ -1,5 +1,13 @@
 import { create } from 'zustand';
-import { clampBpm, clampSwing } from '../audio/scheduler/timing';
+import type { ParamSpec } from '../audio/params';
+import {
+  BPM_MAX,
+  BPM_MIN,
+  clampBpm,
+  clampSwing,
+  SWING_MAX,
+  SWING_MIN,
+} from '../audio/scheduler/timing';
 import { TapTempo } from '../input/tapTempo';
 
 /**
@@ -25,6 +33,31 @@ type TransportState = {
 };
 
 export const DEMO_BPM = 124;
+
+/** Schemas para las lecturas arrastrables de la barra superior. */
+export const BPM_SPEC: ParamSpec = {
+  id: 'bpm',
+  label: 'bpm',
+  min: BPM_MIN,
+  max: BPM_MAX,
+  default: 120,
+  curve: 'lin',
+  unit: '',
+  page: 'TRANSPORT',
+  step: 0.1,
+};
+
+export const SWING_SPEC: ParamSpec = {
+  id: 'swing',
+  label: 'swing',
+  min: SWING_MIN,
+  max: SWING_MAX,
+  default: SWING_MIN,
+  curve: 'lin',
+  unit: '%',
+  page: 'TRANSPORT',
+  step: 1,
+};
 
 const tapper = new TapTempo();
 

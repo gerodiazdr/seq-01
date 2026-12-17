@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { PRODUCT_NAME } from '../../brand';
+import { BPM_SPEC, SWING_SPEC, useTransport } from '../../state/transport';
 import { INPUT_MODES, useUi } from '../../state/ui';
 import { Button } from '../components/Button';
+import { DragReadout } from '../components/DragReadout';
 import {
   IconExport,
   IconFolder,
@@ -15,16 +17,17 @@ import styles from './TopBar.module.css';
 
 const METER_SEGMENTS = 24;
 
-/**
- * Barra superior. En la Fase 0 el transporte solo cambia de estado visual;
- * desde la Fase 1 lo maneja el motor de audio.
- */
+/** Barra superior: transporte, tempo, velocity, modo, herramientas y master. */
 export function TopBar() {
   const mode = useUi((s) => s.mode);
   const setMode = useUi((s) => s.setMode);
-  const [playing, setPlaying] = useState(false);
+  const playing = useTransport((s) => s.playing);
+  const bpm = useTransport((s) => s.bpm);
+  const swing = useTransport((s) => s.swing);
+  const metro = useTransport((s) => s.metronome);
+  const { play, stop, setBpm, setSwing, toggleMetronome } = useTransport.getState();
+  // REC se conecta en la Fase 3 (grabación en vivo); por ahora solo cambia de estado visual.
   const [rec, setRec] = useState(false);
-  const [metro, setMetro] = useState(false);
 
   return (
     <div className={styles.bar}>
@@ -41,14 +44,24 @@ export function TopBar() {
       </div>
 
       <div className={styles.readouts}>
-        <div className={styles.readout}>
-          <span className={styles.label}>BPM</span>
-          <span className={styles.value}>124.0</span>
-        </div>
-        <div className={styles.readout}>
-          <span className={styles.label}>Swing</span>
-          <span className={styles.value}>50%</span>
-        </div>
+        <DragReadout
+          label="BPM"
+          spec={BPM_SPEC}
+          value={bpm}
+          format={(v) => v.toFixed(1)}
+          onChange={setBpm}
+          dragRangePx={400}
+          wheelStep={1}
+        />
+        <DragReadout
+          className={styles.divided}
+          label="Swing"
+          spec={SWING_SPEC}
+          value={swing}
+          format={(v) => `${v}%`}
+          onChange={setSwing}
+          dragRangePx={150}
+        />
       </div>
 
       <div className={styles.transport}>
@@ -59,7 +72,7 @@ export function TopBar() {
           active={playing}
           aria-label="Play"
           aria-pressed={playing}
-          onClick={() => setPlaying(true)}
+          onClick={play}
         >
           <IconPlay />
         </Button>
@@ -68,7 +81,7 @@ export function TopBar() {
           square
           aria-label="Stop"
           onClick={() => {
-            setPlaying(false);
+            stop();
             setRec(false);
           }}
         >
@@ -90,7 +103,7 @@ export function TopBar() {
           className={styles.metro}
           active={metro}
           aria-pressed={metro}
-          onClick={() => setMetro((m) => !m)}
+          onClick={toggleMetronome}
         >
           METRO
         </Button>

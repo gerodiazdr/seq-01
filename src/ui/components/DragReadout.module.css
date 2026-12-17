@@ -1,0 +1,25 @@
+.readout {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  padding: 0 12px;
+  cursor: ns-resize;
+  touch-action: none;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.readout:hover,
+.readout[data-dragging] {
+  background: var(--c-body);
+}
+
+.label {
+  composes: sectionTitle from '../text.module.css';
+}
+
+.value {
+  composes: value from '../text.module.css';
+}
