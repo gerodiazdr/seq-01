@@ -30,3 +30,14 @@ export function usLabel(code: string): string {
   if (code.startsWith('Digit')) return code.slice(5);
   return SPECIAL[code] ?? code;
 }
+
+/** Etiqueta legible de un atajo: `Space`, `⇧Space`, `⌘Z`, `?`. */
+export function formatBinding(
+  b: { code: string; shift?: boolean; mod?: boolean },
+  isMac: boolean,
+  label: (code: string) => string = usLabel,
+): string {
+  // `?` es Shift+/ y se lee mejor como tal.
+  if (b.shift && !b.mod && b.code === 'Slash') return '?';
+  return (b.mod ? (isMac ? '⌘' : 'Ctrl+') : '') + (b.shift ? '⇧' : '') + label(b.code);
+}
