@@ -33,6 +33,18 @@
   text-transform: uppercase;
 }
 
+.hold {
+  composes: mono from '../text.module.css';
+  display: flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border: var(--line) solid var(--c-ink);
+  border-radius: var(--radius-1);
+  font-size: var(--fs-label);
+  white-space: nowrap;
+}
+
 .group {
   composes: hint from '../text.module.css';
   margin-left: auto;

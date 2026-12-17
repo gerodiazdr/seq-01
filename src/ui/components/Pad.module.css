@@ -77,3 +77,28 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+.pad[data-muted] .content {
+  color: var(--c-ink-2);
+}
+
+.badge {
+  position: absolute;
+  top: 25px;
+  left: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  background: var(--c-ink);
+  color: var(--c-panel);
+  border-radius: var(--radius-1);
+  font-size: var(--fs-label);
+  font-weight: 700;
+}
+
+.badge[data-kind='S'] {
+  background: var(--c-yellow);
+  color: var(--c-ink);
+}

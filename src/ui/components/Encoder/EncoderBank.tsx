@@ -1,8 +1,16 @@
-import { formatParam, toNormalized, type ParamPage } from '../../../audio/params';
+import {
+  ENCODERS_PER_PAGE,
+  formatParam,
+  toNormalized,
+  type ParamPage,
+  type ParamSpec,
+} from '../../../audio/params';
 import { Button } from '../Button';
 import { IconChevron } from '../icons';
 import { Encoder } from './Encoder';
 import styles from './EncoderBank.module.css';
+
+const EMPTY_PAGE: (ParamSpec | null)[] = Array.from({ length: ENCODERS_PER_PAGE }, () => null);
 
 type Props = {
   pages: ParamPage[];
@@ -32,7 +40,7 @@ export function EncoderBank({
   return (
     <div className={styles.bank}>
       <div className={styles.row}>
-        {page?.params.map((spec, i) => (
+        {(page?.params ?? EMPTY_PAGE).map((spec, i) => (
           <Encoder
             key={spec?.id ?? `empty-${i}`}
             index={i}

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { toggleSoundMute, toggleSoundSolo } from '../../state/project';
+import { useSelection } from '../../state/selection';
 import { useUi } from '../../state/ui';
 import { Button } from '../components/Button';
 import { onPlayhead } from '../playhead';
-import { PLACEHOLDER_GROUPS } from './placeholder';
 import { playheadX } from './sequencerLayout';
 import styles from './SequencerSection.module.css';
 
@@ -24,11 +25,9 @@ const SLOTS = Array.from({ length: 16 }, (_, i) => i);
  * transporte. Los pasos y las escenas se conectan en la Fase 3.
  */
 export function SequencerSection() {
-  const groupIndex = useUi((s) => s.groupIndex);
-  const soundIndex = useUi((s) => s.soundIndex);
+  const { gi, si: soundIndex, group } = useSelection();
   const selectSound = useUi((s) => s.selectSound);
   const [view, setView] = useState<View>('grid');
-  const group = PLACEHOLDER_GROUPS[groupIndex]!;
   const stepsRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLSpanElement>(null);
 
@@ -95,21 +94,40 @@ export function SequencerSection() {
             </div>
             <div className={styles.rows}>
               {SLOTS.map((i) => {
-                const name = group.sounds[i];
+                const sound = group.sounds[i]!;
+                const name = sound.engine.type === 'empty' ? null : sound.name;
                 return (
                   <div
                     key={i}
                     className={styles.row}
                     data-selected={i === soundIndex || undefined}
                     data-empty={!name || undefined}
+                    data-muted={sound.mute || undefined}
                     onPointerDown={() => selectSound(i)}
                   >
                     <span className={styles.idx}>{String(i + 1).padStart(2, '0')}</span>
                     <span className={styles.name}>{name ?? 'vacío'}</span>
-                    <Button size="xs" className={styles.ms} aria-label={`Mute ${name ?? i + 1}`}>
+                    <Button
+                      size="xs"
+                      className={styles.ms}
+                      active={sound.mute}
+                      aria-pressed={sound.mute}
+                      aria-label={`Mute ${name ?? i + 1}`}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={() => toggleSoundMute(gi, i)}
+                    >
                       M
                     </Button>
-                    <Button size="xs" className={styles.ms} aria-label={`Solo ${name ?? i + 1}`}>
+                    <Button
+                      size="xs"
+                      className={styles.ms}
+                      tone="yellow"
+                      active={sound.solo}
+                      aria-pressed={sound.solo}
+                      aria-label={`Solo ${name ?? i + 1}`}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={() => toggleSoundSolo(gi, i)}
+                    >
                       S
                     </Button>
                     <div className={styles.cells}>

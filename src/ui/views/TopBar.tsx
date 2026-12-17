@@ -14,12 +14,26 @@ import {
 } from '../components/icons';
 import { color } from '../palette';
 import { MasterMeter } from './MasterMeter';
+import type { ParamSpec } from '../../audio/params';
+
+const VEL_SPEC: ParamSpec = {
+  id: 'vel',
+  label: 'vel',
+  min: 1,
+  max: 127,
+  default: 100,
+  curve: 'lin',
+  unit: '',
+  page: 'TRANSPORT',
+  step: 1,
+};
 import styles from './TopBar.module.css';
 
 /** Barra superior: transporte, tempo, velocity, modo, herramientas y master. */
 export function TopBar() {
   const mode = useUi((s) => s.mode);
-  const setMode = useUi((s) => s.setMode);
+  const velocity = useUi((s) => s.velocity);
+  const { setMode, setVelocity } = useUi.getState();
   const playing = useTransport((s) => s.playing);
   const bpm = useTransport((s) => s.bpm);
   const swing = useTransport((s) => s.swing);
@@ -109,10 +123,14 @@ export function TopBar() {
       </div>
 
       <div className={styles.vel}>
-        <div className={styles.readout}>
-          <span className={styles.label}>Vel</span>
-          <span className={styles.value}>100</span>
-        </div>
+        <DragReadout
+          label="Vel"
+          spec={VEL_SPEC}
+          value={velocity}
+          format={(v) => String(v)}
+          onChange={setVelocity}
+          dragRangePx={250}
+        />
       </div>
 
       <div className={styles.modeBox}>

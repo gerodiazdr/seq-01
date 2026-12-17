@@ -1,6 +1,10 @@
 import type { TouchedParam } from '../../state/ui';
 import { color, encoderColor } from '../palette';
 
+/** Sin interacción durante este tiempo, el display pasa al osciloscopio del master (D-039). */
+export const IDLE_MS = 8000;
+export const IDLE_FADE_MS = 400;
+
 /** Cuánto dura el valor grande después de mover un encoder, y su fundido final. */
 export const TOUCH_HOLD_MS = 1000;
 export const TOUCH_FADE_MS = 200;

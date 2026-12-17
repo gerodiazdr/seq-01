@@ -15,6 +15,9 @@ export type TouchedParam = {
   at: number;
 };
 
+/** Tecla mantenida que cambia lo que hacen los pads (M = mute, B = solo). */
+export type PadHold = 'mute' | 'solo' | null;
+
 type UiState = {
   mode: InputMode;
   groupIndex: number;
@@ -22,15 +25,25 @@ type UiState = {
   paramPage: number;
   armedEncoder: number | null;
   touched: TouchedParam | null;
+  /** Velocity global para pads y notas (1–127). */
+  velocity: number;
+  hold: PadHold;
+  /** `performance.now()` de la última interacción: el display vuelve al osciloscopio en reposo. */
+  lastInteraction: number;
   setMode: (mode: InputMode) => void;
   selectGroup: (index: number) => void;
   selectSound: (index: number) => void;
   setParamPage: (page: number) => void;
   armEncoder: (index: number | null) => void;
   touchParam: (p: Omit<TouchedParam, 'at'>) => void;
+  setVelocity: (velocity: number) => void;
+  setHold: (hold: PadHold) => void;
+  noteInteraction: () => void;
 };
 
 const clampIndex = (i: number, n: number) => Math.min(n - 1, Math.max(0, i));
+
+const now = () => performance.now();
 
 export const useUi = create<UiState>()((set) => ({
   mode: 'pad',
@@ -39,10 +52,18 @@ export const useUi = create<UiState>()((set) => ({
   paramPage: 0,
   armedEncoder: null,
   touched: null,
+  velocity: 100,
+  hold: null,
+  lastInteraction: 0,
   setMode: (mode) => set({ mode }),
-  selectGroup: (index) => set({ groupIndex: clampIndex(index, 8), paramPage: 0 }),
-  selectSound: (index) => set({ soundIndex: clampIndex(index, 16), paramPage: 0 }),
-  setParamPage: (paramPage) => set({ paramPage }),
-  armEncoder: (armedEncoder) => set({ armedEncoder }),
-  touchParam: (p) => set({ touched: { ...p, at: performance.now() } }),
+  selectGroup: (index) =>
+    set({ groupIndex: clampIndex(index, 8), paramPage: 0, lastInteraction: now() }),
+  selectSound: (index) =>
+    set({ soundIndex: clampIndex(index, 16), paramPage: 0, lastInteraction: now() }),
+  setParamPage: (paramPage) => set({ paramPage: Math.max(0, paramPage), lastInteraction: now() }),
+  armEncoder: (armedEncoder) => set({ armedEncoder, lastInteraction: now() }),
+  touchParam: (p) => set({ touched: { ...p, at: now() }, lastInteraction: now() }),
+  setVelocity: (velocity) => set({ velocity: Math.round(Math.min(127, Math.max(1, velocity))) }),
+  setHold: (hold) => set({ hold }),
+  noteInteraction: () => set({ lastInteraction: now() }),
 }));

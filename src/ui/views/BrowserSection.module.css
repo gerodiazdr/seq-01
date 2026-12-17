@@ -12,13 +12,26 @@
   letter-spacing: 0.1em;
 }
 
+.panel {
+  min-height: 0;
+}
+
 .list {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 2px;
+  min-height: 0;
   margin: 8px 0 0;
   padding: 0;
+  overflow-y: auto;
   list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-line) transparent;
+}
+
+.list li {
+  flex: none;
 }
 
 .item {
@@ -79,6 +92,7 @@
 
 .footer {
   composes: hint from '../text.module.css';
+  flex: none;
   margin-top: auto;
   padding-top: 8px;
   border-top: var(--line) solid var(--c-line);

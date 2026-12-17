@@ -87,23 +87,11 @@
   border-left: var(--line) solid var(--c-line);
 }
 
-.readout {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1px;
-  padding: 0 12px;
-}
-
 .vel {
   composes: box;
   width: 92px;
   align-items: stretch;
-}
-
-.value {
-  composes: value from '../text.module.css';
+  overflow: hidden;
 }
 
 /* Transporte */

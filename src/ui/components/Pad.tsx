@@ -14,6 +14,8 @@ type Props = {
   /** Color del grupo: el pad se llena con él al dispararse. */
   color: string;
   selected?: boolean;
+  /** Estado de mute/solo del sonido. */
+  badge?: 'M' | 'S' | null;
   /** Click = disparar y seleccionar; Shift + click = solo seleccionar. */
   onPress?: (index: number, opts: { select: boolean; trigger: boolean }) => void;
 };
@@ -21,7 +23,15 @@ type Props = {
 const DURATION = FLASH_ATTACK_MS + FLASH_DECAY_MS;
 const ATTACK_OFFSET = FLASH_ATTACK_MS / DURATION;
 
-export function Pad({ index, label, keyLabel, color, selected = false, onPress }: Props) {
+export function Pad({
+  index,
+  label,
+  keyLabel,
+  color,
+  selected = false,
+  badge = null,
+  onPress,
+}: Props) {
   const flashRef = useRef<HTMLSpanElement>(null);
   const contentRef = useRef<HTMLSpanElement>(null);
   const running = useRef<Animation[]>([]);
@@ -56,6 +66,7 @@ export function Pad({ index, label, keyLabel, color, selected = false, onPress }
       aria-label={`Pad ${index + 1} ${label ?? 'vacío'}`}
       data-selected={selected || undefined}
       data-empty={label === null || undefined}
+      data-muted={badge === 'M' || undefined}
       onMouseDown={noMouseFocus}
       onPointerDown={(e) => {
         if (e.button !== 0) return;
@@ -70,6 +81,11 @@ export function Pad({ index, label, keyLabel, color, selected = false, onPress }
       <span ref={contentRef} className={styles.content}>
         <span className={styles.num}>{String(index + 1).padStart(2, '0')}</span>
         <span className={styles.key}>{keyLabel}</span>
+        {badge && (
+          <span className={styles.badge} data-kind={badge}>
+            {badge}
+          </span>
+        )}
         <span className={styles.label}>{label ?? 'vacío'}</span>
       </span>
     </button>

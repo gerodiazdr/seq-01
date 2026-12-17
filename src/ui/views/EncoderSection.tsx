@@ -1,29 +1,31 @@
-import { useState } from 'react';
-import { paginate } from '../../audio/params';
+import { setSoundParam } from '../../state/project';
+import { useSelection } from '../../state/selection';
+import { readParam, soundParamPages } from '../../state/soundParams';
 import { useUi } from '../../state/ui';
 import { EncoderBank } from '../components/Encoder/EncoderBank';
-import { PLACEHOLDER_PARAMS } from './placeholder';
 
-const PAGES = paginate(PLACEHOLDER_PARAMS);
-
-/** Encoders conectados al store de UI. En la Fase 2 siguen al schema del sonido seleccionado. */
+/** Encoders conectados al schema del sonido seleccionado. */
 export function EncoderSection() {
+  const { gi, si, sound } = useSelection();
   const pageIndex = useUi((s) => s.paramPage);
   const armed = useUi((s) => s.armedEncoder);
-  const setParamPage = useUi((s) => s.setParamPage);
-  const armEncoder = useUi((s) => s.armEncoder);
-  const touchParam = useUi((s) => s.touchParam);
-  const [values, setValues] = useState<Record<string, number>>({});
+  const { setParamPage, armEncoder, touchParam } = useUi.getState();
+  const pages = soundParamPages(sound);
+  const params = pages.flatMap((p) => p.params).filter((p) => p !== null);
+  const values = Object.fromEntries(params.map((p) => [p.id, readParam(sound, p)]));
 
   return (
     <EncoderBank
-      pages={PAGES}
-      pageIndex={Math.min(pageIndex, PAGES.length - 1)}
+      pages={pages}
+      pageIndex={Math.min(pageIndex, Math.max(0, pages.length - 1))}
       values={values}
       armed={armed}
       onPageChange={setParamPage}
       onArm={armEncoder}
-      onChange={(id, v) => setValues((prev) => ({ ...prev, [id]: v }))}
+      onChange={(id, v) => {
+        const p = params.find((x) => x.id === id);
+        if (p) setSoundParam(gi, si, p, v);
+      }}
       onTouch={touchParam}
     />
   );
