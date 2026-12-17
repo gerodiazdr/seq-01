@@ -8,11 +8,16 @@ import { GroupsSection } from './ui/views/GroupsSection';
 import { PadsSection } from './ui/views/PadsSection';
 import { SequencerSection } from './ui/views/SequencerSection';
 import { TopBar } from './ui/views/TopBar';
+import { useKeyboard } from './ui/useKeyboard';
 
 export function App() {
   const [booted, setBooted] = useState(false);
   const onBooted = useCallback(() => setBooted(true), []);
-  if (!booted) return <BootScreen onBooted={onBooted} />;
+  return booted ? <MainScreen /> : <BootScreen onBooted={onBooted} />;
+}
+
+function MainScreen() {
+  useKeyboard();
   return (
     <Device
       top={<TopBar />}
