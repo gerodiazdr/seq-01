@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Grupos y sonido</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:316px; height:316px; box-sizing:border-box; padding:12px; display:flex; flex-direction:column; background:#F7F7F5; border:1px solid #C4C4BF; border-radius:4px; font-family:Inter, system-ui, sans-serif; color:#121212">
+<div style="height:14px; display:flex; justify-content:space-between; align-items:center">
+<span style="font-size:10px; font-weight:600; letter-spacing:0.14em; color:#6B6B67">GRUPOS</span>
+<span style="font-family:'JetBrains Mono', monospace; font-size:10px; color:#6B6B67">[ ] · {{selTxt}}</span>
+</div>
+<div style="margin-top:10px; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="8">
+<button aria-label="{{g.aria}}" style="height:44px; box-sizing:border-box; padding:5px 5px; display:flex; flex-direction:column; justify-content:space-between; align-items:stretch; background:{{g.bg}}; color:{{g.fg}}; border:1px solid {{g.bd}}; border-radius:3px; font-family:Inter, system-ui, sans-serif; text-align:left">
+<span style="display:flex; justify-content:space-between; align-items:center"><span style="font-size:16px; font-weight:700; line-height:16px">{{g.id}}</span><span style="width:7px; height:7px; border-radius:1px; background:{{g.chip}}"></span></span>
+<span style="font-size:10px; font-weight:500; letter-spacing:0; line-height:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{g.name}}</span>
+</button>
+</sc-for>
+</div>
+<div style="margin-top:14px; height:12px; display:flex; justify-content:space-between; align-items:center">
+<span style="font-size:10px; font-weight:600; letter-spacing:0.14em; color:#6B6B67">SONIDO</span>
+<span style="font-family:'JetBrains Mono', monospace; font-size:10px; color:#6B6B67">↑ ↓ · {{s.idx}}/16</span>
+</div>
+<div style="margin-top:6px; font-size:18px; font-weight:600; line-height:22px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{s.name}}</div>
+<div style="margin-top:2px; font-family:'JetBrains Mono', monospace; font-size:10px; line-height:13px; color:#6B6B67">{{s.engine}}</div>
+<div style="margin-top:10px; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px">
+<sc-for list="{{stats}}" as="st" hint-placeholder-count="4">
+<div style="padding-top:4px; border-top:1px solid #C4C4BF">
+<div style="font-size:10px; line-height:12px; color:#6B6B67">{{st.l}}</div>
+<div style="font-family:'JetBrains Mono', monospace; font-size:12px; font-weight:500; line-height:16px; white-space:nowrap">{{st.v}}</div>
+</div>
+</sc-for>
+</div>
+<div style="margin-top:10px; display:flex; align-items:center; gap:6px">
+<button aria-label="Mute del sonido" style="width:30px; height:26px; padding:0; background:{{mBg}}; color:{{mFg}}; border:1px solid {{mBd}}; border-radius:2px; font-family:Inter, system-ui, sans-serif; font-size:11px; font-weight:700">M</button>
+<button aria-label="Solo del sonido" style="width:30px; height:26px; padding:0; background:{{sBg}}; color:#121212; border:1px solid {{sBd}}; border-radius:2px; font-family:Inter, system-ui, sans-serif; font-size:11px; font-weight:700">S</button>
+<span style="margin-left:auto; font-family:'JetBrains Mono', monospace; font-size:10px; color:#6B6B67; white-space:nowrap">choke {{s.choke}}</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"cfg":{"editor":null},"$preview":{"width":316,"height":316}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const c = Object.assign({ sel: 'B', names: {}, sound: {} }, this.props.cfg || {});
+    const s = Object.assign({ idx: '01', name: 'kick', engine: 'drum · kick punch', level: '−3.0 dB', pan: 'C', sendA: '12', sendB: '0', choke: '—', mute: false, solo: false }, c.sound);
+    const G = [['A', 'BOOM', '#FF5A1F'], ['B', 'PUNCH', '#2E6BFF'], ['C', 'FM4', '#1FB35C'], ['D', 'SUBTRACT', '#FFC21A'], ['E', 'EXTRAS', '#8A6CFF'], ['F', 'vacío', '#19B8D1'], ['G', 'vacío', '#E0359B'], ['H', 'vacío', '#8C8C88']];
+    const groups = G.map((g) => {
+      const on = g[0] === c.sel;
+      const name = c.names[g[0]] || g[1];
+      const fg = on ? (g[2] === '#2E6BFF' ? '#FFFFFF' : '#121212') : (name === 'vacío' ? '#6B6B67' : '#121212');
+      return { id: g[0], name, aria: 'Grupo ' + g[0] + ' ' + name, bg: on ? g[2] : '#EDEDEA', bd: on ? g[2] : '#C4C4BF', fg, chip: on ? fg : g[2] };
+    });
+    const cur = G.filter((g) => g[0] === c.sel)[0] || G[1];
+    const stats = [{ l: 'level', v: s.level }, { l: 'pan', v: s.pan }, { l: 'send A', v: s.sendA }, { l: 'send B', v: s.sendB }];
+    return {
+      groups, s, stats, selTxt: c.sel + ' · ' + (c.names[c.sel] || cur[1]),
+      mBg: s.mute ? '#121212' : '#EDEDEA', mFg: s.mute ? '#F7F7F5' : '#121212', mBd: s.mute ? '#121212' : '#C4C4BF',
+      sBg: s.solo ? '#FFC21A' : '#EDEDEA', sBd: s.solo ? '#FFC21A' : '#C4C4BF'
+    };
+  }
+}
+</script>
+</body>
+</html>

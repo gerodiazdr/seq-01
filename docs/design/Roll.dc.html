@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Piano roll · SUBTRACT</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position:relative; width:1440px; height:900px; overflow:hidden; background:#D9D9D6; font-family:Inter, system-ui, sans-serif; color:#121212">
+<div style="position:absolute; left:24px; top:24px; width:1392px; height:852px; box-sizing:border-box; padding:20px; display:flex; flex-direction:column; gap:14px; background:#EDEDEA; border-radius:12px; box-shadow:0 1px 0 rgba(18,18,18,0.06), 0 30px 60px -36px rgba(18,18,18,0.45)">
+<div style="width:1352px; height:48px; flex:none"><dc-import name="TopBar" cfg="{{top}}" hint-size="1352px,48px"></dc-import></div>
+<div style="height:316px; flex:none; display:flex; gap:14px">
+<div style="width:316px; height:316px; flex:none"><dc-import name="Groups" cfg="{{groups}}" hint-size="316px,316px"></dc-import></div>
+<div style="width:692px; flex:none; display:flex; flex-direction:column; gap:10px">
+<div style="width:692px; height:198px; box-sizing:border-box; padding:10px; display:flex; flex-direction:column; gap:6px; border-radius:4px; background-color:#0B0B0B; background-image:radial-gradient(#262626 1px, transparent 1.3px); background-size:12px 12px; color:#F2F2F2; font-family:'JetBrains Mono', monospace">
+<div style="height:16px; display:flex; justify-content:space-between; align-items:center; font-size:11px">
+<span>D SUBTRACT › 01 acid bass</span>
+<span style="color:#8A8A86">subtract · mono · FILTER 2/4</span>
+</div>
+<svg width="672" height="136" viewBox="0 0 672 136" aria-hidden="true">
+<path d="M12 40 L36 16 V40 L60 16 V40" fill="none" stroke="#F2F2F2" stroke-width="1.5" stroke-linejoin="round"></path>
+<text x="72" y="32" fill="#F2F2F2" font-size="10" font-family="JetBrains Mono, monospace">osc 1 saw</text>
+<path d="M12 76 V58 H24 V76 H36 V58 H48 V76 H60" fill="none" stroke="#F2F2F2" stroke-width="1.5" stroke-linejoin="round"></path>
+<text x="72" y="70" fill="#F2F2F2" font-size="10" font-family="JetBrains Mono, monospace">osc 2 sqr −12</text>
+<text x="12" y="104" fill="#8A8A86" font-size="10" font-family="JetBrains Mono, monospace">sub 30 · noise 0</text>
+<text x="12" y="122" fill="#8A8A86" font-size="10" font-family="JetBrains Mono, monospace">glide 40 ms</text>
+<path d="M170 118 H662 M285 115 V121 M450 115 V121 M615 115 V121" fill="none" stroke="#333331" stroke-width="1"></path>
+<text x="285" y="133" fill="#8A8A86" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="middle">100</text>
+<text x="450" y="133" fill="#8A8A86" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="middle">1k</text>
+<text x="615" y="133" fill="#8A8A86" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="middle">10k</text>
+<text x="178" y="20" fill="#8A8A86" font-size="10" font-family="JetBrains Mono, monospace">LP24</text>
+<path d="M387 24 V118" fill="none" stroke="#FF5A1F" stroke-width="1.5" stroke-dasharray="4 4"></path>
+<path d="M170 58 H338 C 362 58, 374 22, 387 22 C 400 22, 412 72, 472 118" fill="none" stroke="#F2F2F2" stroke-width="2"></path>
+<circle cx="387" cy="22" r="3.5" fill="#2E6BFF"></circle>
+<text x="378" y="18" fill="#F2F2F2" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="end">reso 72%</text>
+<path d="M394 12 H474 M468 8 L474 12 L468 16" fill="none" stroke="#FFC21A" stroke-width="1.5" stroke-linejoin="round"></path>
+<text x="480" y="16" fill="#FFC21A" font-size="10" font-family="JetBrains Mono, monospace">env +64%</text>
+<text x="381" y="110" fill="#FF5A1F" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="end">420 Hz</text>
+<text x="196" y="84" fill="#1FB35C" font-size="10" font-family="JetBrains Mono, monospace">drive 30%</text>
+</svg>
+<div style="height:14px; display:flex; gap:18px; font-size:10px; color:#D6D6D2">
+<sc-for list="{{legend}}" as="lg" hint-placeholder-count="4"><span style="display:flex; align-items:center; gap:6px; white-space:nowrap"><span style="width:8px; height:8px; flex:none; background:{{lg.c}}"></span>{{lg.t}}</span></sc-for>
+</div>
+</div>
+<div style="width:692px; height:108px; flex:none"><dc-import name="Encoders" cfg="{{enc}}" hint-size="692px,108px"></dc-import></div>
+</div>
+<div style="width:316px; height:316px; flex:none"><dc-import name="Browser" cfg="{{browser}}" hint-size="316px,316px"></dc-import></div>
+</div>
+<div style="height:420px; flex:none; display:flex; gap:14px">
+<div style="width:316px; height:420px; flex:none"><dc-import name="Pads" cfg="{{pads}}" hint-size="316px,420px"></dc-import></div>
+<div style="width:1022px; height:420px; flex:none"><dc-import name="Seq" cfg="{{seq}}" hint-size="1022px,420px"></dc-import></div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const Y = '#FFC21A';
+    const n = (s, p, l, v, extra) => Object.assign({ s, p, l, v }, extra || {});
+    return {
+      top: { mode: 'pad', playing: true },
+      groups: { sel: 'D', sound: { idx: '01', name: 'acid bass', engine: 'subtract · mono · glide 40 ms', level: '−4.5 dB', pan: 'C', sendA: '6', sendB: '22', choke: '—' } },
+      enc: {
+        page: 'FILTER', pageN: '2/4', armed: 0,
+        params: [
+          { l: 'cutoff', v: '420 Hz', p: 0.38 }, { l: 'reso', v: '72%', p: 0.72 }, { l: 'drive', v: '30%', p: 0.3 }, { l: 'envAmt', v: '+64%', p: 0.82, bi: true },
+          { l: 'keyTrack', v: '20%', p: 0.2 }, { l: 'f attack', v: '0 ms', p: 0 }, { l: 'f decay', v: '180 ms', p: 0.35 }, { l: 'accent', v: '60%', p: 0.6 }
+        ]
+      },
+      browser: {
+        tab: 'presets', target: '→ pad 01',
+        items: [
+          { n: 'acid bass', m: 'subtract', c: Y, sel: true }, { n: 'reese bass', m: 'subtract', c: Y }, { n: 'square lead', m: 'subtract', c: Y },
+          { n: 'soft pad', m: 'subtract', c: Y }, { n: 'chord stab', m: 'subtract', c: Y }, { n: 'sub', m: 'subtract', c: Y }
+        ],
+        foot: '↵ cargar en el pad · ⇧↵ en todo el grupo'
+      },
+      pads: {
+        mode: 'pad', gid: 'D', gname: 'SUBTRACT', color: Y, lit: { 1: 1 }, sel: 1,
+        names: ['acid bass', 'reese bass', 'square lead', 'soft pad', 'chord stab', 'sub', null, null, null, null, null, null, null, null, null, null]
+      },
+      seq: {
+        view: 'roll', color: Y, play: 11, bar: '1/1', len: '1 compás', pats: { 1: 'cur', 2: 'has' },
+        scenes: [{ name: 'house', st: 'has' }, { name: 'electro', st: 'cur' }, { name: 'break', st: 'has' }, { name: 'house 2', st: 'has' }],
+        roll: {
+          lo: 36, n: 24,
+          notes: [
+            n(0, 45, 1, 100), n(1, 45, 1, 90), n(2, 57, 1.25, 120, { sl: true }), n(3, 55, 1, 100), n(4, 45, 1, 100),
+            n(6, 48, 1, 124), n(7, 45, 0.75, 90), n(8, 52, 1.3, 100, { sl: true, sel: true }), n(9, 55, 1, 100), n(10, 57, 1, 120),
+            n(12, 45, 1, 100), n(13, 48, 1.3, 100, { sl: true }), n(14, 50, 1, 100), n(15, 45, 1, 112)
+          ]
+        }
+      },
+      legend: [
+        { c: '#FF5A1F', t: 'cutoff 420 Hz' }, { c: '#2E6BFF', t: 'reso 72%' },
+        { c: '#1FB35C', t: 'drive 30%' }, { c: '#FFC21A', t: 'envAmt +64%' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

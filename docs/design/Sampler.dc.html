@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sampler · soltar un archivo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position:relative; width:1440px; height:900px; overflow:hidden; background:#D9D9D6; font-family:Inter, system-ui, sans-serif; color:#121212">
+<div style="position:absolute; left:24px; top:24px; width:1392px; height:852px; box-sizing:border-box; padding:20px; display:flex; flex-direction:column; gap:14px; background:#EDEDEA; border-radius:12px; box-shadow:0 1px 0 rgba(18,18,18,0.06), 0 30px 60px -36px rgba(18,18,18,0.45)">
+<div style="width:1352px; height:48px; flex:none"><dc-import name="TopBar" cfg="{{top}}" hint-size="1352px,48px"></dc-import></div>
+<div style="height:316px; flex:none; display:flex; gap:14px">
+<div style="width:316px; height:316px; flex:none"><dc-import name="Groups" cfg="{{groups}}" hint-size="316px,316px"></dc-import></div>
+<div style="width:692px; flex:none; display:flex; flex-direction:column; gap:10px">
+<div style="width:692px; height:198px; box-sizing:border-box; padding:10px; display:flex; flex-direction:column; gap:6px; border-radius:4px; background-color:#0B0B0B; background-image:radial-gradient(#262626 1px, transparent 1.3px); background-size:12px 12px; color:#F2F2F2; font-family:'JetBrains Mono', monospace">
+<div style="height:16px; display:flex; justify-content:space-between; align-items:center; font-size:11px">
+<span>F SAMPLES › 01 vox hey</span>
+<span style="color:#8A8A86">vox_hey.wav · 0.82 s · 44.1 kHz · mono</span>
+</div>
+<svg width="672" height="136" viewBox="0 0 672 136" aria-hidden="true">
+<path d="M12 62 H660" fill="none" stroke="#333331" stroke-width="1"></path>
+<path d="{{waveD}}" fill="none" stroke="#19B8D1" stroke-width="1.2"></path>
+<rect x="12" y="8" width="13" height="108" fill="#0B0B0B" fill-opacity="0.7"></rect>
+<rect x="569" y="8" width="91" height="108" fill="#0B0B0B" fill-opacity="0.7"></rect>
+<path d="M25 8 V116" fill="none" stroke="#FF5A1F" stroke-width="2"></path>
+<path d="M25 8 H39 V20 H25" fill="#FF5A1F"></path>
+<text x="28" y="18" fill="#121212" font-size="10" font-weight="600" font-family="JetBrains Mono, monospace">S</text>
+<path d="M569 8 V116" fill="none" stroke="#2E6BFF" stroke-width="2"></path>
+<path d="M569 8 H555 V20 H569" fill="#2E6BFF"></path>
+<text x="558" y="18" fill="#FFFFFF" font-size="10" font-weight="600" font-family="JetBrains Mono, monospace">E</text>
+<text x="12" y="132" fill="#8A8A86" font-size="10" font-family="JetBrains Mono, monospace">0</text>
+<text x="336" y="132" fill="#8A8A86" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="middle">0.41 s</text>
+<text x="660" y="132" fill="#8A8A86" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="end">0.82 s</text>
+<text x="652" y="22" fill="#8A8A86" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="end">root C3 · one-shot</text>
+</svg>
+<div style="height:14px; display:flex; gap:18px; font-size:10px; color:#D6D6D2">
+<sc-for list="{{legend}}" as="lg" hint-placeholder-count="4"><span style="display:flex; align-items:center; gap:6px; white-space:nowrap"><span style="width:8px; height:8px; flex:none; background:{{lg.c}}"></span>{{lg.t}}</span></sc-for>
+</div>
+</div>
+<div style="width:692px; height:108px; flex:none"><dc-import name="Encoders" cfg="{{enc}}" hint-size="692px,108px"></dc-import></div>
+</div>
+<div style="width:316px; height:316px; flex:none"><dc-import name="Browser" cfg="{{browser}}" hint-size="316px,316px"></dc-import></div>
+</div>
+<div style="height:420px; flex:none; display:flex; gap:14px">
+<div style="width:316px; height:420px; flex:none"><dc-import name="Pads" cfg="{{pads}}" hint-size="316px,420px"></dc-import></div>
+<div style="width:1022px; height:420px; flex:none"><dc-import name="Seq" cfg="{{seq}}" hint-size="1022px,420px"></dc-import></div>
+</div>
+</div>
+<div style="position:absolute; left:150px; top:636px; display:flex; align-items:flex-start; gap:4px; pointer-events:none">
+<svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><path d="M2 2 L2 17 L6.5 13 L9.5 20 L12 19 L9 12 L15 12 Z" fill="#121212" stroke="#F7F7F5" stroke-width="1.2" stroke-linejoin="round"></path></svg>
+<span style="margin-top:14px; height:26px; box-sizing:border-box; padding:0 10px; display:flex; align-items:center; gap:8px; background:#F7F7F5; border:1px dashed #19B8D1; border-radius:3px; font-family:'JetBrains Mono', monospace; font-size:11px; white-space:nowrap"><span style="width:8px; height:8px; background:#19B8D1"></span>kick_room.wav · 0.6 s</span>
+</div>
+<div role="status" style="position:absolute; left:956px; top:722px; width:424px; box-sizing:border-box; padding:12px 14px; display:flex; align-items:flex-start; gap:12px; background:#121212; color:#F7F7F5; border-radius:4px">
+<span style="width:10px; height:10px; flex:none; margin-top:4px; background:#FF5A1F"></span>
+<div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:3px">
+<span style="font-size:13px; font-weight:600; line-height:18px">No se pudo leer take_04.m4a</span>
+<span style="font-size:12px; line-height:17px; color:#C4C4BF">Este navegador no decodifica ese formato. Probá con WAV o MP3.</span>
+</div>
+<button aria-label="Cerrar aviso" style="width:24px; height:24px; flex:none; padding:0; display:flex; align-items:center; justify-content:center; background:transparent; border:1px solid #3A3A38; border-radius:2px"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2 L8 8 M8 2 L2 8" fill="none" stroke="#F7F7F5" stroke-width="1.5" stroke-linecap="round"></path></svg></button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const C = '#19B8D1';
+    const rnd = (i) => { const x = Math.sin(i * 78.233 + 1.7) * 43758.5453; return x - Math.floor(x); };
+    let waveD = '';
+    for (let x = 14; x <= 658; x += 2) {
+      const t = (x - 12) / 648;
+      const env = t < 0.04 ? t / 0.04 : (t < 0.3 ? 1 - (t - 0.04) * 0.9 : (t < 0.36 ? 0.75 : Math.max(0, 0.75 - (t - 0.36) * 1.5)));
+      const a = 48 * env * (0.35 + 0.65 * rnd(x));
+      if (a > 0.6) waveD += 'M' + x + ' ' + (62 - a).toFixed(1) + ' V' + (62 + a).toFixed(1) + ' ';
+    }
+    return {
+      waveD,
+      top: { mode: 'pad', playing: false, l: 0, r: 0, peak: '−∞' },
+      groups: { sel: 'F', names: { F: 'SAMPLES' }, sound: { idx: '01', name: 'vox hey', engine: 'sampler · one-shot · root C3', level: '−2.0 dB', pan: 'C', sendA: '10', sendB: '0', choke: '—' } },
+      enc: {
+        page: 'SAMPLE', pageN: '1/2',
+        params: [
+          { l: 'start', v: '2%', p: 0.02 }, { l: 'end', v: '86%', p: 0.86 }, { l: 'tune', v: '0 st', p: 0.5, bi: true }, { l: 'fine', v: '+12 ct', p: 0.62, bi: true },
+          { l: 'reverse', v: 'off', p: 0 }, { l: 'mode', v: 'one-shot', p: 0 }, { l: 'cutoff', v: '18 kHz', p: 0.95 }, { l: 'reso', v: '10%', p: 0.1 }
+        ]
+      },
+      browser: {
+        tab: 'sonidos', target: '→ grupo F',
+        items: [
+          { n: 'vox_hey.wav', m: '0.8 s', c: C, sel: true }, { n: 'perc_01.wav', m: '0.3 s', c: C }, { n: 'chord_stab.wav', m: '1.2 s', c: C },
+          { n: 'kick_room.wav', m: '0.6 s', c: C }, { n: 'take_04.m4a', m: 'no se lee', c: '#FF5A1F' }
+        ],
+        foot: 'tus samples · guardados en este navegador'
+      },
+      pads: {
+        mode: 'pad', gid: 'F', gname: 'SAMPLES', color: C, lit: {}, sel: 1, drop: 6,
+        names: ['vox hey', 'perc 01', 'chord stab', null, null, null, null, null, null, null, null, null, null, null, null, null],
+        hints: ['soltá un archivo sobre un pad para cargarlo', 'se toca en PAD y, con root C3, en KEYS']
+      },
+      seq: {
+        view: 'grid', color: C, play: 0, bar: '1/1', len: '1 compás', pats: { 1: 'cur' },
+        rows: [{ n: 'vox hey', p: 'x.......x.....o.', sel: true }, { n: 'perc 01', p: '..o...o...o...o.' }, { n: 'chord stab', p: '......x.......x.' }]
+          .concat(Array.from({ length: 13 }, () => ({ n: '—', p: '' })))
+      },
+      legend: [
+        { c: '#FF5A1F', t: 'start 2%' }, { c: '#2E6BFF', t: 'end 86%' },
+        { c: '#1FB35C', t: 'tune 0 st' }, { c: '#FFC21A', t: 'fine +12 ct' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

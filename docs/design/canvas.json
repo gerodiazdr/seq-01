@@ -1,0 +1,44 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-17T18:12:00Z" },
+  "title": "Pantallas de SEQ-01",
+  "launch": { "view": "canvas", "page": "pantallas" },
+  "pages": [
+    { "id": "pantallas", "name": "Pantallas" },
+    { "id": "componentes", "name": "Componentes" }
+  ],
+  "boards": {
+    "Boot.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 900, "title": "00 · Arranque", "page": "pantallas" },
+    "Main.dc.html": { "x": 1520, "y": 0, "w": 1440, "h": 900, "title": "01 · PAD · grilla", "page": "pantallas" },
+    "Keys.dc.html": { "x": 3040, "y": 0, "w": 1440, "h": 900, "title": "02 · KEYS · FM4", "page": "pantallas" },
+    "Step.dc.html": { "x": 4560, "y": 0, "w": 1440, "h": 900, "title": "03 · STEP · propiedades del paso", "page": "pantallas" },
+    "Rec.dc.html": { "x": 0, "y": 1400, "w": 1440, "h": 900, "title": "04 · REC · count-in", "page": "pantallas" },
+    "Roll.dc.html": { "x": 1520, "y": 1400, "w": 1440, "h": 900, "title": "05 · Piano roll · SUBTRACT", "page": "pantallas" },
+    "Fx.dc.html": { "x": 3040, "y": 1400, "w": 1440, "h": 900, "title": "06 · FX · send y solo", "page": "pantallas" },
+    "Sampler.dc.html": { "x": 4560, "y": 1400, "w": 1440, "h": 900, "title": "07 · Sampler · soltar un archivo", "page": "pantallas" },
+    "Song.dc.html": { "x": 0, "y": 2800, "w": 1440, "h": 900, "title": "08 · Escenas y song", "page": "pantallas" },
+    "KeyMap.dc.html": { "x": 1520, "y": 2800, "w": 1440, "h": 900, "title": "09 · Mapa de teclado (?)", "page": "pantallas" },
+    "Shortcuts.dc.html": { "x": 3040, "y": 2800, "w": 1440, "h": 900, "title": "10 · Ajustes · atajos", "page": "pantallas" },
+    "Projects.dc.html": { "x": 4560, "y": 2800, "w": 1440, "h": 900, "title": "11 · Proyectos", "page": "pantallas" },
+    "Export.dc.html": { "x": 6080, "y": 2800, "w": 1440, "h": 900, "title": "12 · Exportar WAV", "page": "pantallas" },
+    "TopBar.dc.html": { "x": 0, "y": 0, "w": 1352, "h": 48, "title": "TopBar", "page": "componentes" },
+    "Groups.dc.html": { "x": 0, "y": 200, "w": 316, "h": 316, "title": "Groups", "page": "componentes" },
+    "Encoders.dc.html": { "x": 396, "y": 200, "w": 692, "h": 108, "title": "Encoders", "page": "componentes" },
+    "Browser.dc.html": { "x": 1168, "y": 200, "w": 316, "h": 316, "title": "Browser", "page": "componentes" },
+    "Pads.dc.html": { "x": 0, "y": 636, "w": 316, "h": 420, "title": "Pads", "page": "componentes" },
+    "Seq.dc.html": { "x": 396, "y": 636, "w": 1022, "h": 420, "title": "Seq", "page": "componentes" }
+  },
+  "order": [
+    "Boot.dc.html", "Main.dc.html", "Keys.dc.html", "Step.dc.html",
+    "Rec.dc.html", "Roll.dc.html", "Fx.dc.html", "Sampler.dc.html",
+    "Song.dc.html", "KeyMap.dc.html", "Shortcuts.dc.html", "Projects.dc.html", "Export.dc.html",
+    "TopBar.dc.html", "Groups.dc.html", "Encoders.dc.html", "Browser.dc.html", "Pads.dc.html", "Seq.dc.html"
+  ],
+  "notes": {
+    "t1": { "x": 0, "y": -300, "text": "Tocar: arranque y modos de entrada", "kind": "title1", "maxW": 6000, "page": "pantallas" },
+    "t2": { "x": 0, "y": 1100, "text": "Grabar, editar y procesar", "kind": "title1", "maxW": 6000, "page": "pantallas" },
+    "t3": { "x": 0, "y": 2500, "text": "Arreglo, overlays y ajustes", "kind": "title1", "maxW": 7520, "page": "pantallas" },
+    "t4": { "x": 0, "y": -300, "text": "Componentes base", "kind": "title1", "maxW": 1484, "page": "componentes" }
+  },
+  "designSystems": []
+}

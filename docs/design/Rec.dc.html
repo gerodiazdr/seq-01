@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>REC · count-in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position:relative; width:1440px; height:900px; overflow:hidden; background:#D9D9D6; font-family:Inter, system-ui, sans-serif; color:#121212">
+<div style="position:absolute; left:24px; top:24px; width:1392px; height:852px; box-sizing:border-box; padding:20px; display:flex; flex-direction:column; gap:14px; background:#EDEDEA; border-radius:12px; box-shadow:0 1px 0 rgba(18,18,18,0.06), 0 30px 60px -36px rgba(18,18,18,0.45)">
+<div style="width:1352px; height:48px; flex:none"><dc-import name="TopBar" cfg="{{top}}" hint-size="1352px,48px"></dc-import></div>
+<div style="height:316px; flex:none; display:flex; gap:14px">
+<div style="width:316px; height:316px; flex:none"><dc-import name="Groups" cfg="{{groups}}" hint-size="316px,316px"></dc-import></div>
+<div style="width:692px; flex:none; display:flex; flex-direction:column; gap:10px">
+<div style="width:692px; height:198px; box-sizing:border-box; padding:10px; display:flex; flex-direction:column; gap:6px; border-radius:4px; background-color:#0B0B0B; background-image:radial-gradient(#262626 1px, transparent 1.3px); background-size:12px 12px; color:#F2F2F2; font-family:'JetBrains Mono', monospace">
+<div style="height:16px; display:flex; justify-content:space-between; align-items:center; font-size:11px">
+<span>E EXTRAS › 03 zap</span>
+<span style="display:flex; align-items:center; gap:6px; color:#FF3B30"><span style="width:8px; height:8px; border-radius:4px; background:#FF3B30"></span>REC · overdub</span>
+</div>
+<div style="height:136px; box-sizing:border-box; padding:0 12px; display:flex; align-items:center; gap:28px">
+<div style="width:220px; flex:none; display:flex; flex-direction:column; gap:6px">
+<span style="font-size:10px; letter-spacing:0.14em; color:#8A8A86">COUNT-IN · 1 COMPÁS</span>
+<div style="display:flex; align-items:flex-end; gap:14px">
+<span style="font-family:Inter, system-ui, sans-serif; font-size:96px; font-weight:700; line-height:84px">2</span>
+<span style="padding-bottom:8px; font-size:12px; color:#8A8A86">de 4</span>
+</div>
+<div style="display:flex; gap:8px">
+<sc-for list="{{beats}}" as="b" hint-placeholder-count="4"><span style="width:28px; height:8px; background:{{b.c}}"></span></sc-for>
+</div>
+</div>
+<div style="width:1px; height:112px; flex:none; background:#2A2A28"></div>
+<div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:8px">
+<sc-for list="{{info}}" as="r" hint-placeholder-count="4">
+<div style="padding-bottom:6px; display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid #222220; font-size:11px; line-height:14px"><span style="color:#8A8A86">{{r.l}}</span><span style="white-space:nowrap">{{r.v}}</span></div>
+</sc-for>
+</div>
+</div>
+<div style="height:14px; font-size:10px; color:#8A8A86">Enter corta la grabación · ⌘Z deshace la toma entera · lo que toques se suma al loop</div>
+</div>
+<div style="width:692px; height:108px; flex:none"><dc-import name="Encoders" cfg="{{enc}}" hint-size="692px,108px"></dc-import></div>
+</div>
+<div style="width:316px; height:316px; flex:none"><dc-import name="Browser" cfg="{{browser}}" hint-size="316px,316px"></dc-import></div>
+</div>
+<div style="height:420px; flex:none; display:flex; gap:14px">
+<div style="width:316px; height:420px; flex:none"><dc-import name="Pads" cfg="{{pads}}" hint-size="316px,420px"></dc-import></div>
+<div style="width:1022px; height:420px; flex:none"><dc-import name="Seq" cfg="{{seq}}" hint-size="1022px,420px"></dc-import></div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const V = '#8A6CFF';
+    return {
+      top: { mode: 'pad', playing: true, rec: true, countIn: true, metro: true, l: 0.35, r: 0.33, peak: '−14.2' },
+      groups: { sel: 'E', sound: { idx: '03', name: 'zap', engine: 'drum · fx zap', level: '−4.0 dB', pan: 'C', sendA: '20', sendB: '35', choke: '—' } },
+      enc: {
+        page: 'MAIN', pageN: '1/2',
+        params: [
+          { l: 'tune', v: '3.1 kHz', p: 0.7 }, { l: 'decay', v: '180 ms', p: 0.3 }, { l: 'sweep', v: '80 Hz', p: 0.2 }, { l: 'curve', v: '70%', p: 0.7 },
+          { l: 'drive', v: '0%', p: 0 }, { l: 'level', v: '−4.0 dB', p: 0.76 }, { l: 'pan', v: 'C', p: 0.5, bi: true }, { l: 'send B', v: '35', p: 0.35 }
+        ]
+      },
+      browser: {
+        tab: 'sonidos', target: '→ pad 03',
+        items: [
+          { n: 'impact', m: 'fx', c: V }, { n: 'sub drop', m: 'fx', c: V }, { n: 'zap', m: 'fx', c: V, sel: true },
+          { n: 'zap down', m: 'fx', c: V }, { n: 'blip', m: 'fx', c: V }, { n: 'glitch', m: 'fx', c: V }
+        ],
+        more: '+ 8 más: bit perc, noise burst, riser…', foot: '↵ cargar en el pad · arrastrá un sample'
+      },
+      pads: {
+        mode: 'pad', gid: 'E', gname: 'EXTRAS', color: V, lit: { 3: 1 }, sel: 3,
+        names: ['impact', 'sub drop', 'zap', 'zap down', 'blip', 'glitch', 'bit perc', 'bit hat', 'noise burst', 'noise sweep', 'riser', 'downlifter', 'rev crash', 'rev snare', null, null],
+        hints: ['grabando: cada golpe entra al pattern', 'cuantización de entrada 1/16 · Enter corta']
+      },
+      seq: {
+        view: 'grid', color: V, play: 0, bar: '1/1', len: '1 compás', pats: { 1: 'cur', 2: 'has' },
+        rows: [
+          { n: 'impact', p: 'x...............' }, { n: 'sub drop', p: '' }, { n: 'zap', p: '......n.....m...', sel: true }, { n: 'zap down', p: '...............n' },
+          { n: 'blip', p: '..g..g.....g....' }, { n: 'glitch', p: '.........m......' }, { n: 'bit perc', p: '....n.......n...' }, { n: 'bit hat', p: '..o...o...o...o.' },
+          { n: 'noise burst', p: '' }, { n: 'noise sweep', p: '' }, { n: 'riser', p: '' }, { n: 'downlifter', p: '' },
+          { n: 'rev crash', p: '' }, { n: 'rev snare', p: '' }, { n: '—', p: '' }, { n: '—', p: '' }
+        ]
+      },
+      beats: [{ c: '#F2F2F2' }, { c: '#F2F2F2' }, { c: '#333331' }, { c: '#333331' }],
+      info: [
+        { l: 'graba en', v: 'pattern 1 · compás 1 de 1' }, { l: 'modo', v: 'overdub sobre el loop' },
+        { l: 'cuantización de entrada', v: '1/16' }, { l: 'latencia compensada', v: '23 ms' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

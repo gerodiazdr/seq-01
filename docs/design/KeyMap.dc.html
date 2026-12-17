@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mapa de teclado</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position:relative; width:1440px; height:900px; overflow:hidden; background:#D9D9D6; font-family:Inter, system-ui, sans-serif; color:#121212">
+<div aria-hidden="true" style="position:absolute; left:24px; top:24px; width:1392px; height:852px; box-sizing:border-box; padding:20px; display:flex; flex-direction:column; gap:14px; background:#EDEDEA; border-radius:12px">
+<div style="width:1352px; height:48px; flex:none"><dc-import name="TopBar" hint-size="1352px,48px"></dc-import></div>
+<div style="height:316px; flex:none; display:flex; gap:14px">
+<div style="width:316px; height:316px; flex:none"><dc-import name="Groups" hint-size="316px,316px"></dc-import></div>
+<div style="width:692px; flex:none; display:flex; flex-direction:column; gap:10px">
+<div style="width:692px; height:198px; border-radius:4px; background:#0B0B0B"></div>
+<div style="width:692px; height:108px; flex:none"><dc-import name="Encoders" hint-size="692px,108px"></dc-import></div>
+</div>
+<div style="width:316px; height:316px; flex:none"><dc-import name="Browser" hint-size="316px,316px"></dc-import></div>
+</div>
+<div style="height:420px; flex:none; display:flex; gap:14px">
+<div style="width:316px; height:420px; flex:none"><dc-import name="Pads" hint-size="316px,420px"></dc-import></div>
+<div style="width:1022px; height:420px; flex:none"><dc-import name="Seq" hint-size="1022px,420px"></dc-import></div>
+</div>
+</div>
+<div style="position:absolute; left:0; top:0; width:1440px; height:900px; background:rgba(217,217,214,0.84)"></div>
+<div role="dialog" aria-label="Mapa de teclado" style="position:absolute; left:100px; top:130px; width:1240px; height:640px; box-sizing:border-box; padding:24px 28px; display:flex; flex-direction:column; background:#F7F7F5; border:1px solid #C4C4BF; border-radius:6px">
+<div style="height:32px; display:flex; align-items:center; gap:16px">
+<h1 style="margin:0; font-size:18px; font-weight:600">Mapa de teclado</h1>
+<div style="display:flex; gap:4px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button style="height:26px; padding:0 12px; background:{{t.bg}}; color:{{t.fg}}; border:1px solid {{t.bd}}; border-radius:2px; font-family:Inter, system-ui, sans-serif; font-size:10px; font-weight:700; letter-spacing:0.12em">{{t.l}}</button></sc-for>
+</div>
+<span style="margin-left:auto; font-family:'JetBrains Mono', monospace; font-size:11px; color:#6B6B67">teclado: Español (Latinoamérica)</span>
+<button aria-label="Cerrar" style="height:26px; padding:0 10px; display:flex; align-items:center; gap:6px; background:#EDEDEA; border:1px solid #C4C4BF; border-radius:2px; font-family:'JetBrains Mono', monospace; font-size:11px; color:#121212">Esc · cerrar</button>
+</div>
+<div style="margin-top:22px; display:flex; gap:40px">
+<div style="width:820px; flex:none">
+<div style="display:flex; flex-direction:column; gap:5px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<div style="display:flex; gap:5px">
+<sc-for list="{{r.keys}}" as="k" hint-placeholder-count="14">
+<span style="position:relative; width:{{k.w}}px; height:50px; flex:none; box-sizing:border-box; padding:6px 6px 5px; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; background:{{k.bg}}; color:{{k.fg}}; border:1px solid {{k.bd}}; border-radius:4px">
+<span style="position:absolute; left:0; right:0; top:0; height:4px; background:{{k.bar}}"></span>
+<span style="font-family:'JetBrains Mono', monospace; font-size:12px; font-weight:600; line-height:14px">{{k.g}}</span>
+<span style="font-size:10px; line-height:11px">{{k.f}}</span>
+</span>
+</sc-for>
+</div>
+</sc-for>
+</div>
+<div style="margin-top:18px; padding-top:12px; display:flex; gap:24px; border-top:1px solid #C4C4BF; font-size:12px; line-height:18px; color:#121212">
+<span style="flex:1">Las teclas se leen por posición física: el mapa es el mismo en QWERTY US y en español latino, y las etiquetas siguen tu teclado.</span>
+<span style="flex:1; color:#6B6B67">Algunos teclados no registran tres o más teclas a la vez (ghosting). No es un error de SEQ-01.</span>
+</div>
+</div>
+<div style="flex:1; min-width:0; display:flex; flex-direction:column">
+<sc-for list="{{legend}}" as="lg" hint-placeholder-count="5">
+<div style="padding:9px 0; display:flex; gap:10px; border-bottom:1px solid #DCDCD8">
+<span style="width:14px; height:14px; flex:none; margin-top:2px; box-sizing:border-box; background:{{lg.bg}}; border:1px solid {{lg.bd}}; border-top:4px solid {{lg.bar}}; border-radius:2px"></span>
+<div style="min-width:0">
+<div style="font-size:10px; font-weight:600; letter-spacing:0.14em; line-height:14px; color:#6B6B67">{{lg.t}}</div>
+<div style="font-size:12px; line-height:17px">{{lg.d}}</div>
+</div>
+</div>
+</sc-for>
+<div style="margin-top:14px; font-size:10px; font-weight:600; letter-spacing:0.14em; color:#6B6B67">COMBINACIONES</div>
+<sc-for list="{{combos}}" as="cb" hint-placeholder-count="7">
+<div style="height:24px; display:flex; align-items:center; gap:10px; font-size:12px">
+<span style="width:104px; flex:none; font-family:'JetBrains Mono', monospace; font-size:11px; font-weight:600">{{cb.k}}</span>
+<span>{{cb.d}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ink = '#121212', panel = '#F7F7F5';
+    const ST = {
+      pad: { bg: '#FFD3C2', bd: '#FF5A1F', fg: ink, bar: 'transparent' },
+      e0: { bg: panel, bd: '#C4C4BF', fg: ink, bar: '#FF5A1F' }, e1: { bg: panel, bd: '#C4C4BF', fg: ink, bar: '#2E6BFF' },
+      e2: { bg: panel, bd: '#C4C4BF', fg: ink, bar: '#1FB35C' }, e3: { bg: panel, bd: '#C4C4BF', fg: ink, bar: '#FFC21A' },
+      turn: { bg: '#EDEDEA', bd: '#C4C4BF', fg: ink, bar: ink },
+      hold: { bg: ink, bd: ink, fg: panel, bar: 'transparent' },
+      nav: { bg: '#E4E4E0', bd: '#8C8C88', fg: ink, bar: 'transparent' },
+      rec: { bg: panel, bd: '#FF3B30', fg: ink, bar: '#FF3B30' },
+      play: { bg: '#C9ECD6', bd: '#1FB35C', fg: ink, bar: 'transparent' },
+      mod: { bg: '#EDEDEA', bd: '#C4C4BF', fg: '#6B6B67', bar: 'transparent' },
+      off: { bg: panel, bd: '#DCDCD8', fg: '#6B6B67', bar: 'transparent' }
+    };
+    const R = [
+      [['`', 1, '', 'off'], ['1', 1, 'pad 13', 'pad'], ['2', 1, 'pad 14', 'pad'], ['3', 1, 'pad 15', 'pad'], ['4', 1, 'pad 16', 'pad'], ['5', 1, 'arma 1', 'e0'], ['6', 1, 'arma 2', 'e1'], ['7', 1, 'arma 3', 'e2'], ['8', 1, 'arma 4', 'e3'], ['9', 1, 'gira −', 'turn'], ['0', 1, 'gira +', 'turn'], ['-', 1, 'BPM −', 'nav'], ['=', 1, 'BPM +', 'nav'], ['⌫', 2, 'borrar · mantener', 'hold']],
+      [['Tab', 1.5, 'modo', 'nav'], ['Q', 1, 'pad 9', 'pad'], ['W', 1, 'pad 10', 'pad'], ['E', 1, 'pad 11', 'pad'], ['R', 1, 'pad 12', 'pad'], ['T', 1, '', 'off'], ['Y', 1, '', 'off'], ['U', 1, '', 'off'], ['I', 1, '', 'off'], ['O', 1, '', 'off'], ['P', 1, '', 'off'], ['[', 1, 'grupo ←', 'nav'], [']', 1, 'grupo →', 'nav'], ['\\', 1.5, '', 'off']],
+      [['Bloq', 1.75, '', 'off'], ['A', 1, 'pad 5', 'pad'], ['S', 1, 'pad 6', 'pad'], ['D', 1, 'pad 7', 'pad'], ['F', 1, 'pad 8', 'pad'], ['G', 1, '', 'off'], ['H', 1, '', 'off'], ['J', 1, '', 'off'], ['K', 1, '', 'off'], ['L', 1, '', 'off'], [';', 1, '', 'off'], ['\'', 1, '', 'off'], ['↵', 2.25, 'REC', 'rec']],
+      [['⇧', 2.25, 'elegir sin tocar', 'mod'], ['Z', 1, 'pad 1', 'pad'], ['X', 1, 'pad 2', 'pad'], ['C', 1, 'pad 3', 'pad'], ['V', 1, 'pad 4', 'pad'], ['B', 1, 'solo · mant.', 'hold'], ['N', 1, 'repeat · mant.', 'hold'], ['M', 1, 'mute · mant.', 'hold'], [',', 1, 'pattern ←', 'nav'], ['.', 1, 'pattern →', 'nav'], ['/', 1, 'tap', 'nav'], ['⇧', 2.75, '', 'mod']],
+      [['Ctrl', 1.25, 'Mod', 'mod'], ['Alt', 1.25, 'sin uso', 'off'], ['⌘', 1.25, 'Mod', 'mod'], ['Space', 5.75, 'play / stop', 'play'], ['⌘', 1.25, 'Mod', 'mod'], ['Alt', 1.25, 'sin uso', 'off'], ['←', 1, 'página', 'nav'], ['↑↓', 1, 'sonido', 'nav'], ['→', 1, 'página', 'nav']]
+    ];
+    const rows = R.map((r) => ({ keys: r.map((k) => Object.assign({ g: k[0], w: Math.round(k[1] * 55 - 5), f: k[2] }, ST[k[3]])) }));
+    const tabs = ['GLOBAL', 'PAD', 'KEYS', 'STEP'].map((l) => ({ l, bg: l === 'PAD' ? ink : '#EDEDEA', fg: l === 'PAD' ? panel : '#6B6B67', bd: l === 'PAD' ? ink : '#C4C4BF' }));
+    const leg = (s, t, d) => Object.assign({ t, d }, ST[s]);
+    return {
+      tabs, rows,
+      legend: [
+        leg('pad', 'PADS', 'La mano izquierda es la grilla 4×4: Z es el pad 1.'),
+        leg('hold', 'MANTENER', 'M mute · B solo · N note repeat · ⌫ borrar en vivo.'),
+        leg('e0', 'ENCODERS', '5–8 arman los encoders 1–4 (con ⇧, 5–8). 9 y 0 los giran.'),
+        leg('play', 'TRANSPORTE', 'Space play/stop · ↵ REC con count-in · ⇧M metrónomo.'),
+        leg('nav', 'NAVEGAR', '[ ] grupo · , . pattern · ← → página · ↑ ↓ sonido.')
+      ],
+      combos: [
+        { k: '⇧ Space', d: 'volver al compás 1 y reproducir' }, { k: '⌘ Z / ⌘ ⇧ Z', d: 'deshacer / rehacer' },
+        { k: '⌘ S', d: 'guardar el proyecto' }, { k: '⌘ D', d: 'duplicar el pattern' },
+        { k: '⌘ C / ⌘ V', d: 'copiar / pegar el pattern' }, { k: '⇧ ⌫', d: 'limpiar el pattern entero' },
+        { k: '⇧ , / ⇧ .', d: 'escena anterior / siguiente' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

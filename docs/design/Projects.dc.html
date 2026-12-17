@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Proyectos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+.t{width:100%; border-collapse:separate; border-spacing:0; overflow:clip; border:1px solid #C4C4BF; border-radius:4px; background:#F7F7F5}
+.t thead th{height:32px; padding:0 14px; text-align:left; font-size:10px; font-weight:600; letter-spacing:0.14em; color:#6B6B67; background:#EDEDEA; border-bottom:1px solid #C4C4BF}
+.t tbody th, .t td{height:44px; padding:0 14px; text-align:left; font-size:13px; border-bottom:1px solid #DCDCD8}
+.t tbody th{font-weight:500; color:#121212}
+.t tbody tr:last-child th, .t tbody tr:last-child td{border-bottom:0}
+.m{font-family:'JetBrains Mono', monospace; font-size:12px}
+.ib{width:26px; height:26px; padding:0; display:inline-flex; align-items:center; justify-content:center; background:#F7F7F5; border:1px solid #C4C4BF; border-radius:3px}
+.rn::placeholder{color:#121212; opacity:1}
+.a{padding:0; background:transparent; border:0; font-family:Inter, system-ui, sans-serif; font-size:12px; color:#121212; text-decoration:underline; text-underline-offset:2px}
+</style>
+</helmet>
+<div style="position:relative; width:1440px; height:900px; overflow:hidden; background:#D9D9D6; font-family:Inter, system-ui, sans-serif; color:#121212">
+<div aria-hidden="true" style="position:absolute; left:24px; top:24px; width:1392px; height:852px; box-sizing:border-box; padding:20px; display:flex; flex-direction:column; gap:14px; background:#EDEDEA; border-radius:12px">
+<div style="width:1352px; height:48px; flex:none"><dc-import name="TopBar" hint-size="1352px,48px"></dc-import></div>
+<div style="height:316px; flex:none; display:flex; gap:14px">
+<div style="width:316px; height:316px; flex:none"><dc-import name="Groups" hint-size="316px,316px"></dc-import></div>
+<div style="width:692px; flex:none; display:flex; flex-direction:column; gap:10px">
+<div style="width:692px; height:198px; border-radius:4px; background:#0B0B0B"></div>
+<div style="width:692px; height:108px; flex:none"><dc-import name="Encoders" hint-size="692px,108px"></dc-import></div>
+</div>
+<div style="width:316px; height:316px; flex:none"><dc-import name="Browser" hint-size="316px,316px"></dc-import></div>
+</div>
+<div style="height:420px; flex:none; display:flex; gap:14px">
+<div style="width:316px; height:420px; flex:none"><dc-import name="Pads" hint-size="316px,420px"></dc-import></div>
+<div style="width:1022px; height:420px; flex:none"><dc-import name="Seq" hint-size="1022px,420px"></dc-import></div>
+</div>
+</div>
+<div style="position:absolute; left:0; top:0; width:1440px; height:900px; background:rgba(217,217,214,0.84)"></div>
+<div role="dialog" aria-label="Proyectos" style="position:absolute; left:140px; top:170px; width:1160px; height:560px; box-sizing:border-box; padding:28px; display:flex; flex-direction:column; background:#F7F7F5; border:1px solid #C4C4BF; border-radius:6px">
+<div style="height:36px; display:flex; align-items:center; gap:12px">
+<h1 style="margin:0; font-size:18px; font-weight:600">Proyectos</h1>
+<span style="font-family:'JetBrains Mono', monospace; font-size:11px; color:#6B6B67">6 en este navegador · por fecha</span>
+<button style="margin-left:auto; height:32px; padding:0 14px; background:#EDEDEA; color:#121212; border:1px solid #C4C4BF; border-radius:3px; font-family:Inter, system-ui, sans-serif; font-size:12px; font-weight:500">Importar .seq01.json o .zip</button>
+<button style="height:32px; padding:0 14px; background:#121212; color:#F7F7F5; border:1px solid #121212; border-radius:3px; font-family:Inter, system-ui, sans-serif; font-size:12px; font-weight:600">Nuevo proyecto</button>
+<button aria-label="Cerrar" style="height:32px; padding:0 10px; background:#EDEDEA; border:1px solid #C4C4BF; border-radius:3px; font-family:'JetBrains Mono', monospace; font-size:11px; color:#121212">Esc</button>
+</div>
+<table class="t" style="margin-top:20px">
+<thead><tr><th scope="col" style="width:35%">NOMBRE</th><th scope="col" style="width:8%">BPM</th><th scope="col" style="width:9%">ESCENAS</th><th scope="col" style="width:18%">SAMPLES</th><th scope="col" style="width:12%">MODIFICADO</th><th scope="col" style="width:18%">ACCIONES</th></tr></thead>
+<tbody>
+<tr><th scope="row"><div style="display:flex; align-items:center; gap:10px"><span>demo · 124</span><span style="height:18px; padding:0 6px; display:flex; align-items:center; background:#121212; color:#F7F7F5; border-radius:2px; font-size:10px; font-weight:700; letter-spacing:0.1em">ABIERTO</span></div></th><td class="m">124</td><td class="m">3</td><td class="m">—</td><td class="m">hace 2 min</td><td><div style="font-size:12px; color:#6B6B67">guardado solo</div></td></tr>
+<tr><th scope="row" style="background:#EDEDEA">jueves noche</th><td class="m" style="background:#EDEDEA">128</td><td class="m" style="background:#EDEDEA">5</td><td class="m" style="background:#EDEDEA">6 · 4,2 MB</td><td class="m" style="background:#EDEDEA">ayer 23:40</td><td style="background:#EDEDEA"><div style="display:flex; gap:4px">
+<button class="ib" aria-label="Abrir"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8 H12 M8.5 4.5 L12 8 L8.5 11.5" fill="none" stroke="#121212" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<button class="ib" aria-label="Duplicar"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5 H10 V13.5 H2.5 Z M5.5 2.5 H13.5 V11" fill="none" stroke="#121212" stroke-width="1.5" stroke-linejoin="round"></path></svg></button>
+<button class="ib" aria-label="Renombrar"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13.5 H13 M4.2 10.8 L10.6 4.4 L12.1 5.9 L5.7 12.3 H4.2 Z" fill="none" stroke="#121212" stroke-width="1.5" stroke-linejoin="round"></path></svg></button>
+<button class="ib" aria-label="Exportar .zip"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5 V9.6 M4.8 6.5 L8 9.7 L11.2 6.5 M3 13 H13" fill="none" stroke="#121212" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<button class="ib" aria-label="Borrar"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5 H13 M6.2 4.5 V2.8 H9.8 V4.5 M4.6 4.5 L5.2 13.3 H10.8 L11.4 4.5" fill="none" stroke="#121212" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+</div></td></tr>
+<tr><th scope="row">acid sketch</th><td class="m">132</td><td class="m">2</td><td class="m">—</td><td class="m">14 dic</td><td><div style="display:flex; gap:14px"><button class="a">abrir</button></div></td></tr>
+<tr><th scope="row"><div style="display:flex; align-items:center; gap:10px"><label style="width:220px; height:30px; box-sizing:border-box; padding:0 8px; display:flex; align-items:center; background:#FFFFFF; border:2px solid #121212; border-radius:3px"><input class="rn" aria-label="Nuevo nombre del proyecto" placeholder="breaks 01" style="flex:1; min-width:0; border:0; outline:0; background:transparent; font-family:Inter, system-ui, sans-serif; font-size:13px; color:#121212"></label></div></th><td class="m">170</td><td class="m">4</td><td class="m">12 · 18,6 MB</td><td class="m">10 dic</td><td><div style="font-family:'JetBrains Mono', monospace; font-size:10px; color:#6B6B67">↵ guardar · Esc cancelar</div></td></tr>
+<tr><th scope="row" style="background:#FFF1E9">vox chops</th><td class="m" style="background:#FFF1E9">98</td><td class="m" style="background:#FFF1E9">3</td><td style="background:#FFF1E9"><div style="display:flex; align-items:center; gap:8px"><span style="width:8px; height:8px; flex:none; background:#FF5A1F"></span><span style="font-size:12px">se borran 9 samples</span></div></td><td class="m" style="background:#FFF1E9">2 dic</td><td style="background:#FFF1E9"><div style="display:flex; align-items:center; gap:12px"><button style="height:28px; padding:0 12px; background:#121212; color:#F7F7F5; border:0; border-radius:3px; font-family:Inter, system-ui, sans-serif; font-size:12px; font-weight:600">Borrar</button><button class="a">cancelar</button></div></td></tr>
+<tr><th scope="row">live set dic</th><td class="m">126</td><td class="m">8</td><td class="m">3 · 1,1 MB</td><td class="m">28 nov</td><td><div style="display:flex; gap:14px"><button class="a">abrir</button></div></td></tr>
+</tbody>
+</table>
+<div style="margin-top:18px; height:56px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; gap:10px; border:1px dashed #8C8C88; border-radius:4px; font-size:13px; color:#121212">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13 V5.5 M4.8 8.5 L8 5.3 L11.2 8.5 M3 2.8 H13" fill="none" stroke="#121212" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+Soltá acá un .seq01.json (sin samples) o un .seq01.zip (con samples)
+</div>
+<div style="margin-top:auto; padding-top:16px; display:flex; align-items:center; gap:16px; border-top:1px solid #C4C4BF">
+<span style="font-size:10px; font-weight:600; letter-spacing:0.14em; color:#6B6B67">ESTE NAVEGADOR</span>
+<div style="width:240px; height:6px; display:flex; background:#DCDCD8"><span style="width:93%; height:6px; background:#19B8D1"></span><span style="width:7%; height:6px; background:#121212"></span></div>
+<span class="m" style="font-size:11px">32 MB · samples 29,9 MB · proyectos 2,1 MB</span>
+<span style="margin-left:auto; font-size:12px; color:#6B6B67">Para llevar los samples a otra máquina, exportá el .zip.</span>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

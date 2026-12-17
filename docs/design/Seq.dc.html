@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Secuenciador</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:1022px; height:420px; box-sizing:border-box; padding:12px; display:flex; flex-direction:column; background:#F7F7F5; border:1px solid #C4C4BF; border-radius:4px; font-family:Inter, system-ui, sans-serif; color:#121212">
+<div style="height:26px; flex:none; display:flex; align-items:center; gap:14px">
+<div style="display:flex; gap:4px">
+<sc-for list="{{views}}" as="v" hint-placeholder-count="3">
+<button style="height:26px; padding:0 10px; background:{{v.bg}}; color:{{v.fg}}; border:1px solid {{v.bd}}; border-radius:2px; font-family:Inter, system-ui, sans-serif; font-size:10px; font-weight:700; letter-spacing:0.12em; white-space:nowrap">{{v.l}}</button>
+</sc-for>
+</div>
+<div style="display:flex; align-items:center; gap:3px">
+<span style="margin-right:6px; font-size:10px; font-weight:600; letter-spacing:0.14em; color:#6B6B67">PATTERN</span>
+<sc-for list="{{pats}}" as="pt" hint-placeholder-count="16">
+<span style="width:22px; height:22px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; background:{{pt.bg}}; color:{{pt.fg}}; border:1px {{pt.bs}} {{pt.bd}}; border-radius:2px; font-family:'JetBrains Mono', monospace; font-size:10px">{{pt.n}}</span>
+</sc-for>
+</div>
+<div style="margin-left:auto; display:flex; align-items:center; gap:12px; font-family:'JetBrains Mono', monospace; font-size:10px; white-space:nowrap">
+<span style="color:#6B6B67">{{hdr1}}</span>
+<span style="color:#121212">{{hdr2}}</span>
+</div>
+</div>
+<div style="margin-top:10px; flex:1; min-height:0; position:relative">
+<sc-if value="{{isGrid}}" hint-placeholder-val="{{ true }}">
+<div style="position:relative">
+<div style="height:14px; display:flex; align-items:center">
+<span style="width:159px; flex:none; font-family:'JetBrains Mono', monospace; font-size:10px; color:#6B6B67">{{gridLabel}}</span>
+<sc-for list="{{head}}" as="h" hint-placeholder-count="16">
+<span style="width:47px; height:14px; flex:none; margin-left:{{h.ml}}px; display:flex; align-items:center; justify-content:center; background:{{h.bg}}; color:{{h.fg}}; border-radius:2px; font-family:'JetBrains Mono', monospace; font-size:10px; font-weight:{{h.fw}}">{{h.n}}</span>
+</sc-for>
+</div>
+<div style="margin-top:4px; display:flex; flex-direction:column">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="16">
+<div style="height:19px; display:flex; align-items:center; background:{{r.rowBg}}; border-radius:2px">
+<span style="width:24px; flex:none; box-sizing:border-box; padding-left:4px; font-family:'JetBrains Mono', monospace; font-size:10px; color:{{r.idxFg}}">{{r.idx}}</span>
+<span style="width:88px; flex:none; font-size:11px; font-weight:{{r.fw}}; color:{{r.fg}}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{r.name}}</span>
+<button aria-label="Mute {{r.name}}" style="width:18px; height:15px; flex:none; padding:0; box-sizing:border-box; background:{{r.mBg}}; color:{{r.mFg}}; border:1px solid {{r.mBd}}; border-radius:2px; font-family:Inter, system-ui, sans-serif; font-size:10px; font-weight:700; line-height:13px">M</button>
+<button aria-label="Solo {{r.name}}" style="width:18px; height:15px; flex:none; margin-left:3px; padding:0; box-sizing:border-box; background:{{r.sBg}}; color:{{r.sFg}}; border:1px solid {{r.sBd}}; border-radius:2px; font-family:Inter, system-ui, sans-serif; font-size:10px; font-weight:700; line-height:13px">S</button>
+<div style="margin-left:8px; display:flex">
+<sc-for list="{{r.cells}}" as="cl" hint-placeholder-count="16">
+<span style="position:relative; width:47px; height:15px; flex:none; margin-left:{{cl.ml}}px; overflow:hidden; background:{{cl.bg}}; border-radius:2px; box-shadow:{{cl.ring}}">
+<sc-if value="{{cl.on}}" hint-placeholder-val="{{ false }}"><span style="position:absolute; left:{{cl.x}}px; bottom:1px; width:45px; height:{{cl.h}}px; display:flex; gap:2px"><sc-for list="{{cl.segs}}" as="sg" hint-placeholder-count="1"><span style="flex:1; background:{{sg.f}}; border-radius:1px"></span></sc-for></span></sc-if>
+<sc-if value="{{cl.prob}}" hint-placeholder-val="{{ false }}"><span style="position:absolute; right:3px; top:1px; font-family:'JetBrains Mono', monospace; font-size:10px; line-height:13px; color:#121212">{{cl.pt}}</span></sc-if>
+</span>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+<span style="position:absolute; top:0; left:{{phX}}px; width:2px; height:322px; background:#121212; display:{{phD}}"></span>
+</div>
+</sc-if>
+<sc-if value="{{isRoll}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex; gap:4px">
+<div style="width:40px; flex:none">
+<sc-for list="{{rollRows}}" as="rr" hint-placeholder-count="24">
+<div style="position:relative; height:11px; box-sizing:border-box; border-bottom:1px solid {{rr.line}}">
+<span style="position:absolute; left:0; top:0; font-family:'JetBrains Mono', monospace; font-size:10px; line-height:10px; color:#6B6B67">{{rr.lab}}</span>
+<span style="position:absolute; right:0; top:1px; width:{{rr.kw}}px; height:8px; background:#121212; border-radius:1px"></span>
+</div>
+</sc-for>
+</div>
+<div style="position:relative; width:944px; height:264px">
+<sc-for list="{{rollRows}}" as="rr" hint-placeholder-count="24"><div style="height:11px; box-sizing:border-box; background:{{rr.bg}}; border-bottom:1px solid {{rr.line}}"></div></sc-for>
+<sc-for list="{{vlines}}" as="vl" hint-placeholder-count="17"><span style="position:absolute; top:0; left:{{vl.x}}px; width:1px; height:264px; background:{{vl.c}}"></span></sc-for>
+<svg width="944" height="264" viewBox="0 0 944 264" style="position:absolute; left:0; top:0" aria-hidden="true"><path d="{{slideD}}" fill="none" stroke="#121212" stroke-width="2" stroke-linecap="round"></path></svg>
+<sc-for list="{{notes}}" as="n" hint-placeholder-count="8">
+<span style="position:absolute; left:{{n.x}}px; top:{{n.y}}px; width:{{n.w}}px; height:9px; box-sizing:border-box; background:{{n.bg}}; border:1px solid {{n.bd}}; border-radius:2px; box-shadow:{{n.sh}}">
+<sc-if value="{{n.acc}}" hint-placeholder-val="{{ false }}"><span style="position:absolute; left:0; top:0; width:3px; height:7px; background:#121212"></span></sc-if>
+<sc-if value="{{n.hd}}" hint-placeholder-val="{{ false }}"><span style="position:absolute; right:-5px; top:-3px; width:4px; height:13px; background:#121212; border-radius:1px"></span></sc-if>
+</span>
+</sc-for>
+<sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}"><span style="position:absolute; left:{{selInfo.x}}px; top:{{selInfo.y}}px; height:14px; padding:0 5px; display:flex; align-items:center; background:#121212; color:#F7F7F5; border-radius:2px; font-family:'JetBrains Mono', monospace; font-size:10px; white-space:nowrap">{{selInfo.t}}</span></sc-if>
+<span style="position:absolute; top:0; left:{{rphX}}px; width:2px; height:264px; background:#121212; display:{{phD}}"></span>
+</div>
+</div>
+<div style="margin-top:8px; display:flex; gap:4px">
+<span style="width:40px; flex:none; align-self:flex-end; font-size:10px; font-weight:600; letter-spacing:0.12em; color:#6B6B67">VEL</span>
+<div style="position:relative; width:944px; height:40px; box-sizing:border-box; border-bottom:1px solid #C4C4BF">
+<sc-for list="{{vbars}}" as="vb" hint-placeholder-count="8"><span style="position:absolute; left:{{vb.x}}px; bottom:0; width:6px; height:{{vb.h}}px; background:{{vb.c}}"></span></sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{isSong}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex; gap:16px">
+<div style="width:732px; flex:none">
+<div style="height:30px; display:flex">
+<span style="width:92px; flex:none; display:flex; align-items:center; font-size:10px; font-weight:600; letter-spacing:0.14em; color:#6B6B67">GRUPO</span>
+<sc-for list="{{sHead}}" as="sh" hint-placeholder-count="8">
+<span style="width:76px; flex:none; margin-left:4px; box-sizing:border-box; padding:0 6px; display:flex; flex-direction:column; justify-content:center; background:{{sh.bg}}; color:{{sh.fg}}; border:1px {{sh.bs}} {{sh.bd}}; border-radius:2px">
+<span style="font-family:'JetBrains Mono', monospace; font-size:10px; line-height:12px">{{sh.n}}</span>
+<span style="font-size:11px; font-weight:600; line-height:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{sh.nm}}</span>
+</span>
+</sc-for>
+</div>
+<sc-for list="{{sRows}}" as="sr" hint-placeholder-count="8">
+<div style="height:28px; margin-top:4px; display:flex">
+<span style="width:92px; flex:none; display:flex; align-items:center; gap:6px"><span style="width:8px; height:8px; flex:none; border-radius:1px; background:{{sr.col}}"></span><span style="font-size:12px; font-weight:700">{{sr.id}}</span><span style="font-size:10px; color:#6B6B67; white-space:nowrap">{{sr.name}}</span></span>
+<sc-for list="{{sr.cells}}" as="sc" hint-placeholder-count="8">
+<span style="width:76px; flex:none; margin-left:4px; box-sizing:border-box; padding:0 8px; display:flex; align-items:center; background:{{sc.bg}}; color:{{sc.fg}}; border:1px {{sc.bs}} {{sc.bd}}; border-radius:2px; box-shadow:{{sc.sh}}; font-family:'JetBrains Mono', monospace; font-size:10px">{{sc.t}}</span>
+</sc-for>
+</div>
+</sc-for>
+</div>
+<div style="flex:1; min-width:0; display:flex; flex-direction:column">
+<div style="height:30px; display:flex; align-items:center; gap:4px">
+<span style="margin-right:auto; font-size:10px; font-weight:600; letter-spacing:0.14em; color:#6B6B67">LISTA</span>
+<sc-for list="{{modeL}}" as="ml" hint-placeholder-count="2"><span style="height:22px; box-sizing:border-box; padding:0 8px; display:flex; align-items:center; background:{{ml.bg}}; color:{{ml.fg}}; border:1px solid {{ml.bd}}; border-radius:2px; font-size:10px; font-weight:700; letter-spacing:0.1em; white-space:nowrap">{{ml.l}}</span></sc-for>
+</div>
+<sc-for list="{{sList}}" as="sl" hint-placeholder-count="5">
+<div style="height:28px; margin-top:4px; box-sizing:border-box; padding:0 8px; display:flex; align-items:center; gap:8px; background:{{sl.bg}}; color:{{sl.fg}}; border:1px dashed {{sl.bd}}; border-radius:2px">
+<span style="width:16px; font-family:'JetBrains Mono', monospace; font-size:10px">{{sl.n}}</span>
+<span style="flex:1; min-width:0; font-size:12px; font-weight:500; white-space:nowrap">{{sl.name}}</span>
+<span style="font-family:'JetBrains Mono', monospace; font-size:10px">{{sl.rep}}</span>
+<span style="width:62px; text-align:right; font-family:'JetBrains Mono', monospace; font-size:10px; white-space:nowrap">{{sl.st}}</span>
+</div>
+</sc-for>
+<div style="margin-top:8px; height:26px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; border:1px dashed #C4C4BF; border-radius:2px; font-size:11px; color:#6B6B67">+ agregar escena a la lista</div>
+</div>
+</div>
+</sc-if>
+</div>
+<div style="margin-top:10px; height:28px; flex:none; display:flex; align-items:center; gap:4px">
+<span style="width:64px; flex:none; font-size:10px; font-weight:600; letter-spacing:0.14em; color:#6B6B67">ESCENAS</span>
+<sc-for list="{{scenes}}" as="s" hint-placeholder-count="16">
+<span style="width:52px; height:28px; flex:none; box-sizing:border-box; padding:0 5px; display:flex; flex-direction:column; justify-content:center; background:{{s.bg}}; color:{{s.fg}}; border:1px {{s.bs}} {{s.bd}}; border-radius:2px">
+<span style="font-family:'JetBrains Mono', monospace; font-size:10px; line-height:11px">{{s.n}}</span>
+<span style="font-size:10px; font-weight:500; line-height:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{s.name}}</span>
+</span>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"cfg":{"editor":null},"$preview":{"width":1022,"height":420}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const D = {
+      view: 'grid', color: '#2E6BFF', play: 6, bar: '1/2', res: '1/16', len: '2 compases',
+      pats: { 1: 'cur', 2: 'has', 3: 'has' },
+      scenes: [{ name: 'house', st: 'cur' }, { name: 'electro', st: 'has' }, { name: 'break', st: 'has' }, { name: 'house 2', st: 'has' }],
+      rows: [
+        { n: 'kick', p: 'x...x...x...x...', sel: true }, { n: 'kick drive', p: '' }, { n: 'snare', p: '...............g' }, { n: 'snare tight', p: '' },
+        { n: 'clap', p: '....x.......x...' }, { n: 'clap room', p: '............o...' }, { n: 'closed hat', p: 'xg.gxg.gxg.gx3.p', pr: 60 }, { n: 'open hat', p: '..x...x...x...x.' },
+        { n: 'rim', p: '..........o.....' }, { n: 'low tom', p: '' }, { n: 'mid tom', p: '' }, { n: 'hi tom', p: '' },
+        { n: 'crash', p: 'p...............', pr: 25 }, { n: 'ride', p: '' }, { n: 'shaker', p: '.g.g.g.g.g.g.g.o' }, { n: 'tamb', p: '....o.......o...' }
+      ],
+      sel: null, roll: null, songv: null
+    };
+    const c = Object.assign({}, D, this.props.cfg || {});
+    const ink = '#121212', panel = '#F7F7F5', col = c.color;
+    const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+    const views = [['grid', 'GRID'], ['roll', 'PIANO ROLL'], ['song', 'SONG']].map((v) => {
+      const on = v[0] === c.view;
+      return { l: v[1], bg: on ? ink : '#EDEDEA', fg: on ? panel : '#6B6B67', bd: on ? ink : '#C4C4BF' };
+    });
+    const slot = (st) => ({
+      bg: st === 'cur' ? ink : (st ? '#EDEDEA' : panel), fg: st === 'cur' ? panel : (st ? ink : '#6B6B67'),
+      bd: st === 'q' ? '#FF5A1F' : (st === 'cur' ? ink : (st ? '#8C8C88' : '#C4C4BF')), bs: (st === 'q' || !st) ? 'dashed' : 'solid'
+    });
+    const pats = Array.from({ length: 16 }, (_, i) => Object.assign({ n: String(i + 1) }, slot(c.pats[i + 1] || '')));
+    const scenes = Array.from({ length: 16 }, (_, i) => { const s = c.scenes[i] || {}; return Object.assign({ n: String(i + 1), name: s.name || '—' }, slot(s.st || '')); });
+
+    const anySolo = c.rows.some((r) => r.s);
+    const V = { x: 100, X: 122, o: 64, g: 40, p: 84, '2': 92, '3': 92, '4': 92, n: 96, m: 96 };
+    const colX = (i) => i * 51 + Math.floor(i / 4) * 6;
+    const rows = c.rows.map((r, ri) => {
+      const dim = !!r.m || (anySolo && !r.s);
+      const base = dim ? mix(col, panel, 0.7) : col;
+      const pat = r.p || '';
+      const ex = r.ex || {};
+      const cells = Array.from({ length: 16 }, (_, i) => {
+        const ch = pat[i] || '.';
+        const e = ex[i + 1] || {};
+        const on = ch !== '.' || !!e.v;
+        const v = e.v || V[ch] || 100;
+        const rat = e.rat || ('234'.indexOf(ch) >= 0 ? Number(ch) : 1);
+        const prob = e.prob || (ch === 'p' ? (r.pr || 50) : 0);
+        const nud = e.nud !== undefined ? e.nud : (ch === 'n' ? 9 : (ch === 'm' ? -7 : 0));
+        const isSel = !!(c.sel && c.sel.row === ri + 1 && c.sel.step === i + 1);
+        const fill = prob ? mix(base, panel, 0.45) : base;
+        return {
+          ml: i === 0 ? 0 : (i % 4 === 0 ? 10 : 4), bg: i % 4 === 0 ? '#E4E4E0' : '#EDEDEA', on,
+          x: 1 + nud, h: Math.max(4, Math.round(13 * v / 127)), segs: Array.from({ length: rat }, () => ({ f: fill })),
+          prob: on && !!prob, pt: prob + '%', ring: isSel ? 'inset 0 0 0 2px #121212' : 'none'
+        };
+      });
+      return {
+        idx: String(ri + 1).padStart(2, '0'), idxFg: r.sel ? ink : '#6B6B67', name: r.n, cells,
+        rowBg: r.sel ? '#E4E4E0' : 'transparent', fw: r.sel ? 600 : 400, fg: dim ? '#6B6B67' : ink,
+        mBg: r.m ? ink : panel, mFg: r.m ? panel : '#6B6B67', mBd: r.m ? ink : '#C4C4BF',
+        sBg: r.s ? '#FFC21A' : panel, sFg: r.s ? ink : '#6B6B67', sBd: r.s ? '#FFC21A' : '#C4C4BF'
+      };
+    });
+    const head = Array.from({ length: 16 }, (_, i) => {
+      const on = i + 1 === c.play;
+      return { n: String(i + 1), ml: i === 0 ? 0 : (i % 4 === 0 ? 10 : 4), bg: on ? ink : 'transparent', fg: on ? panel : (i % 4 === 0 ? ink : '#6B6B67'), fw: i % 4 === 0 ? 600 : 400 };
+    });
+    const phX = c.play ? 159 + colX(c.play - 1) - 3 : 0;
+
+    const R = c.roll || { lo: 60, n: 24, notes: [] };
+    const NM = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const BLK = [1, 3, 6, 8, 10];
+    const RH = 11, SW = 59, top = R.lo + R.n - 1;
+    const nameOf = (p) => NM[p % 12] + (Math.floor(p / 12) - 2);
+    const rollRows = Array.from({ length: R.n }, (_, i) => {
+      const p = top - i, pc = p % 12, blk = BLK.indexOf(pc) >= 0;
+      return { bg: blk ? '#EDEDEA' : panel, line: pc === 0 ? '#C4C4BF' : 'transparent', lab: pc === 0 ? nameOf(p) : '', kw: blk ? 22 : 0 };
+    });
+    const vlines = Array.from({ length: 17 }, (_, i) => ({ x: i * SW, c: i % 4 === 0 ? '#C4C4BF' : '#E2E2DE' }));
+    const sorted = R.notes.slice().sort((a, b) => a.s - b.s);
+    const notes = R.notes.map((n) => ({
+      x: Math.round(n.s * SW) + 1, y: (top - n.p) * RH + 1, w: Math.round(n.l * SW) - 2,
+      bg: col, bd: mix(col, ink, 0.35), sh: n.sel ? '0 0 0 2px #121212' : 'none', acc: n.v >= 110, hd: !!n.sel
+    }));
+    let slideD = '';
+    R.notes.filter((n) => n.sl).forEach((n) => {
+      const nx = sorted.filter((m) => m.s > n.s)[0];
+      if (!nx) return;
+      const xs = Math.round(nx.s * SW);
+      slideD += 'M ' + (xs - 8) + ' ' + ((top - n.p) * RH + 5.5) + ' L ' + (xs + 8) + ' ' + ((top - nx.p) * RH + 5.5) + ' ';
+    });
+    const sn = R.notes.filter((n) => n.sel)[0];
+    const selInfo = sn
+      ? { x: Math.round(sn.s * SW), y: Math.max(0, (top - sn.p) * RH - 17), t: nameOf(sn.p) + ' · vel ' + sn.v + (sn.sl ? ' · slide' : '') + (sn.v >= 110 ? ' · accent' : '') }
+      : { x: 0, y: 0, t: '' };
+    const byStart = {};
+    R.notes.forEach((n) => { if (!byStart[n.s] || byStart[n.s].v < n.v) byStart[n.s] = n; });
+    const vbars = Object.keys(byStart).map((k) => { const n = byStart[k]; return { x: Math.round(n.s * SW) + 2, h: Math.round(34 * n.v / 127), c: n.v >= 110 ? ink : col }; });
+    const rphX = c.play ? Math.round((c.play - 1) * SW) : 0;
+
+    const S = c.songv || { names: [], cur: 0, q: -1, groups: [], list: [], mode: 'song' };
+    const sHead = Array.from({ length: 8 }, (_, i) => {
+      const nm = S.names[i] || '—', cur = i === S.cur, q = i === S.q;
+      return { n: String(i + 1), nm, bg: cur ? ink : 'transparent', fg: cur ? panel : (nm === '—' ? '#6B6B67' : ink), bd: q ? '#FF5A1F' : (cur ? ink : 'transparent'), bs: q ? 'dashed' : 'solid' };
+    });
+    const sRows = S.groups.map((g) => ({
+      id: g.id, name: g.name, col: g.col,
+      cells: Array.from({ length: 8 }, (_, i) => {
+        const p = g.cells[i];
+        return {
+          t: p ? 'P' + p : '—', bg: p ? mix(g.col, panel, 0.55) : panel, fg: p ? ink : '#6B6B67', bd: p ? mix(g.col, panel, 0.15) : '#C4C4BF', bs: p ? 'solid' : 'dashed',
+          sh: i === S.cur ? 'inset 0 0 0 2px #121212' : (i === S.q && p ? 'inset 0 0 0 2px #FF5A1F' : 'none')
+        };
+      })
+    }));
+    const sList = S.list.map((r) => ({
+      n: String(r.n), name: r.name, rep: '×' + r.rep,
+      st: r.st === 'done' ? '✓' : (r.st === 'cur' ? r.pos : (r.st === 'next' ? 'siguiente' : '')),
+      bg: r.st === 'cur' ? ink : 'transparent', fg: r.st === 'cur' ? panel : (r.st === 'done' ? '#6B6B67' : ink), bd: r.st === 'next' ? '#FF5A1F' : 'transparent'
+    }));
+    const modeL = [['loop', 'LOOP ESCENA'], ['song', 'SONG']].map((m) => {
+      const on = m[0] === S.mode;
+      return { l: m[1], bg: on ? ink : '#EDEDEA', fg: on ? panel : '#6B6B67', bd: on ? ink : '#C4C4BF' };
+    });
+    const isSong = c.view === 'song';
+    return {
+      views, pats, scenes, isGrid: c.view === 'grid', isRoll: c.view === 'roll', isSong,
+      rows, head, phX, phD: c.play ? 'block' : 'none', gridLabel: 'SONIDO',
+      rollRows, vlines, notes, slideD, hasSel: !!sn, selInfo, vbars, rphX,
+      sHead, sRows, sList, modeL,
+      hdr1: isSong ? 'cambio al final del compás' : 'COMPÁS ' + c.bar + ' · ⇧ ← →',
+      hdr2: isSong ? (S.mode === 'song' ? 'modo song' : 'loop de escena') : 'grilla ' + c.res + ' · ' + c.len
+    };
+  }
+}
+</script>
+</body>
+</html>

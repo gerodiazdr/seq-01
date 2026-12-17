@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Exportar WAV</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+.lab{font-size:10px; font-weight:600; letter-spacing:0.14em; line-height:14px; color:#6B6B67}
+.sg{flex:1; height:34px; padding:0; background:#EDEDEA; color:#6B6B67; border:1px solid #C4C4BF; border-radius:2px; font-family:Inter, system-ui, sans-serif; font-size:11px; font-weight:700; letter-spacing:0.12em}
+.on{background:#121212; color:#F7F7F5; border-color:#121212}
+</style>
+</helmet>
+<div style="position:relative; width:1440px; height:900px; overflow:hidden; background:#D9D9D6; font-family:Inter, system-ui, sans-serif; color:#121212">
+<div aria-hidden="true" style="position:absolute; left:24px; top:24px; width:1392px; height:852px; box-sizing:border-box; padding:20px; display:flex; flex-direction:column; gap:14px; background:#EDEDEA; border-radius:12px">
+<div style="width:1352px; height:48px; flex:none"><dc-import name="TopBar" hint-size="1352px,48px"></dc-import></div>
+<div style="height:316px; flex:none; display:flex; gap:14px">
+<div style="width:316px; height:316px; flex:none"><dc-import name="Groups" hint-size="316px,316px"></dc-import></div>
+<div style="width:692px; flex:none; display:flex; flex-direction:column; gap:10px">
+<div style="width:692px; height:198px; border-radius:4px; background:#0B0B0B"></div>
+<div style="width:692px; height:108px; flex:none"><dc-import name="Encoders" hint-size="692px,108px"></dc-import></div>
+</div>
+<div style="width:316px; height:316px; flex:none"><dc-import name="Browser" hint-size="316px,316px"></dc-import></div>
+</div>
+<div style="height:420px; flex:none; display:flex; gap:14px">
+<div style="width:316px; height:420px; flex:none"><dc-import name="Pads" hint-size="316px,420px"></dc-import></div>
+<div style="width:1022px; height:420px; flex:none"><dc-import name="Seq" hint-size="1022px,420px"></dc-import></div>
+</div>
+</div>
+<div style="position:absolute; left:0; top:0; width:1440px; height:900px; background:rgba(217,217,214,0.84)"></div>
+<div role="dialog" aria-label="Exportar WAV" style="position:absolute; left:440px; top:150px; width:560px; height:600px; box-sizing:border-box; padding:28px; display:flex; flex-direction:column; background:#F7F7F5; border:1px solid #C4C4BF; border-radius:6px">
+<div style="height:32px; display:flex; align-items:center">
+<h1 style="margin:0; font-size:18px; font-weight:600">Exportar WAV</h1>
+<button aria-label="Cerrar" style="margin-left:auto; height:28px; padding:0 10px; background:#EDEDEA; border:1px solid #C4C4BF; border-radius:3px; font-family:'JetBrains Mono', monospace; font-size:11px; color:#121212">Esc</button>
+</div>
+<div style="margin-top:20px; display:flex; flex-direction:column; gap:6px">
+<span class="lab">QUÉ</span>
+<div style="display:flex; gap:4px"><button class="sg">PATTERN</button><button class="sg">ESCENA</button><button class="sg on" aria-pressed="true">SONG</button></div>
+<span style="margin-top:2px; font-family:'JetBrains Mono', monospace; font-size:11px; color:#6B6B67">5 escenas en la lista · 16 vueltas · 1:02</span>
+</div>
+<div style="margin-top:18px; display:flex; gap:16px">
+<div style="flex:1; display:flex; flex-direction:column; gap:6px">
+<span class="lab">PROFUNDIDAD</span>
+<div style="display:flex; gap:4px"><button class="sg">16 BIT</button><button class="sg on" aria-pressed="true">24 BIT</button></div>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:6px">
+<span class="lab">SAMPLE RATE</span>
+<div style="display:flex; gap:4px"><button class="sg">44,1 KHZ</button><button class="sg on" aria-pressed="true">48 KHZ</button></div>
+</div>
+</div>
+<label style="margin-top:18px; display:flex; flex-direction:column; gap:6px">
+<span class="lab">ARCHIVO</span>
+<span style="height:34px; box-sizing:border-box; padding:0 10px; display:flex; align-items:center; background:#FFFFFF; border:1px solid #C4C4BF; border-radius:3px">
+<input aria-label="Nombre del archivo" placeholder="demo-124-song.wav" style="flex:1; min-width:0; border:0; outline:0; background:transparent; font-family:'JetBrains Mono', monospace; font-size:12px; color:#121212">
+</span>
+</label>
+<div style="margin-top:20px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; background:#EDEDEA; border-radius:4px">
+<sc-for list="{{notes}}" as="n" hint-placeholder-count="3">
+<div style="display:flex; gap:10px; font-size:12px; line-height:17px"><span style="width:8px; height:8px; flex:none; margin-top:5px; background:{{n.c}}"></span><span>{{n.t}}</span></div>
+</sc-for>
+</div>
+<div style="margin-top:20px; display:flex; flex-direction:column; gap:8px">
+<div style="display:flex; justify-content:space-between; align-items:baseline"><span class="lab">RENDERIZANDO</span><span style="font-family:'JetBrains Mono', monospace; font-size:11px">38 s de 1:02 · 62%</span></div>
+<div style="height:8px; display:flex; gap:2px">
+<sc-for list="{{prog}}" as="p" hint-placeholder-count="40"><span style="flex:1; height:8px; background:{{p.c}}"></span></sc-for>
+</div>
+<span style="font-family:'JetBrains Mono', monospace; font-size:10px; color:#6B6B67">escena 3 break · vuelta 2 de 2</span>
+</div>
+<div style="margin-top:auto; display:flex; justify-content:flex-end; gap:8px">
+<button style="height:36px; padding:0 16px; background:#EDEDEA; color:#121212; border:1px solid #C4C4BF; border-radius:3px; font-family:Inter, system-ui, sans-serif; font-size:13px; font-weight:500">Cancelar</button>
+<button disabled style="height:36px; padding:0 16px; background:#DCDCD8; color:#6B6B67; border:1px solid #C4C4BF; border-radius:3px; font-family:Inter, system-ui, sans-serif; font-size:13px; font-weight:600">Exportando…</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      notes: [
+        { c: '#2E6BFF', t: 'Se renderiza con el mismo motor que escuchás, más rápido que en tiempo real.' },
+        { c: '#1FB35C', t: 'La probabilidad usa la misma seed que en vivo: el WAV suena igual que la toma.' },
+        { c: '#FFC21A', t: 'Entran los efectos, los sends y el limiter del master.' }
+      ],
+      prog: Array.from({ length: 40 }, (_, i) => ({ c: i < 25 ? '#121212' : '#DCDCD8' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Browser</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:316px; height:316px; box-sizing:border-box; padding:12px; display:flex; flex-direction:column; background:#F7F7F5; border:1px solid #C4C4BF; border-radius:4px; font-family:Inter, system-ui, sans-serif; color:#121212">
+<div style="height:14px; display:flex; justify-content:space-between; align-items:center">
+<span style="font-size:10px; font-weight:600; letter-spacing:0.14em; color:#6B6B67">BROWSER</span>
+<span style="font-family:'JetBrains Mono', monospace; font-size:10px; color:#6B6B67">{{c.target}}</span>
+</div>
+<div style="margin-top:10px; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:4px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<button style="height:24px; padding:0; background:{{t.bg}}; color:{{t.fg}}; border:1px solid {{t.bd}}; border-radius:2px; font-family:Inter, system-ui, sans-serif; font-size:10px; font-weight:600; letter-spacing:0.1em">{{t.l}}</button>
+</sc-for>
+</div>
+<div style="margin-top:8px; display:flex; flex-direction:column; gap:2px">
+<sc-for list="{{items}}" as="it" hint-placeholder-count="5">
+<div style="height:28px; box-sizing:border-box; padding:0 8px; display:flex; align-items:center; gap:8px; background:{{it.bg}}; color:{{it.fg}}; border-radius:2px">
+<span style="width:7px; height:7px; flex:none; border-radius:1px; background:{{it.chip}}"></span>
+<span style="flex:1; min-width:0; font-size:12px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{it.n}}</span>
+<span style="font-family:'JetBrains Mono', monospace; font-size:10px; color:{{it.mf}}; white-space:nowrap">{{it.m}}</span>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{hasMore}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top:6px; padding-left:8px; font-family:'JetBrains Mono', monospace; font-size:10px; color:#6B6B67">{{c.more}}</div>
+</sc-if>
+<div style="margin-top:auto; padding-top:8px; border-top:1px solid #C4C4BF; font-family:'JetBrains Mono', monospace; font-size:10px; line-height:13px; color:#6B6B67">{{c.foot}}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"cfg":{"editor":null},"$preview":{"width":316,"height":316}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const D = {
+      tab: 'kits', target: '→ grupo B',
+      items: [
+        { n: 'BOOM', m: '16 · drums', c: '#FF5A1F' }, { n: 'PUNCH', m: '16 · drums', c: '#2E6BFF', sel: true },
+        { n: 'FM4', m: '16 · presets', c: '#1FB35C' }, { n: 'SUBTRACT', m: '6 · presets', c: '#FFC21A' },
+        { n: 'EXTRAS', m: '14 · fx', c: '#8A6CFF' }
+      ],
+      more: '', foot: '↵ cargar · ⇧↵ reemplazar'
+    };
+    const c = Object.assign({}, D, this.props.cfg || {});
+    const tabs = [['kits', 'KITS'], ['presets', 'PRESETS'], ['sonidos', 'SONIDOS'], ['fx', 'FX']].map((t) => {
+      const on = t[0] === c.tab;
+      return { l: t[1], bg: on ? '#121212' : '#EDEDEA', fg: on ? '#F7F7F5' : '#6B6B67', bd: on ? '#121212' : '#C4C4BF' };
+    });
+    const items = c.items.map((it) => ({
+      n: it.n, m: it.m, chip: it.c || '#C4C4BF',
+      bg: it.sel ? '#121212' : 'transparent', fg: it.sel ? '#F7F7F5' : '#121212', mf: it.sel ? '#C4C4BF' : '#6B6B67'
+    }));
+    return { c, tabs, items, hasMore: !!c.more };
+  }
+}
+</script>
+</body>
+</html>

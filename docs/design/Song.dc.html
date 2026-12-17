@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Escenas y song</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position:relative; width:1440px; height:900px; overflow:hidden; background:#D9D9D6; font-family:Inter, system-ui, sans-serif; color:#121212">
+<div style="position:absolute; left:24px; top:24px; width:1392px; height:852px; box-sizing:border-box; padding:20px; display:flex; flex-direction:column; gap:14px; background:#EDEDEA; border-radius:12px; box-shadow:0 1px 0 rgba(18,18,18,0.06), 0 30px 60px -36px rgba(18,18,18,0.45)">
+<div style="width:1352px; height:48px; flex:none"><dc-import name="TopBar" cfg="{{top}}" hint-size="1352px,48px"></dc-import></div>
+<div style="height:316px; flex:none; display:flex; gap:14px">
+<div style="width:316px; height:316px; flex:none"><dc-import name="Groups" cfg="{{groups}}" hint-size="316px,316px"></dc-import></div>
+<div style="width:692px; flex:none; display:flex; flex-direction:column; gap:10px">
+<div style="width:692px; height:198px; box-sizing:border-box; padding:10px; display:flex; flex-direction:column; gap:6px; border-radius:4px; background-color:#0B0B0B; background-image:radial-gradient(#262626 1px, transparent 1.3px); background-size:12px 12px; color:#F2F2F2; font-family:'JetBrains Mono', monospace">
+<div style="height:16px; display:flex; justify-content:space-between; align-items:center; font-size:11px">
+<span>SONG · demo · 124</span>
+<span style="color:#8A8A86">vuelta 6 de 16 · escena 2 electro</span>
+</div>
+<div style="margin-top:4px; height:12px; font-size:10px; letter-spacing:0.14em; color:#8A8A86">LISTA DE ESCENAS</div>
+<div style="position:relative; height:56px; display:flex; gap:4px">
+<sc-for list="{{blocks}}" as="b" hint-placeholder-count="5">
+<div style="width:{{b.w}}px; height:56px; flex:none; box-sizing:border-box; padding:7px 8px; display:flex; flex-direction:column; justify-content:space-between; background:{{b.bg}}; color:{{b.fg}}; border:1px {{b.bs}} {{b.bd}}; border-radius:2px">
+<span style="font-size:10px; line-height:12px">{{b.n}}</span>
+<span style="font-family:Inter, system-ui, sans-serif; font-size:13px; font-weight:600; line-height:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{b.name}}</span>
+<span style="font-size:10px; line-height:12px">{{b.rep}}</span>
+</div>
+</sc-for>
+<span style="position:absolute; left:{{phL}}px; top:52px; width:{{phW}}px; height:4px; background:#FF5A1F"></span>
+</div>
+<div style="height:8px; display:flex; gap:4px">
+<sc-for list="{{ticks}}" as="t" hint-placeholder-count="16"><span style="width:37px; height:8px; flex:none; margin-left:{{t.ml}}px; background:{{t.c}}"></span></sc-for>
+</div>
+<div style="margin-top:8px; height:16px; display:flex; align-items:center; gap:14px; font-size:10px">
+<span style="color:#8A8A86">suenan ahora</span>
+<sc-for list="{{active}}" as="a" hint-placeholder-count="3"><span style="display:flex; align-items:center; gap:6px; white-space:nowrap"><span style="width:8px; height:8px; background:{{a.c}}"></span>{{a.t}}</span></sc-for>
+</div>
+<div style="margin-top:auto; height:14px; font-size:10px; color:#8A8A86">⇧ , / ⇧ . saltan de escena · el cambio entra al final del compás</div>
+</div>
+<div style="width:692px; height:108px; flex:none"><dc-import name="Encoders" cfg="{{enc}}" hint-size="692px,108px"></dc-import></div>
+</div>
+<div style="width:316px; height:316px; flex:none"><dc-import name="Browser" cfg="{{browser}}" hint-size="316px,316px"></dc-import></div>
+</div>
+<div style="height:420px; flex:none; display:flex; gap:14px">
+<div style="width:316px; height:420px; flex:none"><dc-import name="Pads" cfg="{{pads}}" hint-size="316px,420px"></dc-import></div>
+<div style="width:1022px; height:420px; flex:none"><dc-import name="Seq" cfg="{{seq}}" hint-size="1022px,420px"></dc-import></div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const Y = '#FFC21A';
+    const list = [
+      { n: 1, name: 'house', rep: 4, st: 'done' }, { n: 2, name: 'electro', rep: 4, st: 'cur', pos: '▶ 2/4' },
+      { n: 3, name: 'break', rep: 2, st: 'next' }, { n: 4, name: 'house 2', rep: 4 }, { n: 1, name: 'house', rep: 2 }
+    ];
+    const U = 41;
+    const blocks = list.map((r) => {
+      const s = r.st || '';
+      return {
+        w: r.rep * U - 4, n: String(r.n), name: r.name, rep: '×' + r.rep + (s === 'cur' ? '  · vuelta 2' : (s === 'next' ? '  · sigue' : '')),
+        bg: s === 'cur' ? '#F2F2F2' : (s === 'done' ? '#1E1E1D' : 'transparent'), fg: s === 'cur' ? '#0B0B0B' : (s === 'done' ? '#8A8A86' : '#F2F2F2'),
+        bd: s === 'next' ? '#FF5A1F' : (s === 'cur' ? '#F2F2F2' : '#3A3A38'), bs: s === 'next' ? 'dashed' : 'solid'
+      };
+    });
+    const ticks = Array.from({ length: 16 }, (_, i) => ({ ml: 0, c: i < 5 ? '#8A8A86' : (i === 5 ? '#FF5A1F' : '#2A2A28') }));
+    return {
+      blocks, ticks, phL: 4 * U, phW: Math.round(1.5 * U),
+      active: [{ c: '#FF5A1F', t: 'A BOOM · P1' }, { c: Y, t: 'D SUBTRACT · P1' }, { c: '#8A6CFF', t: 'E EXTRAS · P2' }],
+      top: { mode: 'pad', playing: true, l: 0.78, r: 0.75, peak: '−5.9' },
+      groups: { sel: 'D', sound: { idx: '01', name: 'acid bass', engine: 'subtract · mono · glide 40 ms', level: '−4.5 dB', pan: 'C', sendA: '6', sendB: '22', choke: '—' } },
+      enc: {
+        page: 'MIX', pageN: '4/4',
+        params: [
+          { l: 'level', v: '−4.5 dB', p: 0.72 }, { l: 'pan', v: 'C', p: 0.5, bi: true }, { l: 'send A', v: '6', p: 0.06 }, { l: 'send B', v: '22', p: 0.22 },
+          { l: 'glide', v: '40 ms', p: 0.2 }, { l: 'voices', v: 'mono', p: 0 }, { l: 'root', v: 'C1', p: 0.25 }, { l: 'velSens', v: '70%', p: 0.7 }
+        ]
+      },
+      browser: {
+        tab: 'kits', target: '→ grupo D',
+        items: [
+          { n: 'BOOM', m: '16 · drums', c: '#FF5A1F' }, { n: 'PUNCH', m: '16 · drums', c: '#2E6BFF' }, { n: 'FM4', m: '16 · presets', c: '#1FB35C' },
+          { n: 'SUBTRACT', m: '6 · presets', c: Y, sel: true }, { n: 'EXTRAS', m: '14 · fx', c: '#8A6CFF' }
+        ]
+      },
+      pads: {
+        mode: 'pad', gid: 'D', gname: 'SUBTRACT', color: Y, lit: { 1: 1 }, sel: 1,
+        names: ['acid bass', 'reese bass', 'square lead', 'soft pad', 'chord stab', 'sub', null, null, null, null, null, null, null, null, null, null]
+      },
+      seq: {
+        view: 'song', color: Y, play: 0, pats: { 1: 'cur', 2: 'has' },
+        scenes: [{ name: 'house', st: 'has' }, { name: 'electro', st: 'cur' }, { name: 'break', st: 'q' }, { name: 'house 2', st: 'has' }],
+        songv: {
+          names: ['house', 'electro', 'break', 'house 2'], cur: 1, q: 2, mode: 'song',
+          groups: [
+            { id: 'A', name: 'BOOM', col: '#FF5A1F', cells: [0, 1, 0, 0] }, { id: 'B', name: 'PUNCH', col: '#2E6BFF', cells: [1, 0, 0, 2] },
+            { id: 'C', name: 'FM4', col: '#1FB35C', cells: [1, 0, 2, 1] }, { id: 'D', name: 'SUBTRACT', col: Y, cells: [0, 1, 0, 2] },
+            { id: 'E', name: 'EXTRAS', col: '#8A6CFF', cells: [0, 2, 1, 3] }, { id: 'F', name: 'vacío', col: '#19B8D1', cells: [] },
+            { id: 'G', name: 'vacío', col: '#E0359B', cells: [] }, { id: 'H', name: 'vacío', col: '#8C8C88', cells: [] }
+          ],
+          list
+        }
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

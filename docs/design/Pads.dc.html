@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Pads</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:316px; height:420px; box-sizing:border-box; padding:14px; display:flex; flex-direction:column; background:#F7F7F5; border:1px solid #C4C4BF; border-radius:4px; font-family:Inter, system-ui, sans-serif; color:#121212">
+<div style="height:18px; display:flex; align-items:center; gap:6px">
+<span style="font-size:10px; font-weight:600; letter-spacing:0.14em; color:#6B6B67">{{title}}</span>
+<span style="height:18px; padding:0 6px; display:flex; align-items:center; background:#121212; color:#F7F7F5; border-radius:2px; font-size:10px; font-weight:700; letter-spacing:0.12em">{{modeTxt}}</span>
+<sc-if value="{{hasHold}}" hint-placeholder-val="{{ false }}"><span style="height:18px; box-sizing:border-box; padding:0 6px; display:flex; align-items:center; border:1px solid #121212; border-radius:2px; font-family:'JetBrains Mono', monospace; font-size:10px; white-space:nowrap">{{holdTxt}}</span></sc-if>
+<span style="margin-left:auto; font-family:'JetBrains Mono', monospace; font-size:10px; color:#6B6B67; white-space:nowrap">{{grp}}</span>
+</div>
+<sc-if value="{{isGrid}}" hint-placeholder-val="{{ true }}">
+<div style="margin-top:12px; display:flex; flex-direction:column; gap:8px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+<div style="display:flex; gap:8px">
+<sc-for list="{{r.cells}}" as="p" hint-placeholder-count="4">
+<button aria-label="{{p.aria}}" style="position:relative; width:66px; height:66px; flex:none; padding:0; box-sizing:border-box; overflow:hidden; background:{{p.bg}}; color:{{p.fg}}; border:1px {{p.bs}} {{p.bd}}; border-radius:3px; box-shadow:{{p.sh}}; font-family:Inter, system-ui, sans-serif; text-align:left">
+<span style="position:absolute; left:0; right:0; top:0; height:3px; background:{{p.top}}"></span>
+<span style="position:absolute; left:6px; top:6px; font-family:'JetBrains Mono', monospace; font-size:{{p.numSize}}px; font-weight:{{p.numW}}; line-height:16px">{{p.num}}</span>
+<span style="position:absolute; right:5px; top:5px; min-width:16px; height:16px; box-sizing:border-box; padding:0 3px; border:1px solid {{p.kbd}}; border-radius:2px; font-family:'JetBrains Mono', monospace; font-size:10px; line-height:14px; text-align:center">{{p.key}}</span>
+<sc-if value="{{p.hasBadge}}" hint-placeholder-val="{{ false }}"><span style="position:absolute; left:6px; top:25px; width:16px; height:16px; display:flex; align-items:center; justify-content:center; background:{{p.bBg}}; color:{{p.bFg}}; border-radius:2px; font-size:10px; font-weight:700">{{p.badge}}</span></sc-if>
+<span style="position:absolute; left:6px; right:6px; bottom:{{p.labB}}px; font-size:10px; font-weight:500; line-height:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{p.label}}</span>
+<span style="position:absolute; left:6px; bottom:6px; width:{{p.velW}}px; height:4px; background:{{p.velC}}"></span>
+</button>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{isKeys}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top:12px">
+<div style="position:relative; width:286px; height:150px">
+<sc-for list="{{whites}}" as="w" hint-placeholder-count="11">
+<span style="position:absolute; left:{{w.x}}px; top:0; width:25px; height:150px; box-sizing:border-box; padding-bottom:6px; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:3px; background:{{w.bg}}; color:{{w.fg}}; border:1px solid #C4C4BF; border-radius:0 0 3px 3px">
+<span style="font-size:10px; line-height:12px">{{w.nn}}</span>
+<span style="font-family:'JetBrains Mono', monospace; font-size:11px; font-weight:600; line-height:13px">{{w.k}}</span>
+</span>
+</sc-for>
+<sc-for list="{{blacks}}" as="b" hint-placeholder-count="7">
+<span style="position:absolute; left:{{b.x}}px; top:0; width:18px; height:90px; box-sizing:border-box; padding-bottom:5px; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; background:{{b.bg}}; color:{{b.fg}}; border:1px solid #121212; border-radius:0 0 2px 2px">
+<span style="font-family:'JetBrains Mono', monospace; font-size:10px; font-weight:600; line-height:12px">{{b.k}}</span>
+</span>
+</sc-for>
+</div>
+<div style="margin-top:12px; display:flex; flex-direction:column">
+<sc-for list="{{kinfo}}" as="ki" hint-placeholder-count="3">
+<div style="height:30px; display:flex; align-items:center; gap:8px; border-top:1px solid #C4C4BF">
+<span style="width:96px; font-size:10px; font-weight:600; letter-spacing:0.12em; color:#6B6B67">{{ki.l}}</span>
+<span style="font-family:'JetBrains Mono', monospace; font-size:13px; font-weight:500">{{ki.v}}</span>
+<span style="margin-left:auto; font-family:'JetBrains Mono', monospace; font-size:10px; color:#6B6B67; white-space:nowrap">{{ki.k}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<div style="margin-top:auto; padding-top:8px; border-top:1px solid #C4C4BF; display:flex; flex-direction:column; gap:3px; font-family:'JetBrains Mono', monospace; font-size:10px; line-height:13px; color:#6B6B67">
+<sc-for list="{{hints}}" as="h" hint-placeholder-count="2"><span>{{h.t}}</span></sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"cfg":{"editor":null},"$preview":{"width":316,"height":420}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const D = {
+      mode: 'pad', gid: 'B', gname: 'PUNCH', color: '#2E6BFF', sound: '01 kick',
+      names: ['kick', 'kick drive', 'snare', 'snare tight', 'clap', 'clap room', 'closed hat', 'open hat', 'rim', 'low tom', 'mid tom', 'hi tom', 'crash', 'ride', 'shaker', 'tamb'],
+      lit: { 7: 1, 15: 1, 1: 0.4, 5: 0.4, 16: 0.4 }, sel: 1, muted: [], soloed: [], hold: '', drop: 0,
+      steps: [], selStep: 0, playStep: 0, held: [], oct: 3, vel: '100', rate: '1/16', bar: '1/2', hints: null
+    };
+    const c = Object.assign({}, D, this.props.cfg || {});
+    const ink = '#121212', panel = '#F7F7F5', col = c.color;
+    const onFg = col === '#2E6BFF' ? '#FFFFFF' : ink;
+    const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+    const tint = mix(col, panel, 0.6);
+    const KEYS = [['1', '2', '3', '4'], ['Q', 'W', 'E', 'R'], ['A', 'S', 'D', 'F'], ['Z', 'X', 'C', 'V']];
+    const isStep = c.mode === 'step', isKeys = c.mode === 'keys';
+    const pad = (n, key) => {
+      const name = c.names[n - 1];
+      const lit = c.lit[n] || 0;
+      const muted = c.muted.indexOf(n) >= 0, solo = c.soloed.indexOf(n) >= 0, drop = c.drop === n;
+      let bg = '#EDEDEA', fg = ink, bd = '#C4C4BF', bs = 'solid', kbd = '#C4C4BF';
+      if (lit >= 1) { bg = col; bd = col; fg = onFg; kbd = onFg; } else if (lit > 0) { bg = tint; bd = tint; }
+      if (!name) { bg = panel; fg = '#6B6B67'; bs = 'dashed'; }
+      if (drop) { bg = '#D3EEF2'; bd = '#19B8D1'; bs = 'dashed'; fg = ink; }
+      let badge = '', bBg = ink, bFg = panel;
+      if (muted) { badge = 'M'; if (lit < 1) fg = '#6B6B67'; }
+      if (solo) { badge = 'S'; bBg = '#FFC21A'; bFg = ink; }
+      return {
+        aria: 'Pad ' + n + ' ' + (name || 'vacío'), num: String(n).padStart(2, '0'), numSize: 10, numW: 400, key, kbd, bg, fg, bd, bs,
+        sh: c.sel === n ? 'inset 0 0 0 2px #121212' : 'none', top: 'transparent', hasBadge: !!badge, badge, bBg, bFg,
+        label: drop ? 'soltá acá' : (name || 'vacío'), labB: 6, velW: 0, velC: 'transparent'
+      };
+    };
+    const step = (n, key) => {
+      const s = c.steps[n - 1] || {};
+      const on = !!s.on;
+      const info = [s.prob && s.prob < 100 ? s.prob + '%' : '', s.rat > 1 ? '×' + s.rat : ''].filter((x) => x).join(' ');
+      return {
+        aria: 'Paso ' + n, num: String(n), numSize: 14, numW: 600, key, kbd: on ? onFg : '#C4C4BF',
+        bg: on ? col : ((n - 1) % 4 === 0 ? '#E4E4E0' : '#EDEDEA'), fg: on ? onFg : '#6B6B67', bd: on ? col : '#C4C4BF', bs: 'solid',
+        sh: c.selStep === n ? 'inset 0 0 0 2px #121212' : 'none', top: c.playStep === n ? ink : 'transparent',
+        hasBadge: false, badge: '', bBg: ink, bFg: panel, label: info, labB: 14,
+        velW: on ? Math.round(52 * (s.vel || 100) / 127) : 0, velC: on ? onFg : 'transparent'
+      };
+    };
+    const order = isStep ? [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]] : [[13, 14, 15, 16], [9, 10, 11, 12], [5, 6, 7, 8], [1, 2, 3, 4]];
+    const rows = order.map((r, ri) => ({ cells: r.map((n, ci) => (isStep ? step(n, KEYS[ri][ci]) : pad(n, KEYS[ri][ci]))) }));
+    const WK = ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', '\''];
+    const WN = ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C', 'D', 'E', 'F'];
+    const whites = WK.map((k, i) => {
+      const nn = WN[i] + (i >= 7 ? c.oct + 1 : c.oct);
+      const on = c.held.indexOf(nn) >= 0;
+      return { k, nn, x: i * 26, bg: on ? col : panel, fg: on ? onFg : ink };
+    });
+    const BK = [['W', 1, 'C#'], ['E', 2, 'D#'], ['T', 4, 'F#'], ['Y', 5, 'G#'], ['U', 6, 'A#'], ['O', 8, 'C#'], ['P', 9, 'D#']];
+    const blacks = BK.map((b) => {
+      const nn = b[2] + (b[1] >= 8 ? c.oct + 1 : c.oct);
+      const on = c.held.indexOf(nn) >= 0;
+      return { k: b[0], x: b[1] * 26 - 9, bg: on ? col : ink, fg: on ? onFg : panel };
+    });
+    const kinfo = [{ l: 'OCTAVA', v: String(c.oct), k: 'Z −   X +' }, { l: 'VEL', v: c.vel, k: 'C −   V +' }, { l: 'NOTE REPEAT', v: c.rate, k: 'mantener N' }];
+    const HINTS = {
+      pad: ['⇧ + tecla: seleccionar sin disparar', 'mantener M mute · B solo · N repeat'],
+      keys: ['acordes en sonidos polifónicos', 'en drums, la tecla transpone'],
+      step: ['⇧ + tecla: seleccionar paso', '⇧ ← →: compás · ⌫: borrar pasos']
+    };
+    const hints = (c.hints || HINTS[c.mode]).map((t) => ({ t }));
+    const TITLE = { pad: 'PADS', keys: 'TECLADO', step: 'PASOS' };
+    const holdTxt = ({ M: 'M · mute', B: 'B · solo', N: 'N · repeat ' + c.rate, X: '⌫ · borrar' })[c.hold] || '';
+    return {
+      title: TITLE[c.mode], modeTxt: c.mode.toUpperCase(), hasHold: !!holdTxt, holdTxt,
+      grp: isStep ? c.gid + ' · ' + c.sound + ' · ' + c.bar : (isKeys ? c.gid + ' · ' + c.sound : c.gid + ' · ' + c.gname),
+      isGrid: !isKeys, isKeys, rows, whites, blacks, kinfo, hints
+    };
+  }
+}
+</script>
+</body>
+</html>

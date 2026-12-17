@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>STEP · propiedades del paso</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position:relative; width:1440px; height:900px; overflow:hidden; background:#D9D9D6; font-family:Inter, system-ui, sans-serif; color:#121212">
+<div style="position:absolute; left:24px; top:24px; width:1392px; height:852px; box-sizing:border-box; padding:20px; display:flex; flex-direction:column; gap:14px; background:#EDEDEA; border-radius:12px; box-shadow:0 1px 0 rgba(18,18,18,0.06), 0 30px 60px -36px rgba(18,18,18,0.45)">
+<div style="width:1352px; height:48px; flex:none"><dc-import name="TopBar" cfg="{{top}}" hint-size="1352px,48px"></dc-import></div>
+<div style="height:316px; flex:none; display:flex; gap:14px">
+<div style="width:316px; height:316px; flex:none"><dc-import name="Groups" cfg="{{groups}}" hint-size="316px,316px"></dc-import></div>
+<div style="width:692px; flex:none; display:flex; flex-direction:column; gap:10px">
+<div style="width:692px; height:198px; box-sizing:border-box; padding:10px; display:flex; flex-direction:column; gap:6px; border-radius:4px; background-color:#0B0B0B; background-image:radial-gradient(#262626 1px, transparent 1.3px); background-size:12px 12px; color:#F2F2F2; font-family:'JetBrains Mono', monospace">
+<div style="height:16px; display:flex; justify-content:space-between; align-items:center; font-size:11px">
+<span>A BOOM › 05 closed hat › paso 15</span>
+<span style="color:#8A8A86">PASO · ⇧ + tecla para elegir</span>
+</div>
+<svg width="672" height="136" viewBox="0 0 672 136" aria-hidden="true">
+<rect x="230" y="18" width="105" height="100" fill="#161616" stroke="#F2F2F2" stroke-width="1" stroke-dasharray="3 3"></rect>
+<path d="M20 18 V118 M125 18 V118 M230 18 V118 M335 18 V118 M440 18 V118 M20 118 H440" fill="none" stroke="#333331" stroke-width="1"></path>
+<text x="72" y="12" fill="#8A8A86" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="middle">13</text>
+<text x="177" y="12" fill="#8A8A86" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="middle">14</text>
+<text x="282" y="12" fill="#F2F2F2" font-size="10" font-weight="600" font-family="JetBrains Mono, monospace" text-anchor="middle">15</text>
+<text x="387" y="12" fill="#8A8A86" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="middle">16</text>
+<rect x="21" y="52" width="6" height="66" fill="#FF5A1F"></rect>
+<rect x="126" y="92" width="6" height="26" fill="#FF5A1F"></rect>
+<rect x="243" y="55" width="6" height="63" fill="#FF5A1F"></rect>
+<rect x="278" y="55" width="6" height="63" fill="#FF5A1F"></rect>
+<rect x="313" y="55" width="6" height="63" fill="#FF5A1F"></rect>
+<path d="M243 46 V40 H319 V46" fill="none" stroke="#1FB35C" stroke-width="1.5"></path>
+<text x="325" y="44" fill="#1FB35C" font-size="10" font-family="JetBrains Mono, monospace">×3</text>
+<path d="M230 126 H243 M243 122 V130" fill="none" stroke="#FFC21A" stroke-width="1.5"></path>
+<text x="249" y="130" fill="#FFC21A" font-size="10" font-family="JetBrains Mono, monospace">+12%</text>
+<circle cx="520" cy="60" r="30" fill="none" stroke="#2A2A28" stroke-width="5"></circle>
+<path d="M520 30 A30 30 0 1 1 502.37 84.27" fill="none" stroke="#2E6BFF" stroke-width="5"></path>
+<text x="520" y="65" fill="#F2F2F2" font-size="14" font-weight="600" font-family="JetBrains Mono, monospace" text-anchor="middle">60%</text>
+<text x="520" y="114" fill="#8A8A86" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="middle">suena 6 de cada 10</text>
+<rect x="604" y="34" width="10" height="84" fill="#2A2A28"></rect>
+<rect x="604" y="55" width="10" height="63" fill="#FF5A1F"></rect>
+<text x="622" y="60" fill="#F2F2F2" font-size="14" font-weight="600" font-family="JetBrains Mono, monospace">96</text>
+<text x="609" y="132" fill="#8A8A86" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="middle">vel</text>
+</svg>
+<div style="height:14px; display:flex; gap:14px; font-size:10px; color:#D6D6D2">
+<sc-for list="{{legend}}" as="lg" hint-placeholder-count="6"><span style="display:flex; align-items:center; gap:6px; white-space:nowrap"><span style="width:8px; height:8px; flex:none; background:{{lg.c}}"></span>{{lg.t}}</span></sc-for>
+</div>
+</div>
+<div style="width:692px; height:108px; flex:none"><dc-import name="Encoders" cfg="{{enc}}" hint-size="692px,108px"></dc-import></div>
+</div>
+<div style="width:316px; height:316px; flex:none"><dc-import name="Browser" cfg="{{browser}}" hint-size="316px,316px"></dc-import></div>
+</div>
+<div style="height:420px; flex:none; display:flex; gap:14px">
+<div style="width:316px; height:420px; flex:none"><dc-import name="Pads" cfg="{{pads}}" hint-size="316px,420px"></dc-import></div>
+<div style="width:1022px; height:420px; flex:none"><dc-import name="Seq" cfg="{{seq}}" hint-size="1022px,420px"></dc-import></div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const O = '#FF5A1F';
+    const hat = 'x.xgx.x.xgx.xg..';
+    const steps = Array.from({ length: 16 }, (_, i) => {
+      if (i === 14) return { on: true, vel: 96, prob: 60, rat: 3 };
+      const ch = hat[i];
+      return ch === '.' ? {} : { on: true, vel: ch === 'g' ? 40 : 100 };
+    });
+    return {
+      top: { mode: 'step', playing: false, l: 0, r: 0, peak: '−∞' },
+      groups: { sel: 'A', sound: { idx: '05', name: 'closed hat', engine: 'drum · hat closed', level: '−8.0 dB', pan: 'R 12', sendA: '0', sendB: '6', choke: '1 → open hat' } },
+      enc: {
+        page: 'PASO', pageN: '1/1', armed: 1,
+        params: [
+          { l: 'velocity', v: '96', p: 0.75 }, { l: 'probability', v: '60%', p: 0.6 }, { l: 'ratchet', v: '×3', p: 0.67 }, { l: 'nudge', v: '+12%', p: 0.62, bi: true },
+          { l: 'note', v: 'C3', p: 0.5, bi: true }, { l: 'length', v: '1/16', p: 0.12 }, { empty: true }, { empty: true }
+        ]
+      },
+      browser: {
+        tab: 'kits', target: '→ grupo A',
+        items: [
+          { n: 'BOOM', m: '16 · drums', c: O, sel: true }, { n: 'PUNCH', m: '16 · drums', c: '#2E6BFF' }, { n: 'FM4', m: '16 · presets', c: '#1FB35C' },
+          { n: 'SUBTRACT', m: '6 · presets', c: '#FFC21A' }, { n: 'EXTRAS', m: '14 · fx', c: '#8A6CFF' }
+        ]
+      },
+      pads: { mode: 'step', gid: 'A', gname: 'BOOM', color: O, sound: '05 closed hat', bar: '1/2', steps, selStep: 15, playStep: 0 },
+      seq: {
+        view: 'grid', color: O, play: 0, bar: '1/2', len: '2 compases', pats: { 1: 'cur', 2: 'has' },
+        scenes: [{ name: 'house', st: 'has' }, { name: 'electro', st: 'cur' }, { name: 'break', st: 'has' }, { name: 'house 2', st: 'has' }],
+        sel: { row: 5, step: 15 },
+        rows: [
+          { n: 'kick', p: 'x.....x...x.....' }, { n: 'kick largo', p: '' }, { n: 'snare', p: '....x.......x...' }, { n: 'clap', p: '....o.......x..g' },
+          { n: 'closed hat', p: hat, ex: { 15: { v: 96, rat: 3, prob: 60, nud: 6 } }, sel: true }, { n: 'open hat', p: '.....x.........x' },
+          { n: 'rim', p: '.......o........' }, { n: 'cowbell', p: '..x.....x.x.....' }, { n: 'low tom', p: '............o...' }, { n: 'mid tom', p: '.............o..' },
+          { n: 'hi tom', p: '..............o.' }, { n: 'cymbal', p: 'p...............', pr: 30 }, { n: 'clave', p: '...o..o....o....' }, { n: 'maracas', p: '.g.g.g.g.g.g.g.g' },
+          { n: 'low conga', p: '' }, { n: 'hi conga', p: '' }
+        ]
+      },
+      legend: [
+        { c: '#FF5A1F', t: 'velocity 96' }, { c: '#2E6BFF', t: 'probability 60%' }, { c: '#1FB35C', t: 'ratchet ×3' },
+        { c: '#FFC21A', t: 'nudge +12%' }, { c: '#FF5A1F', t: 'note C3' }, { c: '#2E6BFF', t: 'length 1/16' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

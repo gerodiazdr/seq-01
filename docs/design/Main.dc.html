@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PAD · grilla</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position:relative; width:1440px; height:900px; overflow:hidden; background:#D9D9D6; font-family:Inter, system-ui, sans-serif; color:#121212">
+<div style="position:absolute; left:24px; top:24px; width:1392px; height:852px; box-sizing:border-box; padding:20px; display:flex; flex-direction:column; gap:14px; background:#EDEDEA; border-radius:12px; box-shadow:0 1px 0 rgba(18,18,18,0.06), 0 30px 60px -36px rgba(18,18,18,0.45)">
+<div style="width:1352px; height:48px; flex:none"><dc-import name="TopBar" cfg="{{top}}" hint-size="1352px,48px"></dc-import></div>
+<div style="height:316px; flex:none; display:flex; gap:14px">
+<div style="width:316px; height:316px; flex:none"><dc-import name="Groups" cfg="{{groups}}" hint-size="316px,316px"></dc-import></div>
+<div style="width:692px; flex:none; display:flex; flex-direction:column; gap:10px">
+<div style="width:692px; height:198px; box-sizing:border-box; padding:10px; display:flex; flex-direction:column; gap:6px; border-radius:4px; background-color:#0B0B0B; background-image:radial-gradient(#262626 1px, transparent 1.3px); background-size:12px 12px; color:#F2F2F2; font-family:'JetBrains Mono', monospace">
+<div style="height:16px; display:flex; justify-content:space-between; align-items:center; font-size:11px">
+<span>B PUNCH › 01 kick</span>
+<span style="color:#8A8A86">drum · kick punch · MAIN 1/2</span>
+</div>
+<svg width="672" height="136" viewBox="0 0 672 136" aria-hidden="true">
+<path d="M40 118 H652 M40 12 V118" fill="none" stroke="#333331" stroke-width="1"></path>
+<path d="M190 115 V121 M340 115 V121 M490 115 V121 M640 115 V121" fill="none" stroke="#333331" stroke-width="1"></path>
+<text x="40" y="133" fill="#8A8A86" font-size="10" font-family="JetBrains Mono, monospace">0</text>
+<text x="190" y="133" fill="#8A8A86" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="middle">100 ms</text>
+<text x="340" y="133" fill="#8A8A86" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="middle">200 ms</text>
+<text x="490" y="133" fill="#8A8A86" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="middle">300 ms</text>
+<text x="640" y="133" fill="#8A8A86" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="middle">400 ms</text>
+<path d="M124 92 H652" fill="none" stroke="#FF5A1F" stroke-width="1.5" stroke-dasharray="4 4"></path>
+<text x="652" y="86" fill="#FF5A1F" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="end">tune 55 Hz</text>
+<path d="M40 22 C 58 70, 84 89, 124 92" fill="none" stroke="#FFC21A" stroke-width="2"></path>
+<text x="52" y="20" fill="#FFC21A" font-size="10" font-family="JetBrains Mono, monospace">250 Hz</text>
+<path d="M40 118 L43 16 C 120 40, 250 106, 550 117" fill="none" stroke="#1FB35C" stroke-width="2"></path>
+<path d="M550 108 V126" fill="none" stroke="#1FB35C" stroke-width="1.5"></path>
+<text x="556" y="106" fill="#1FB35C" font-size="10" font-family="JetBrains Mono, monospace">340 ms</text>
+<path d="M40 118 L42 58 L44 112 L46 74 L48 116 L50 96 L52 118" fill="none" stroke="#2E6BFF" stroke-width="1.5"></path>
+</svg>
+<div style="height:14px; display:flex; gap:18px; font-size:10px; color:#D6D6D2">
+<sc-for list="{{legend}}" as="lg" hint-placeholder-count="4"><span style="display:flex; align-items:center; gap:6px; white-space:nowrap"><span style="width:8px; height:8px; flex:none; background:{{lg.c}}"></span>{{lg.t}}</span></sc-for>
+</div>
+</div>
+<div style="width:692px; height:108px; flex:none"><dc-import name="Encoders" cfg="{{enc}}" hint-size="692px,108px"></dc-import></div>
+</div>
+<div style="width:316px; height:316px; flex:none"><dc-import name="Browser" cfg="{{browser}}" hint-size="316px,316px"></dc-import></div>
+</div>
+<div style="height:420px; flex:none; display:flex; gap:14px">
+<div style="width:316px; height:420px; flex:none"><dc-import name="Pads" cfg="{{pads}}" hint-size="316px,420px"></dc-import></div>
+<div style="width:1022px; height:420px; flex:none"><dc-import name="Seq" cfg="{{seq}}" hint-size="1022px,420px"></dc-import></div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      top: { mode: 'pad', playing: true },
+      groups: { sel: 'B' },
+      enc: {},
+      browser: {
+        tab: 'sonidos', target: '→ pad 01',
+        items: [
+          { n: 'kick punch', m: 'drum', c: '#2E6BFF', sel: true }, { n: 'kick sub', m: 'drum', c: '#FF5A1F' },
+          { n: 'snare punch', m: 'drum', c: '#2E6BFF' }, { n: 'snare sub', m: 'drum', c: '#FF5A1F' },
+          { n: 'clap', m: 'drum' }, { n: 'hat closed', m: 'drum' }
+        ],
+        more: '+ 16 modelos · ↑ ↓ para recorrer', foot: '↵ cargar en el pad · arrastrá un sample'
+      },
+      pads: {},
+      seq: {},
+      legend: [
+        { c: '#FF5A1F', t: 'tune 55 Hz' }, { c: '#2E6BFF', t: 'attack 62%' },
+        { c: '#1FB35C', t: 'decay 340 ms' }, { c: '#FFC21A', t: 'pitch +14 st' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

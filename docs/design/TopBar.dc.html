@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Barra superior</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:1352px; height:48px; display:flex; gap:8px; font-family:Inter, system-ui, sans-serif; color:#121212">
+<div style="width:232px; flex:none; box-sizing:border-box; padding:0 14px; display:flex; align-items:center; gap:12px; background:#F7F7F5; border:1px solid #C4C4BF; border-radius:4px">
+<span style="font-size:17px; font-weight:700; letter-spacing:0.06em; white-space:nowrap">SEQ-01</span>
+<span style="width:1px; height:22px; flex:none; background:#C4C4BF"></span>
+<div style="min-width:0; display:flex; flex-direction:column; gap:3px">
+<span style="font-size:12px; font-weight:500; line-height:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{c.project}}</span>
+<span style="display:flex; align-items:center; gap:5px; font-family:'JetBrains Mono', monospace; font-size:10px; line-height:12px; color:#6B6B67; white-space:nowrap"><span style="width:6px; height:6px; flex:none; border-radius:3px; background:{{c.savedDot}}"></span>{{c.saved}}</span>
+</div>
+</div>
+<div style="width:188px; flex:none; box-sizing:border-box; display:flex; background:#F7F7F5; border:1px solid #C4C4BF; border-radius:4px">
+<div style="flex:1; padding:0 12px; display:flex; flex-direction:column; justify-content:center; gap:1px; border-right:1px solid #C4C4BF">
+<span style="font-size:10px; font-weight:600; letter-spacing:0.14em; line-height:12px; color:#6B6B67">BPM</span>
+<span style="font-family:'JetBrains Mono', monospace; font-size:18px; font-weight:500; line-height:22px; font-variant-numeric:tabular-nums">{{c.bpm}}</span>
+</div>
+<div style="flex:1; padding:0 12px; display:flex; flex-direction:column; justify-content:center; gap:1px">
+<span style="font-size:10px; font-weight:600; letter-spacing:0.14em; line-height:12px; color:#6B6B67">SWING</span>
+<span style="font-family:'JetBrains Mono', monospace; font-size:18px; font-weight:500; line-height:22px; font-variant-numeric:tabular-nums">{{c.swing}}</span>
+</div>
+</div>
+<div style="width:210px; flex:none; box-sizing:border-box; padding:0 5px; display:flex; align-items:center; gap:5px; background:#F7F7F5; border:1px solid #C4C4BF; border-radius:4px">
+<button aria-label="Play" style="width:36px; height:36px; flex:none; padding:0; display:flex; align-items:center; justify-content:center; background:{{t.playBg}}; border:1px solid {{t.playBd}}; border-radius:3px"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 2.2 L11.8 7 L3.5 11.8 Z" fill="#121212" stroke="#121212" stroke-width="1.5" stroke-linejoin="round"></path></svg></button>
+<button aria-label="Stop" style="width:36px; height:36px; flex:none; padding:0; display:flex; align-items:center; justify-content:center; background:#EDEDEA; border:1px solid #C4C4BF; border-radius:3px"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="3" width="8" height="8" fill="none" stroke="#121212" stroke-width="1.5"></rect></svg></button>
+<button aria-label="Grabar" style="width:36px; height:36px; flex:none; padding:0; display:flex; align-items:center; justify-content:center; background:{{t.recBg}}; border:1px {{t.recBs}} {{t.recBd}}; border-radius:3px"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="{{t.recDot}}"></circle></svg></button>
+<button style="flex:1; height:36px; padding:0; background:{{t.metBg}}; color:{{t.metFg}}; border:1px solid {{t.metBd}}; border-radius:3px; font-family:Inter, system-ui, sans-serif; font-size:10px; font-weight:600; letter-spacing:0.14em">METRO</button>
+</div>
+<div style="width:92px; flex:none; box-sizing:border-box; padding:0 12px; display:flex; flex-direction:column; justify-content:center; gap:1px; background:#F7F7F5; border:1px solid #C4C4BF; border-radius:4px">
+<span style="font-size:10px; font-weight:600; letter-spacing:0.14em; line-height:12px; color:#6B6B67">VEL</span>
+<span style="font-family:'JetBrains Mono', monospace; font-size:18px; font-weight:500; line-height:22px; font-variant-numeric:tabular-nums">{{c.vel}}</span>
+</div>
+<div style="width:230px; flex:none; box-sizing:border-box; padding:4px 6px; display:flex; flex-direction:column; justify-content:center; gap:3px; background:#F7F7F5; border:1px solid #C4C4BF; border-radius:4px">
+<div style="display:flex; justify-content:space-between; font-size:10px; line-height:12px"><span style="font-weight:600; letter-spacing:0.14em; color:#6B6B67">MODE</span><span style="font-family:'JetBrains Mono', monospace; color:#6B6B67">Tab · Esc</span></div>
+<div style="display:flex; gap:3px">
+<sc-for list="{{modes}}" as="m" hint-placeholder-count="3">
+<span style="flex:1; height:22px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; background:{{m.bg}}; color:{{m.fg}}; border:1px solid {{m.bd}}; border-radius:2px; font-size:11px; font-weight:700; letter-spacing:0.12em">{{m.label}}</span>
+</sc-for>
+</div>
+</div>
+<div style="width:140px; flex:none; box-sizing:border-box; padding:0 6px; display:flex; align-items:center; gap:4px; background:#F7F7F5; border:1px solid #C4C4BF; border-radius:4px">
+<button aria-label="Proyectos" style="width:28px; height:28px; flex:none; padding:0; display:flex; align-items:center; justify-content:center; background:#EDEDEA; border:1px solid #C4C4BF; border-radius:3px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4 H6.2 L7.6 5.6 H14 V12.5 H2 Z" fill="none" stroke="#121212" stroke-width="1.5" stroke-linejoin="round"></path></svg></button>
+<button aria-label="Exportar WAV" style="width:28px; height:28px; flex:none; padding:0; display:flex; align-items:center; justify-content:center; background:#EDEDEA; border:1px solid #C4C4BF; border-radius:3px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5 V9.6 M4.8 6.5 L8 9.7 L11.2 6.5 M3 13 H13" fill="none" stroke="#121212" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<button aria-label="Ajustes y atajos" style="width:28px; height:28px; flex:none; padding:0; display:flex; align-items:center; justify-content:center; background:#EDEDEA; border:1px solid #C4C4BF; border-radius:3px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.75" y="4" width="12.5" height="8" rx="1" fill="none" stroke="#121212" stroke-width="1.5"></rect><path d="M4.5 6.8 H4.6 M7 6.8 H7.1 M9.5 6.8 H9.6 M12 6.8 H12.1 M5 9.4 H11" fill="none" stroke="#121212" stroke-width="1.5" stroke-linecap="round"></path></svg></button>
+<button aria-label="Mapa de teclado" style="width:28px; height:28px; flex:none; padding:0; display:flex; align-items:center; justify-content:center; background:#EDEDEA; border:1px solid #C4C4BF; border-radius:3px; font-family:'JetBrains Mono', monospace; font-size:13px; font-weight:600; color:#121212">?</button>
+</div>
+<div style="flex:1; min-width:0; box-sizing:border-box; padding:0 12px; display:flex; flex-direction:column; justify-content:center; gap:4px; background:#F7F7F5; border:1px solid #C4C4BF; border-radius:4px">
+<div style="display:flex; justify-content:space-between; font-size:10px; line-height:12px"><span style="font-weight:600; letter-spacing:0.14em; color:#6B6B67">MASTER</span><span style="font-family:'JetBrains Mono', monospace; color:#121212">{{c.peak}} dB</span></div>
+<div style="display:flex; gap:2px"><sc-for list="{{segL}}" as="s" hint-placeholder-count="24"><span style="width:5px; height:5px; flex:none; background:{{s.bg}}"></span></sc-for></div>
+<div style="display:flex; gap:2px"><sc-for list="{{segR}}" as="s" hint-placeholder-count="24"><span style="width:5px; height:5px; flex:none; background:{{s.bg}}"></span></sc-for></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"cfg":{"editor":null},"$preview":{"width":1352,"height":48}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const D = { project: 'demo · 124', saved: 'guardado', savedDot: '#1FB35C', bpm: '124.0', swing: '56%', playing: true, rec: false, countIn: false, metro: false, vel: '100', mode: 'pad', l: 0.74, r: 0.7, peak: '−6.8' };
+    const c = Object.assign({}, D, this.props.cfg || {});
+    const modes = ['pad', 'keys', 'step'].map((m) => {
+      const on = m === c.mode;
+      return { label: m.toUpperCase(), bg: on ? '#121212' : '#EDEDEA', fg: on ? '#F7F7F5' : '#6B6B67', bd: on ? '#121212' : '#C4C4BF' };
+    });
+    const seg = (lv) => Array.from({ length: 24 }, (_, i) => {
+      const t = (i + 1) / 24;
+      const col = t > 0.92 ? '#FF5A1F' : (t > 0.75 ? '#FFC21A' : '#1FB35C');
+      return { bg: t <= lv ? col : '#DCDCD8' };
+    });
+    const t = {
+      playBg: c.playing ? '#1FB35C' : '#EDEDEA', playBd: c.playing ? '#1FB35C' : '#C4C4BF',
+      recBg: c.rec ? '#FF3B30' : '#EDEDEA', recBd: (c.rec || c.countIn) ? '#FF3B30' : '#C4C4BF',
+      recBs: 'solid', recDot: c.rec ? '#FFFFFF' : '#FF3B30',
+      metBg: c.metro ? '#121212' : '#EDEDEA', metFg: c.metro ? '#F7F7F5' : '#121212', metBd: c.metro ? '#121212' : '#C4C4BF'
+    };
+    return { c, t, modes, segL: seg(c.l), segR: seg(c.r) };
+  }
+}
+</script>
+</body>
+</html>
