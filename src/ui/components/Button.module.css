@@ -1,0 +1,84 @@
+.button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  background: var(--c-body);
+  color: var(--c-ink);
+  border: var(--line) solid var(--c-line);
+  border-radius: var(--radius-1);
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  letter-spacing: var(--tracking-tag);
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.button:hover {
+  border-color: var(--c-ink-2);
+}
+
+.button:active {
+  background: var(--c-cell-beat);
+}
+
+.button[data-size='xs'] {
+  height: 15px;
+  min-width: 18px;
+  padding: 0;
+  line-height: 13px;
+  letter-spacing: 0;
+}
+
+.button[data-size='sm'] {
+  height: 22px;
+}
+
+.button[data-size='md'] {
+  height: 28px;
+  border-radius: var(--radius-2);
+}
+
+.button[data-size='lg'] {
+  height: 36px;
+  border-radius: var(--radius-2);
+}
+
+.button[data-square] {
+  padding: 0;
+  aspect-ratio: 1;
+}
+
+/* Botón apagado pero legible (pestañas, modos). */
+.button[data-quiet]:not([data-active]) {
+  color: var(--c-ink-2);
+}
+
+.button[data-active][data-tone='ink'] {
+  background: var(--c-ink);
+  border-color: var(--c-ink);
+  color: var(--c-panel);
+}
+
+.button[data-active][data-tone='green'] {
+  background: var(--c-green);
+  border-color: var(--c-green);
+}
+
+.button[data-active][data-tone='yellow'] {
+  background: var(--c-yellow);
+  border-color: var(--c-yellow);
+  color: var(--c-ink);
+}
+
+.button[data-active][data-tone='rec'] {
+  background: var(--c-rec);
+  border-color: var(--c-rec);
+  color: var(--c-white);
+}
