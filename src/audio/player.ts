@@ -4,6 +4,7 @@
  * para golpes en vivo (`ctx.currentTime`) y para el secuenciador (tiempos programados).
  */
 import { fm4Values } from './engines/fm4/params';
+import { subtractValues } from './engines/subtract/params';
 import { getDrumModel, resolveDrumParams } from './engines/drums';
 import { VoiceBuilder } from './engines/drums/voice';
 import { SynthNode, type SynthKind, type SynthLevels } from './engines/synth/node';
@@ -37,10 +38,12 @@ export type Player = {
 type SynthEntry = { kind: SynthKind; node: SynthNode };
 
 const synthKind = (s: Sound | undefined): SynthKind | null =>
-  s?.engine.type === 'fm4' ? 'fm4' : null;
+  s?.engine.type === 'fm4' || s?.engine.type === 'subtract' ? s.engine.type : null;
 
 function synthValues(s: Sound): number[] {
-  return s.engine.type === 'fm4' ? fm4Values(s.engine.params) : [];
+  if (s.engine.type === 'fm4') return fm4Values(s.engine.params);
+  if (s.engine.type === 'subtract') return subtractValues(s.engine.params);
+  return [];
 }
 
 export function createPlayer(

@@ -9,7 +9,7 @@ export function engineLabel(sound: Sound): string {
     case 'fm4':
       return `fm4 · algoritmo ${Math.round(sound.engine.params.algorithm ?? 1)}`;
     case 'subtract':
-      return 'subtract';
+      return `subtract · ${(sound.engine.params.voices ?? 8) <= 1 ? 'mono' : 'poly'}`;
     case 'sampler':
       return 'sampler';
     default:

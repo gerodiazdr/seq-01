@@ -28,6 +28,7 @@ import { useSettings } from '../../state/settings';
 import { useTransport } from '../../state/transport';
 import { drawDrumGraph } from './drumGraphDraw';
 import { drawFm4, drawMiniKeys, type Fm4Info } from './fm4Draw';
+import { drawSubtract, type SubtractInfo } from './subtractDraw';
 import { engineLabel } from './engineLabel';
 import { chordName } from '../../sequencer/chords';
 
@@ -124,8 +125,9 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, now: number) 
   const { gi, si, sound, group } = currentSelection();
   const g = graphOf(sound);
   const fm4 = sound.engine.type === 'fm4';
+  const sub = sound.engine.type === 'subtract';
   const idle = now - ui.lastInteraction - IDLE_MS;
-  const scopeMix = g || fm4 ? Math.min(1, Math.max(0, idle / IDLE_FADE_MS)) : 1;
+  const scopeMix = g || fm4 || sub ? Math.min(1, Math.max(0, idle / IDLE_FADE_MS)) : 1;
   const page = soundParamPages(sound)[ui.paramPage] ?? soundParamPages(sound)[0];
   const pos = new Map(page?.params.flatMap((p, i) => (p ? [[p.id, i] as const] : [])) ?? []);
   const colorOf = (param: string) => {
@@ -134,8 +136,12 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, now: number) 
   };
 
   if (g && scopeMix < 1) drawDrumGraph(ctx, w, h, g, colorOf, rest * (1 - scopeMix));
+  // En KEYS el mini teclado ocupa la franja de abajo: las gráficas de sintes se achican.
+  const fh = ui.mode === 'keys' ? h - 26 : h;
+  const mix = rest * (1 - scopeMix);
   if (fm4 && scopeMix < 1)
-    drawFm4(ctx, w, h, fm4Info(gi, si, sound, page?.name ?? '', colorOf), rest * (1 - scopeMix));
+    drawFm4(ctx, w, fh, fm4Info(gi, si, sound, page?.name ?? '', colorOf), mix);
+  if (sub && scopeMix < 1) drawSubtract(ctx, w, fh, subtractInfo(gi, si, sound, colorOf), mix);
   if (scopeMix > 0) {
     const { data, info } = scopeInfo();
     drawScope(ctx, w, h, data, rest * scopeMix, info);
@@ -150,12 +156,43 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, now: number) 
         octave: ui.octave,
         held: ui.heldNotes,
         chord: chordName(ui.heldNotes),
-        voices: fm4 ? (levels?.voices ?? 0) : null,
+        voices: fm4 || sub ? (levels?.voices ?? 0) : null,
         color: group.color,
       },
       rest,
     );
   }
+}
+
+function subtractInfo(
+  gi: number,
+  si: number,
+  sound: Sound,
+  colorOf: (p: string) => string,
+): SubtractInfo {
+  const params = sound.engine.type === 'subtract' ? sound.engine.params : {};
+  const v = (id: string) => params[id] ?? 0;
+  const env = (pre: string) => ({
+    attack: v(`${pre}Attack`) / 1000,
+    decay: v(`${pre}Decay`) / 1000,
+    sustain: v(`${pre}Sustain`) / 100,
+    release: v(`${pre}Release`) / 1000,
+  });
+  const levels = getRuntime()?.player.synthLevels(gi, si)?.ops ?? [0, 0, 0, 0];
+  return {
+    cutoff: v('cutoff') || 2000,
+    reso: v('reso') / 100,
+    envNow: levels[0] ?? 0,
+    envAmt: v('envAmt') / 100,
+    amp: env('a'),
+    filt: env('f'),
+    colors: {
+      cutoff: colorOf('cutoff'),
+      reso: colorOf('reso'),
+      amp: colorOf('aDecay') === color.displayInk2 ? color.displayInk : colorOf('aDecay'),
+      filt: colorOf('fDecay') === color.displayInk2 ? color.blue : colorOf('fDecay'),
+    },
+  };
 }
 
 function fm4Info(

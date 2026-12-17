@@ -4,6 +4,7 @@
  * Las notas llegan con su tiempo de contexto y se aplican con precisión de muestra.
  */
 import { Fm4Synth } from './fm4core';
+import { SubtractSynth } from './subcore';
 
 declare const sampleRate: number;
 declare const currentTime: number;
@@ -123,4 +124,8 @@ function makeProcessor(create: (sr: number) => Core) {
 registerProcessor(
   'seq-o1-fm4',
   makeProcessor((sr) => new Fm4Synth(sr)),
+);
+registerProcessor(
+  'seq-o1-subtract',
+  makeProcessor((sr) => new SubtractSynth(sr)),
 );

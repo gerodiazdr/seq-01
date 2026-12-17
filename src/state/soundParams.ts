@@ -4,6 +4,7 @@
  */
 import { getDrumModel, resolveDrumParams } from '../audio/engines/drums';
 import { FM4_PARAMS } from '../audio/engines/fm4/params';
+import { SUBTRACT_PARAMS } from '../audio/engines/subtract/params';
 import { clampParam, paginate, type ParamPage, type ParamSpec } from '../audio/params';
 import type { Sound } from './projectModel';
 
@@ -58,7 +59,9 @@ export function soundParams(sound: Sound | undefined): SoundParam[] {
       ? getDrumModel(sound.engine.model).params
       : sound.engine.type === 'fm4'
         ? FM4_PARAMS
-        : [];
+        : sound.engine.type === 'subtract'
+          ? SUBTRACT_PARAMS
+          : [];
   const engine: SoundParam[] = specs.map((p) => ({ ...p, target: 'engine' as const }));
   return [...engine, ...CHANNEL_PARAMS];
 }

@@ -5,7 +5,7 @@
 import workletUrl from './synth.worklet.ts?worker&url';
 import type { SynthMessage } from './synth.worklet';
 
-export type SynthKind = 'fm4';
+export type SynthKind = 'fm4' | 'subtract';
 
 const loaded = new WeakMap<BaseAudioContext, Promise<boolean>>();
 
