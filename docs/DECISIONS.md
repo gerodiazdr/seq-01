@@ -52,3 +52,22 @@ Registro de decisiones donde el spec deja margen o donde elegí algo distinto. U
 - **D-034 · Arranque.** Cualquier tecla o click crea y reanuda el AudioContext. Si ese gesto no habilita el audio (Esc, por ejemplo), se queda en la pantalla de arranque. Si después Safari lo suspende, se reanuda en el próximo gesto.
 - **D-035 · Playhead sin pattern.** En la Fase 1 el playhead recorre los 16 pasos del compás. El swing se ve en el playhead pero recién se escucha con los hats de la Fase 3: el metrónomo marca negras y el swing no las mueve.
 - **D-036 · Metrónomo apagado por defecto.** Se prende con METRO o `Shift+M`.
+
+## Fase 2 · Drums, pads y modo PAD
+
+- **D-037 · Tests de audio en Chrome.** Los renders offline corren en el Chrome instalado (Vitest browser + Playwright). Con `PW_CHANNEL=chromium` usan el Chromium de Playwright (`npx playwright install chromium`).
+- **D-038 · Drums monofónicos.** Cada sonido de drum es monofónico: un golpe nuevo corta el anterior con el mismo fade de 4 ms del choke. Evita barro y CPU, como en una caja de ritmos.
+- **D-039 · Display en reposo.** El display muestra la gráfica del sonido seleccionado; tras 8 s sin tocar nada pasa al osciloscopio del master (y vuelve con cualquier interacción). Un pad vacío muestra el osciloscopio.
+- **D-040 · Cuándo aplica un parámetro.** Los parámetros del engine se leen en cada golpe (afectan al próximo); level, pan, mute y solo del canal cambian en tiempo real con suavizado.
+- **D-041 · "level" del sonido.** El `level` que la spec pide en todos los modelos es el level del canal del sonido: aparece en la página MAIN junto a los parámetros del modelo (como en el canvas). La página MIX tiene choke; los envíos A/B se suman en la Fase 6.
+- **D-042 · Normalización.** Cada modelo, con sus defaults y velocity 127, pica en −6 dBFS (calibrado con render offline, `levels.ts`). El balance de cada kit se hace con el level del sonido; un beat de BOOM queda entre −12 y −3 dBFS.
+- **D-043 · Velocity.** Ganancia = (v/127)^1,5: 100 ≈ −3 dB, 64 ≈ −9 dB.
+- **D-044 · Decay.** El decay de los modelos es el tiempo hasta −60 dB relativos; de ahí baja a 0 en 5 ms en línea recta (sin escalón).
+- **D-045 · Nombres sin marcas.** Los modelos estilo 808/909 se llaman `kick boom`, `snare punch`, etc., también en los ids que se guardan (`kickBoom`).
+- **D-046 · Clap con tone.** El clap expone `tone`, `decay` y `spread` como dice su fila de la tabla, en lugar de `tune`.
+- **D-047 · Bit perc.** La reducción de bits del bit perc es un WaveShaper en escalera; el crusher en worklet (con reducción de sample rate) llega en la Fase 6.
+- **D-048 · Mute y solo en el canal.** Mute y solo silencian el canal del sonido (también los golpes en vivo), no solo lo que dispara el secuenciador.
+- **D-049 · Browser con doble click.** Enter es REC, así que el browser carga con doble click: un kit va al grupo, un modelo va al pad seleccionado (con sus defaults).
+- **D-050 · Ruido determinístico.** El ruido es un buffer xorshift fijo y cada voz lo lee desde un offset de una secuencia áurea: el mismo sonido en vivo y en el export.
+- **D-051 · Teclas mantenidas.** M y B (mute/solo) funcionan desde la Fase 2; Backspace (borrar en vivo) y N (note repeat) llegan con el secuenciador en la Fase 3.
+- **D-052 · EXTRAS.** 12 sonidos: los 9 FX de la tabla y 3 variaciones (laser, blip hi, bit low).
