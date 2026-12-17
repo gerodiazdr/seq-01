@@ -4,7 +4,7 @@ Las teclas se reconocen por **posición física** (`event.code`), así que el ma
 
 `Mod` = Cmd en Mac, Ctrl en Windows/Linux. Ningún atajo por defecto usa Alt.
 
-> **Estado:** el registro de acciones y estos atajos se conectan en la **Fase 2** (globales + PAD), Fase 3 (STEP) y Fase 4 (KEYS). Los `actionId` son preliminares y pueden cambiar cuando exista el registro; este archivo se mantiene al día.
+> **Estado:** el keymap completo ya existe como datos (`src/input/keymap.ts`) y el registro de acciones funciona desde la Fase 1. Hoy responden solo los atajos de **transporte y tempo** (`Space`, `Shift+Space`, `Shift+M`, `-`, `=`, `Shift+-`, `Shift+=`, `/`). El resto se conecta en la Fase 2 (globales + PAD), la Fase 3 (STEP) y la Fase 4 (KEYS). Este archivo se mantiene al día con el código.
 
 ## Contextos
 
