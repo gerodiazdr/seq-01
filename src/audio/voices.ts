@@ -22,11 +22,17 @@ export class VoiceManager {
    * Antes de un golpe en `time`: corta las voces del mismo sonido y las del mismo
    * choke group (dentro del grupo) que estén sonando en ese momento.
    */
-  prepare(group: number, sound: number, chokeGroup: number | null, time: number): void {
+  prepare(
+    group: number,
+    sound: number,
+    chokeGroup: number | null,
+    time: number,
+    monoSelf = true,
+  ): void {
     for (const e of this.entries) {
       if (e.group !== group) continue;
       if (e.voice.time > time || e.voice.end <= time) continue;
-      if (e.sound === sound || (chokeGroup !== null && e.chokeGroup === chokeGroup))
+      if ((monoSelf && e.sound === sound) || (chokeGroup !== null && e.chokeGroup === chokeGroup))
         e.voice.choke(time);
     }
   }
