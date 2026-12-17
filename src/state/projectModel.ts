@@ -4,6 +4,7 @@
  */
 import type { DrumModelId } from '../audio/engines/drums';
 import { TICKS_PER_BAR } from '../audio/scheduler/timing';
+import { defaultFxParams } from '../audio/fx/defs';
 import { GROUP_IDS, groupColor } from '../ui/palette';
 
 export const PROJECT_SCHEMA_VERSION = 1;
@@ -84,7 +85,7 @@ export type Project = {
   groups: Group[];
   scenes: Scene[];
   song: { sceneId: string; repeats: number }[];
-  master: { level: number; inserts: FxSlot[]; sendA: FxSlot; sendB: FxSlot };
+  master: { level: number; inserts: FxSlot[]; sendA: FxSlot; sendB: FxSlot; ceiling?: number };
   /** Slot de pattern (0–15) que toca cada grupo, o null si el grupo está en silencio (D-053). */
   currentPatterns: (number | null)[];
 };
@@ -94,6 +95,11 @@ export function newId(): string {
 }
 
 export const EMPTY_FX: FxSlot = { type: 'empty', bypass: false, params: {} };
+
+/** Buses de envío: A = reverb y B = delay, 100 % húmedos. */
+export function defaultSend(type: 'reverb' | 'delay'): FxSlot {
+  return { type, bypass: false, params: { ...defaultFxParams(type), mix: 100 } };
+}
 
 export function createSound(partial: Partial<Omit<Sound, 'id'>> = {}): Sound {
   return {
@@ -142,7 +148,13 @@ export function createProject(name = 'sin título', groups: Group[] = []): Proje
     groups: all,
     scenes: [],
     song: [],
-    master: { level: 0, inserts: [], sendA: { ...EMPTY_FX }, sendB: { ...EMPTY_FX } },
+    master: {
+      level: 0,
+      inserts: [],
+      sendA: defaultSend('reverb'),
+      sendB: defaultSend('delay'),
+      ceiling: -1,
+    },
     currentPatterns: Array.from({ length: GROUP_COUNT }, () => null),
   };
 }

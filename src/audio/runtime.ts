@@ -73,6 +73,7 @@ export async function bootAudio(): Promise<boolean> {
   }
   if (ctx.state !== 'running') return false;
   rt.synthsReady = await loadSynthWorklet(ctx);
+  rt.mixer.setContext({ worklets: rt.synthsReady });
   if (!rt.synthsReady) warnDev('no se pudo cargar el AudioWorklet de los sintes');
   return true;
 }
@@ -97,6 +98,7 @@ function createRuntime(): Runtime {
   });
   const visual = new VisualQueue();
   const mixer = new Mixer(engine);
+  mixer.setContext({ bpm: useProject.getState().project.bpm });
   mixer.sync(useProject.getState().project);
   const samples = new SampleBank();
   const player = createPlayer(
@@ -116,6 +118,7 @@ function createRuntime(): Runtime {
     if (s.project.bpm !== prev.project.bpm) {
       transport.setBpm(s.project.bpm);
       player.setBpm(s.project.bpm);
+      mixer.setContext({ bpm: s.project.bpm });
     }
     if (s.project.swing !== prev.project.swing) transport.setSwing(s.project.swing);
   });

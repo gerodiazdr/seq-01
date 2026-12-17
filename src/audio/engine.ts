@@ -1,4 +1,7 @@
+import { InsertChain } from './fx/slot';
+import type { FxContext } from './fx/types';
 import { smoothSet } from './smoothing';
+import type { FxSlot } from '../state/projectModel';
 
 export type MasterMeters = {
   left: AnalyserNode;
@@ -16,6 +19,10 @@ export type Engine = {
   /** Analizadores del master; `null` si se creó sin medidores (render offline). */
   readonly meters: MasterMeters | null;
   setMasterLevel: (gain: number) => void;
+  /** Inserts del master (antes del limiter). */
+  setMasterInserts: (slots: readonly FxSlot[], c: FxContext) => void;
+  /** Techo del limiter en dBFS. */
+  setCeiling: (db: number) => void;
   dispose: () => void;
 };
 
@@ -32,7 +39,7 @@ export const LIMITER_CEILING_DB = -1;
  * Crea el motor sobre cualquier contexto (en vivo u offline): nada depende de un
  * contexto global, así el mismo grafo sirve para exportar WAV (punto de falla 10).
  *
- * input → [inserts del master, Fase 6] → level → limiter → output → destino
+ * input → inserts del master → level → limiter → output → destino
  * clickInput ────────────────────────────────↗        ↘ medidores
  */
 export function createEngine(ctx: BaseAudioContext, opts: EngineOptions = {}): Engine {
@@ -52,7 +59,9 @@ export function createEngine(ctx: BaseAudioContext, opts: EngineOptions = {}): E
   limiter.channelCountMode = 'explicit';
   limiter.channelInterpretation = 'speakers';
 
-  input.connect(level).connect(limiter);
+  const inserts = new InsertChain(ctx);
+  input.connect(inserts.input);
+  inserts.output.connect(level).connect(limiter);
   clickInput.connect(limiter);
   limiter.connect(output).connect(opts.destination ?? ctx.destination);
 
@@ -79,7 +88,10 @@ export function createEngine(ctx: BaseAudioContext, opts: EngineOptions = {}): E
     clickInput,
     meters,
     setMasterLevel: (gain) => smoothSet(level.gain, gain, ctx),
+    setMasterInserts: (slots, c) => inserts.apply(slots, c),
+    setCeiling: (db) => smoothSet(limiter.threshold, db, ctx),
     dispose() {
+      inserts.dispose();
       for (const n of [input, level, clickInput, limiter, output, splitter]) n?.disconnect();
       if (meters) for (const a of Object.values(meters)) a.disconnect();
     },

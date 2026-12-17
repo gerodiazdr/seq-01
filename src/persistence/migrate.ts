@@ -9,6 +9,7 @@ import {
   PROJECT_SCHEMA_VERSION,
   SOUNDS_PER_GROUP,
   createSound,
+  defaultSend,
   type Project,
 } from '../state/projectModel';
 
@@ -45,6 +46,11 @@ function normalize(raw: Raw): Project {
   p.swing = typeof p.swing === 'number' ? p.swing : 50;
   p.scenes ??= [];
   p.song ??= [];
+  p.master ??= { level: 0, inserts: [], sendA: defaultSend('reverb'), sendB: defaultSend('delay') };
+  if (p.master.sendA?.type !== 'reverb') p.master.sendA = defaultSend('reverb');
+  if (p.master.sendB?.type !== 'delay') p.master.sendB = defaultSend('delay');
+  p.master.inserts ??= [];
+  p.master.ceiling ??= -1;
   for (let gi = 0; gi < GROUP_COUNT; gi++) {
     const g = (p.groups[gi] ??= createGroup(gi));
     g.sounds ??= [];

@@ -78,6 +78,8 @@ export function readParam(sound: Sound, p: SoundParam): number {
     if (p.id === 'level') return sound.level;
     if (p.id === 'pan') return sound.pan;
     if (p.id === 'choke') return sound.chokeGroup ?? 0;
+    if (p.id === 'sendA') return sound.sendA;
+    if (p.id === 'sendB') return sound.sendB;
     return p.default;
   }
   if (sound.engine.type === 'drum') {
@@ -95,6 +97,8 @@ export function writeParam(sound: Sound, p: SoundParam, value: number): void {
     if (p.id === 'level') sound.level = v;
     else if (p.id === 'pan') sound.pan = v;
     else if (p.id === 'choke') sound.chokeGroup = v === 0 ? null : v;
+    else if (p.id === 'sendA') sound.sendA = v;
+    else if (p.id === 'sendB') sound.sendB = v;
     return;
   }
   if (sound.engine.type !== 'empty') sound.engine.params[p.id] = v;
