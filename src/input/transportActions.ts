@@ -1,3 +1,4 @@
+import { nudgeBpm, tapTempo } from '../state/project';
 import { useTransport } from '../state/transport';
 import type { ActionDef } from './actions';
 
@@ -9,10 +10,10 @@ export function transportActions(): ActionDef[] {
     { id: 'transport.toggle', label: 'Play / Stop', run: () => t().togglePlay() },
     { id: 'transport.restart', label: 'Volver al compás 1 y reproducir', run: () => t().restart() },
     { id: 'transport.metronome', label: 'Metrónomo on/off', run: () => t().toggleMetronome() },
-    { id: 'bpm.dec', label: 'BPM −1', repeat: true, run: () => t().nudgeBpm(-1) },
-    { id: 'bpm.inc', label: 'BPM +1', repeat: true, run: () => t().nudgeBpm(1) },
-    { id: 'bpm.dec10', label: 'BPM −10', repeat: true, run: () => t().nudgeBpm(-10) },
-    { id: 'bpm.inc10', label: 'BPM +10', repeat: true, run: () => t().nudgeBpm(10) },
-    { id: 'bpm.tap', label: 'Tap tempo', run: () => t().tapTempo() },
+    { id: 'bpm.dec', label: 'BPM −1', repeat: true, run: () => nudgeBpm(-1) },
+    { id: 'bpm.inc', label: 'BPM +1', repeat: true, run: () => nudgeBpm(1) },
+    { id: 'bpm.dec10', label: 'BPM −10', repeat: true, run: () => nudgeBpm(-10) },
+    { id: 'bpm.inc10', label: 'BPM +10', repeat: true, run: () => nudgeBpm(10) },
+    { id: 'bpm.tap', label: 'Tap tempo', run: tapTempo },
   ];
 }

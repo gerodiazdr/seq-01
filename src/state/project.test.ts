@@ -162,3 +162,47 @@ describe('store del proyecto', () => {
     expect(p.groups[7]!.sounds[3]!.name).toBe('cowbell');
   });
 });
+
+describe('undo / redo', () => {
+  beforeEach(() => useProject.getState().replace(createDefaultProject()));
+  const tune = () =>
+    soundParams(useProject.getState().project.groups[0]!.sounds[0]!).find((x) => x.id === 'tune')!;
+  const tuneValue = () => readParam(useProject.getState().project.groups[0]!.sounds[0]!, tune());
+
+  it('cada cambio se deshace y se rehace', () => {
+    setSoundParam(0, 0, tune(), 60);
+    toggleSoundMute(0, 1);
+    const s = useProject.getState();
+    expect(s.canUndo).toBe(true);
+    s.undo();
+    expect(useProject.getState().project.groups[0]!.sounds[1]!.mute).toBe(false);
+    s.undo();
+    expect(tuneValue()).toBe(49);
+    expect(useProject.getState().canUndo).toBe(false);
+    s.redo();
+    expect(tuneValue()).toBe(60);
+  });
+
+  it('un gesto (drag) es una sola entrada', () => {
+    const s = useProject.getState();
+    s.beginGesture();
+    for (const v of [50, 55, 60, 65]) setSoundParam(0, 0, tune(), v);
+    s.endGesture();
+    s.undo();
+    expect(tuneValue()).toBe(49);
+    expect(useProject.getState().canUndo).toBe(false);
+  });
+
+  it('lo que no entra en la historia no se deshace', () => {
+    useProject.getState().update((d) => void (d.bpm = 90), { history: false });
+    expect(useProject.getState().canUndo).toBe(false);
+  });
+
+  it('un cambio nuevo borra el redo', () => {
+    const s = useProject.getState();
+    setSoundParam(0, 0, tune(), 60);
+    s.undo();
+    setSoundParam(0, 0, tune(), 70);
+    expect(useProject.getState().canRedo).toBe(false);
+  });
+});

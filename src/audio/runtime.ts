@@ -70,15 +70,18 @@ function createRuntime(): Runtime {
   const engine = createEngine(ctx);
   const initial = useTransport.getState();
   const transport = new Transport(() => ctx.currentTime, {
-    bpm: initial.bpm,
-    swing: initial.swing,
+    bpm: useProject.getState().project.bpm,
+    swing: useProject.getState().project.swing,
   });
   const visual = new VisualQueue();
   const mixer = new Mixer(engine);
   mixer.sync(useProject.getState().project);
   const player = createPlayer(engine, mixer, () => useProject.getState().project);
   const unsubscribeProject = useProject.subscribe((s, prev) => {
-    if (s.project !== prev.project) mixer.sync(s.project);
+    if (s.project === prev.project) return;
+    mixer.sync(s.project);
+    if (s.project.bpm !== prev.project.bpm) transport.setBpm(s.project.bpm);
+    if (s.project.swing !== prev.project.swing) transport.setSwing(s.project.swing);
   });
   const metronome = createMetronome(engine, {
     onLate: (late) => warnDev(`click programado ${(late * 1000).toFixed(1)} ms tarde`),
@@ -110,8 +113,6 @@ function createRuntime(): Runtime {
   });
 
   const unsubscribe = useTransport.subscribe((s, prev) => {
-    if (s.bpm !== prev.bpm) transport.setBpm(s.bpm);
-    if (s.swing !== prev.swing) transport.setSwing(s.swing);
     if (s.metronome !== prev.metronome) metronome.enabled = s.metronome;
     if (s.playing !== prev.playing) {
       if (s.playing) {

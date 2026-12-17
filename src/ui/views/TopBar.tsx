@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PRODUCT_NAME } from '../../brand';
+import { setBpm, setSwing, useProject } from '../../state/project';
 import { BPM_SPEC, SWING_SPEC, useTransport } from '../../state/transport';
 import { INPUT_MODES, useUi } from '../../state/ui';
 import { Button } from '../components/Button';
@@ -35,10 +36,10 @@ export function TopBar() {
   const velocity = useUi((s) => s.velocity);
   const { setMode, setVelocity } = useUi.getState();
   const playing = useTransport((s) => s.playing);
-  const bpm = useTransport((s) => s.bpm);
-  const swing = useTransport((s) => s.swing);
+  const bpm = useProject((s) => s.project.bpm);
+  const swing = useProject((s) => s.project.swing);
   const metro = useTransport((s) => s.metronome);
-  const { play, stop, setBpm, setSwing, toggleMetronome } = useTransport.getState();
+  const { play, stop, toggleMetronome } = useTransport.getState();
   // REC se conecta en la Fase 3 (grabación en vivo); por ahora solo cambia de estado visual.
   const [rec, setRec] = useState(false);
 
