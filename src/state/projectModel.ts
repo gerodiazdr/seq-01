@@ -3,6 +3,7 @@
  * Ver docs/DECISIONS.md para las unidades elegidas.
  */
 import type { DrumModelId } from '../audio/engines/drums';
+import { TICKS_PER_BAR } from '../audio/scheduler/timing';
 import { GROUP_IDS, groupColor } from '../ui/palette';
 
 export const PROJECT_SCHEMA_VERSION = 1;
@@ -11,6 +12,7 @@ export const SOUNDS_PER_GROUP = 16;
 export const PATTERN_SLOTS = 16;
 export const MAX_SCENES = 16;
 export const MAX_INSERTS = 3;
+export const MAX_PATTERN_BARS = 8;
 
 export type FxSlot = { type: string; bypass: boolean; params: Record<string, number> };
 
@@ -83,6 +85,8 @@ export type Project = {
   scenes: Scene[];
   song: { sceneId: string; repeats: number }[];
   master: { level: number; inserts: FxSlot[]; sendA: FxSlot; sendB: FxSlot };
+  /** Slot de pattern (0–15) que toca cada grupo (D-053). */
+  currentPatterns: number[];
 };
 
 export function newId(): string {
@@ -139,8 +143,29 @@ export function createProject(name = 'sin título', groups: Group[] = []): Proje
     scenes: [],
     song: [],
     master: { level: 0, inserts: [], sendA: { ...EMPTY_FX }, sendB: { ...EMPTY_FX } },
+    currentPatterns: Array.from({ length: GROUP_COUNT }, () => 0),
   };
 }
+
+export function createPattern(name = 'pattern', bars = 1): Pattern {
+  return { id: newId(), name, lengthTicks: bars * TICKS_PER_BAR, events: [] };
+}
+
+export function createEvent(
+  partial: Partial<NoteEvent> & Pick<NoteEvent, 'sound' | 'tick'>,
+): NoteEvent {
+  return {
+    id: newId(),
+    lengthTicks: 24,
+    note: 60,
+    velocity: 100,
+    probability: 100,
+    ratchet: 1,
+    ...partial,
+  };
+}
+
+export const barsOf = (p: Pattern): number => Math.round(p.lengthTicks / TICKS_PER_BAR);
 
 export const isEmptySound = (s: Sound | undefined): boolean => !s || s.engine.type === 'empty';
 export const groupIsEmpty = (g: Group): boolean => g.sounds.every((s) => isEmptySound(s));
