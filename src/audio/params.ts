@@ -109,20 +109,20 @@ export function validateSpec(spec: ParamSpec): string[] {
   return errors;
 }
 
-export type ParamPage = {
+export type ParamPage<T extends ParamSpec = ParamSpec> = {
   name: string;
   /** Siempre 8 posiciones; `null` = encoder sin parámetro. */
-  params: (ParamSpec | null)[];
+  params: (T | null)[];
 };
 
 /** Agrupa por `page` en el orden de aparición; una página con más de 8 se parte en dos. */
-export function paginate(specs: readonly ParamSpec[]): ParamPage[] {
-  const byPage = new Map<string, ParamSpec[]>();
+export function paginate<T extends ParamSpec>(specs: readonly T[]): ParamPage<T>[] {
+  const byPage = new Map<string, T[]>();
   for (const s of specs) byPage.set(s.page, [...(byPage.get(s.page) ?? []), s]);
-  const pages: ParamPage[] = [];
+  const pages: ParamPage<T>[] = [];
   for (const [name, list] of byPage) {
     for (let i = 0; i < list.length; i += ENCODERS_PER_PAGE) {
-      const chunk: (ParamSpec | null)[] = list.slice(i, i + ENCODERS_PER_PAGE);
+      const chunk: (T | null)[] = list.slice(i, i + ENCODERS_PER_PAGE);
       while (chunk.length < ENCODERS_PER_PAGE) chunk.push(null);
       pages.push({ name: i === 0 ? name : `${name} ${i / ENCODERS_PER_PAGE + 1}`, params: chunk });
     }
