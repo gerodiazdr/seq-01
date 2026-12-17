@@ -102,3 +102,9 @@
   background: var(--c-yellow);
   color: var(--c-ink);
 }
+
+.pad[data-drop] {
+  background: #d3eef2;
+  color: var(--c-ink);
+  border: var(--line) dashed var(--c-cyan);
+}

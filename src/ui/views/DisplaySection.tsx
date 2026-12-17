@@ -29,6 +29,8 @@ import { useTransport } from '../../state/transport';
 import { drawDrumGraph } from './drumGraphDraw';
 import { drawFm4, drawMiniKeys, type Fm4Info } from './fm4Draw';
 import { drawSubtract, type SubtractInfo } from './subtractDraw';
+import { drawNotice, drawSampler, type SamplerInfo } from './samplerDraw';
+import { resolveSamplerParams } from '../../audio/engines/sampler/params';
 import { engineLabel } from './engineLabel';
 import { chordName } from '../../sequencer/chords';
 
@@ -119,6 +121,11 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, now: number) 
   if (touchedAlpha >= 1) return;
   const rest = 1 - touchedAlpha;
 
+  const notice = ui.notice;
+  if (notice && now - notice.at < NOTICE_MS) {
+    const a = Math.min(1, (NOTICE_MS - (now - notice.at)) / 300);
+    return drawNotice(ctx, w, h, notice.title, notice.body, rest * a);
+  }
   if (useTransport.getState().rec !== 'off') return drawRec(ctx, w, h, recInfo(), rest);
   if (ui.selectedStep !== null) return drawStepDetail(ctx, w, h, stepInfo(ui.selectedStep), rest);
 
@@ -126,8 +133,9 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, now: number) 
   const g = graphOf(sound);
   const fm4 = sound.engine.type === 'fm4';
   const sub = sound.engine.type === 'subtract';
+  const smp = sound.engine.type === 'sampler';
   const idle = now - ui.lastInteraction - IDLE_MS;
-  const scopeMix = g || fm4 || sub ? Math.min(1, Math.max(0, idle / IDLE_FADE_MS)) : 1;
+  const scopeMix = g || fm4 || sub || smp ? Math.min(1, Math.max(0, idle / IDLE_FADE_MS)) : 1;
   const page = soundParamPages(sound)[ui.paramPage] ?? soundParamPages(sound)[0];
   const pos = new Map(page?.params.flatMap((p, i) => (p ? [[p.id, i] as const] : [])) ?? []);
   const colorOf = (param: string) => {
@@ -142,6 +150,7 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, now: number) 
   if (fm4 && scopeMix < 1)
     drawFm4(ctx, w, fh, fm4Info(gi, si, sound, page?.name ?? '', colorOf), mix);
   if (sub && scopeMix < 1) drawSubtract(ctx, w, fh, subtractInfo(gi, si, sound, colorOf), mix);
+  if (smp && scopeMix < 1) drawSampler(ctx, w, fh, samplerInfo(sound, colorOf), mix);
   if (scopeMix > 0) {
     const { data, info } = scopeInfo();
     drawScope(ctx, w, h, data, rest * scopeMix, info);
@@ -162,6 +171,26 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, now: number) 
       rest,
     );
   }
+}
+
+const NOTICE_MS = 5000;
+
+function samplerInfo(sound: Sound, colorOf: (p: string) => string): SamplerInfo {
+  const id = sound.engine.type === 'sampler' ? sound.engine.sampleId : '';
+  const p = resolveSamplerParams(sound.engine.type === 'sampler' ? sound.engine.params : {});
+  const loaded = getRuntime()?.samples.get(id) ?? null;
+  return {
+    peaks: loaded?.peaks ?? null,
+    file: loaded?.info.name ?? sound.name,
+    duration: loaded?.info.duration ?? 0,
+    sampleRate: loaded?.info.sampleRate ?? 0,
+    channels: loaded?.info.channels ?? 1,
+    start: p.start!,
+    end: p.end!,
+    reverse: p.reverse! >= 0.5,
+    label: engineLabel(sound).replace(/^sampler · /, ''),
+    colors: { start: colorOf('start'), end: colorOf('end') },
+  };
 }
 
 function subtractInfo(

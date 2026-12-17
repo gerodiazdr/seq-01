@@ -8,6 +8,9 @@ import { subtractValues } from './engines/subtract/params';
 import { getDrumModel, resolveDrumParams } from './engines/drums';
 import { VoiceBuilder } from './engines/drums/voice';
 import { SynthNode, type SynthKind, type SynthLevels } from './engines/synth/node';
+import { resolveSamplerParams } from './engines/sampler/params';
+import { SamplerVoice } from './engines/sampler/voice';
+import type { SampleBank } from './samples';
 import type { Engine } from './engine';
 import type { Mixer } from './mixer';
 import { VoiceManager } from './voices';
@@ -46,14 +49,18 @@ function synthValues(s: Sound): number[] {
   return [];
 }
 
+let nextSamplerId = 1;
+
 export function createPlayer(
   engine: Engine,
   mixer: Mixer,
   getProject: () => Project,
   synthsAvailable: () => boolean = () => false,
+  samples: SampleBank | null = null,
 ): Player {
   const voices = new VoiceManager();
   const synths = new Map<string, SynthEntry>();
+  const samplerVoices = new Map<number, SamplerVoice>();
   let bpm = 120;
 
   const synthFor = (gi: number, si: number, s: Sound): SynthNode | null => {
@@ -96,6 +103,36 @@ export function createPlayer(
       voices.add(gi, si, s.chokeGroup, v);
       return 0;
     }
+    if (s.engine.type === 'sampler') {
+      const loaded = samples?.get(s.engine.sampleId);
+      if (!loaded) return -1;
+      const p = resolveSamplerParams(s.engine.params);
+      const oneShot = Math.round(p.mode!) === 0;
+      // One-shot: monofónico como un drum; gate y loop: polifónico (acordes en KEYS).
+      voices.prepare(gi, si, s.chokeGroup, time, oneShot);
+      chokeSynths(gi, si, s.chokeGroup, time);
+      const buffer = p.reverse! >= 0.5 ? loaded.reversed : loaded.buffer;
+      const v = new SamplerVoice(
+        engine.ctx,
+        mixer.input(gi, si),
+        buffer,
+        p,
+        time,
+        note,
+        s.rootNote,
+        velocity,
+      );
+      voices.add(gi, si, s.chokeGroup, v);
+      if (oneShot) return 0;
+      const id = nextSamplerId++;
+      samplerVoices.set(id, v);
+      const done = v.onDone;
+      v.onDone = () => {
+        samplerVoices.delete(id);
+        done?.();
+      };
+      return id;
+    }
     const node = synthFor(gi, si, s);
     if (!node) return -1;
     voices.prepare(gi, si, s.chokeGroup, time);
@@ -106,12 +143,19 @@ export function createPlayer(
   return {
     noteOn,
     noteOff(gi, si, time, id) {
-      if (id > 0) synths.get(`${gi}:${si}`)?.node.noteOff(time, id);
+      if (id <= 0) return;
+      const sv = samplerVoices.get(id);
+      if (sv) return sv.release(time);
+      synths.get(`${gi}:${si}`)?.node.noteOff(time, id);
     },
     trigger(gi, si, time, velocity, length = 0.25) {
       const s = getProject().groups[gi]?.sounds[si];
       const id = noteOn(gi, si, time, s?.rootNote ?? 60, velocity);
-      if (id > 0) synths.get(`${gi}:${si}`)?.node.noteOff(time + length, id);
+      if (id > 0) {
+        const sv = samplerVoices.get(id);
+        if (sv) sv.release(time + length);
+        else synths.get(`${gi}:${si}`)?.node.noteOff(time + length, id);
+      }
       return id >= 0;
     },
     cancelAfter(time) {

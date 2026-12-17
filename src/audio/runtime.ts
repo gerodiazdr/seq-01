@@ -4,6 +4,7 @@
  * y sirve igual en un contexto offline); esto es solo la instancia en vivo.
  */
 import { useProject } from '../state/project';
+import type { Project } from '../state/projectModel';
 import { addRecordedEvent } from '../state/sequencerActions';
 import { REPEAT_TICKS, useSettings } from '../state/settings';
 import { useTransport } from '../state/transport';
@@ -13,6 +14,7 @@ import { createMetronome, type Metronome } from './metronome';
 import { Mixer } from './mixer';
 import { loadSynthWorklet } from './engines/synth/node';
 import { NoteRepeat } from './noteRepeat';
+import { SampleBank } from './samples';
 import { createPlayer, type Player } from './player';
 import { Sequencer } from './sequencer';
 import { createClock } from './scheduler/clock';
@@ -29,6 +31,7 @@ export type Runtime = {
   player: Player;
   /** Si los sintes (AudioWorklet) están disponibles. */
   synthsReady: boolean;
+  samples: SampleBank;
   sequencer: Sequencer;
   noteRepeat: NoteRepeat;
   visual: VisualQueue;
@@ -74,6 +77,12 @@ export async function bootAudio(): Promise<boolean> {
   return true;
 }
 
+function sampleIds(p: Project): string[] {
+  return p.groups.flatMap((g) =>
+    g.sounds.flatMap((s) => (s.engine.type === 'sampler' ? [s.engine.sampleId] : [])),
+  );
+}
+
 function warnDev(msg: string) {
   if (import.meta.env.DEV) console.warn(`[seq-o1] ${msg}`);
 }
@@ -89,17 +98,21 @@ function createRuntime(): Runtime {
   const visual = new VisualQueue();
   const mixer = new Mixer(engine);
   mixer.sync(useProject.getState().project);
+  const samples = new SampleBank();
   const player = createPlayer(
     engine,
     mixer,
     () => useProject.getState().project,
     () => runtime?.synthsReady ?? false,
+    samples,
   );
+  samples.ensure(ctx, sampleIds(useProject.getState().project));
   player.setBpm(useProject.getState().project.bpm);
   const unsubscribeProject = useProject.subscribe((s, prev) => {
     if (s.project === prev.project) return;
     mixer.sync(s.project);
     player.syncParams(s.project);
+    samples.ensure(ctx, sampleIds(s.project));
     if (s.project.bpm !== prev.project.bpm) {
       transport.setBpm(s.project.bpm);
       player.setBpm(s.project.bpm);
@@ -204,6 +217,7 @@ function createRuntime(): Runtime {
     mixer,
     player,
     synthsReady: false,
+    samples,
     sequencer,
     noteRepeat,
     visual,

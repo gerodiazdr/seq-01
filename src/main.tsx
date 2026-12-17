@@ -17,6 +17,13 @@ document.title = PRODUCT_NAME;
 if (import.meta.env.DEV)
   Object.assign(window, { __stores: { ui: useUi, project: useProject, transport: useTransport } });
 
+// Un archivo soltado fuera de un pad no tiene que abrirse en la pestaña.
+const stopFileDrop = (e: DragEvent) => {
+  if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault();
+};
+window.addEventListener('dragover', stopFileDrop);
+window.addEventListener('drop', stopFileDrop);
+
 const root = document.getElementById('root');
 if (!root) throw new Error('No se encontró #root');
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { onColor } from '../color';
 import { color as palette } from '../palette';
 import { FLASH_ATTACK_MS, FLASH_DECAY_MS, flashPeak, registerPadFlash } from '../padFlash';
@@ -20,6 +20,8 @@ type Props = {
   onPress?: (index: number, opts: { select: boolean; trigger: boolean }) => void;
   /** Al soltar (note repeat). */
   onRelease?: (index: number) => void;
+  /** Un archivo soltado sobre el pad (sampler). */
+  onDropFile?: (index: number, file: File) => void;
 };
 
 const DURATION = FLASH_ATTACK_MS + FLASH_DECAY_MS;
@@ -34,7 +36,9 @@ export function Pad({
   badge = null,
   onPress,
   onRelease,
+  onDropFile,
 }: Props) {
+  const [dropping, setDropping] = useState(false);
   const flashRef = useRef<HTMLSpanElement>(null);
   const contentRef = useRef<HTMLSpanElement>(null);
   const running = useRef<Animation[]>([]);
@@ -70,6 +74,21 @@ export function Pad({
       data-selected={selected || undefined}
       data-empty={label === null || undefined}
       data-muted={badge === 'M' || undefined}
+      data-drop={dropping || undefined}
+      onDragOver={(e) => {
+        if (!onDropFile || ![...e.dataTransfer.types].includes('Files')) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+        setDropping(true);
+      }}
+      onDragLeave={() => setDropping(false)}
+      onDrop={(e) => {
+        const file = e.dataTransfer.files[0];
+        setDropping(false);
+        if (!onDropFile || !file) return;
+        e.preventDefault();
+        onDropFile(index, file);
+      }}
       onMouseDown={noMouseFocus}
       onPointerDown={(e) => {
         if (e.button !== 0) return;
@@ -92,7 +111,7 @@ export function Pad({
             {badge}
           </span>
         )}
-        <span className={styles.label}>{label ?? 'vacío'}</span>
+        <span className={styles.label}>{dropping ? 'soltá acá' : (label ?? 'vacío')}</span>
       </span>
     </button>
   );

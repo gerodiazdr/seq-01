@@ -40,6 +40,8 @@ type UiState = {
   octave: number;
   /** Notas MIDI sostenidas en el modo KEYS (para el teclado en pantalla). */
   heldNotes: number[];
+  /** Aviso que el display muestra unos segundos (por ejemplo, un archivo que no se pudo leer). */
+  notice: { title: string; body: string; at: number } | null;
   setMode: (mode: InputMode) => void;
   selectGroup: (index: number) => void;
   selectSound: (index: number) => void;
@@ -54,6 +56,7 @@ type UiState = {
   setScene: (scene: number) => void;
   setOctave: (octave: number) => void;
   setHeldNotes: (notes: number[]) => void;
+  showNotice: (title: string, body: string) => void;
 };
 
 const clampIndex = (i: number, n: number) => Math.min(n - 1, Math.max(0, i));
@@ -75,6 +78,7 @@ export const useUi = create<UiState>()((set) => ({
   scene: 0,
   octave: 3,
   heldNotes: [],
+  notice: null,
   setMode: (mode) => set({ mode }),
   selectGroup: (index) =>
     set({
@@ -102,4 +106,5 @@ export const useUi = create<UiState>()((set) => ({
   setScene: (scene) => set({ scene }),
   setOctave: (octave) => set({ octave: Math.min(7, Math.max(-1, octave)) }),
   setHeldNotes: (heldNotes) => set({ heldNotes }),
+  showNotice: (title, body) => set({ notice: { title, body, at: now() } }),
 }));

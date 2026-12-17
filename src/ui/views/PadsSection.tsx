@@ -5,6 +5,7 @@ import { useUi } from '../../state/ui';
 import { Pad } from '../components/Pad';
 import { KeysView } from './KeysView';
 import { StepPads } from './StepPads';
+import { loadFileIntoPad } from '../samplerDrop';
 import { useSettings } from '../../state/settings';
 import { pressPad, releasePad } from '../performance';
 import { GROUP_IDS } from '../palette';
@@ -12,7 +13,10 @@ import styles from './PadsSection.module.css';
 
 const TITLE = { pad: 'Pads', keys: 'Teclado', step: 'Pasos' } as const;
 const HINTS = {
-  pad: ['⇧ + tecla: seleccionar sin disparar', 'mantener M mute · B solo · N repeat · ⌫ borrar'],
+  pad: [
+    '⇧ + tecla: seleccionar · soltá un archivo sobre un pad',
+    'mantener M mute · B solo · N repeat · ⌫ borrar',
+  ],
   keys: ['acordes en sonidos polifónicos', 'en drums, la tecla transpone'],
   step: ['⇧ + tecla: seleccionar paso', '⇧ ← →: compás · ⌫: borrar pasos'],
 } as const;
@@ -64,6 +68,7 @@ export function PadsSection() {
                   badge={sound.mute ? 'M' : sound.solo ? 'S' : null}
                   onPress={(i, opts) => pressPad(i, opts)}
                   onRelease={releasePad}
+                  onDropFile={(i, file) => void loadFileIntoPad(gi, i, file)}
                 />
               );
             }),

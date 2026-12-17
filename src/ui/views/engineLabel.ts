@@ -1,4 +1,6 @@
 import { getDrumModel } from '../../audio/engines/drums';
+import { SAMPLER_MODES } from '../../audio/engines/sampler/params';
+import { noteName } from '../../audio/params';
 import type { Sound } from '../../state/projectModel';
 
 /** Etiqueta corta del engine de un sonido: `drum · kick boom`, `fm4 · algoritmo 5`. */
@@ -11,7 +13,7 @@ export function engineLabel(sound: Sound): string {
     case 'subtract':
       return `subtract · ${(sound.engine.params.voices ?? 8) <= 1 ? 'mono' : 'poly'}`;
     case 'sampler':
-      return 'sampler';
+      return `sampler · ${SAMPLER_MODES[Math.round(sound.engine.params.mode ?? 0)] ?? 'one-shot'} · root ${noteName(sound.rootNote)}`;
     default:
       return 'vacío';
   }
