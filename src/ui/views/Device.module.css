@@ -1,0 +1,67 @@
+.viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--c-bg);
+}
+
+.canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--canvas-w);
+  height: var(--canvas-h);
+  transform-origin: 0 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.body {
+  position: absolute;
+  inset: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-panel);
+  padding: 20px;
+  background: var(--c-body);
+  border-radius: var(--radius-body);
+  box-shadow: var(--shadow-body);
+}
+
+.top {
+  height: 48px;
+  flex: none;
+}
+
+.middle,
+.bottom {
+  display: flex;
+  flex: none;
+  gap: var(--gap-panel);
+}
+
+.middle {
+  height: 316px;
+}
+
+.bottom {
+  height: 420px;
+}
+
+.side {
+  width: 316px;
+  flex: none;
+}
+
+.center {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 692px;
+  flex: none;
+}
+
+.seq {
+  flex: 1;
+  min-width: 0;
+}

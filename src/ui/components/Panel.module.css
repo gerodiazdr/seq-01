@@ -1,0 +1,26 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 12px;
+  background: var(--c-panel);
+  border: var(--line) solid var(--c-line);
+  border-radius: var(--radius-3);
+}
+
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 14px;
+}
+
+.title {
+  composes: sectionTitle from '../text.module.css';
+}
+
+.aside {
+  composes: hint from '../text.module.css';
+}
