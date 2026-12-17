@@ -144,6 +144,28 @@
   font-weight: 600;
 }
 
+.step[data-play] {
+  background: var(--c-ink);
+  color: var(--c-panel);
+  border-radius: var(--radius-1);
+}
+
+.grid {
+  position: relative;
+}
+
+.playhead {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 2px;
+  height: 322px;
+  background: var(--c-ink);
+  pointer-events: none;
+  will-change: transform;
+}
+
 .rows {
   display: flex;
   flex-direction: column;

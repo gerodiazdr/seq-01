@@ -9,6 +9,7 @@ import { PadsSection } from './ui/views/PadsSection';
 import { SequencerSection } from './ui/views/SequencerSection';
 import { TopBar } from './ui/views/TopBar';
 import { useKeyboard } from './ui/useKeyboard';
+import { useVisualLoop } from './ui/visualLoop';
 
 export function App() {
   const [booted, setBooted] = useState(false);
@@ -18,6 +19,7 @@ export function App() {
 
 function MainScreen() {
   useKeyboard();
+  useVisualLoop();
   return (
     <Device
       top={<TopBar />}

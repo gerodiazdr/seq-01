@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useUi } from '../../state/ui';
 import { Button } from '../components/Button';
+import { onPlayhead } from '../playhead';
 import { PLACEHOLDER_GROUPS } from './placeholder';
+import { playheadX } from './sequencerLayout';
 import styles from './SequencerSection.module.css';
 
 type View = 'grid' | 'roll' | 'song';
@@ -18,8 +20,8 @@ const PENDING: Record<Exclude<View, 'grid'>, string> = {
 const SLOTS = Array.from({ length: 16 }, (_, i) => i);
 
 /**
- * Secuenciador: vista GRID vacía con su estética final. Los pasos, el playhead
- * y las escenas se conectan en la Fase 3.
+ * Secuenciador: vista GRID vacía con su estética final y playhead conectado al
+ * transporte. Los pasos y las escenas se conectan en la Fase 3.
  */
 export function SequencerSection() {
   const groupIndex = useUi((s) => s.groupIndex);
@@ -27,6 +29,23 @@ export function SequencerSection() {
   const selectSound = useUi((s) => s.selectSound);
   const [view, setView] = useState<View>('grid');
   const group = PLACEHOLDER_GROUPS[groupIndex]!;
+  const stepsRef = useRef<HTMLDivElement>(null);
+  const lineRef = useRef<HTMLSpanElement>(null);
+
+  // El playhead se mueve por refs y transform: la grilla no se re-renderiza.
+  useEffect(() => {
+    if (view !== 'grid') return;
+    let lit: Element | null = null;
+    return onPlayhead((step) => {
+      const line = lineRef.current;
+      lit?.removeAttribute('data-play');
+      lit = step === null ? null : (stepsRef.current?.children[step] ?? null);
+      lit?.setAttribute('data-play', '');
+      if (!line) return;
+      line.hidden = step === null;
+      if (step !== null) line.style.transform = `translateX(${playheadX(step)}px)`;
+    });
+  }, [view]);
 
   return (
     <section className={styles.panel}>
@@ -62,10 +81,11 @@ export function SequencerSection() {
 
       <div className={styles.body}>
         {view === 'grid' ? (
-          <>
+          <div className={styles.grid}>
+            <span ref={lineRef} className={styles.playhead} hidden />
             <div className={styles.stepHead}>
               <span className={styles.rowLabel}>SONIDO</span>
-              <div className={styles.steps}>
+              <div ref={stepsRef} className={styles.steps}>
                 {SLOTS.map((i) => (
                   <span key={i} className={styles.step}>
                     {i + 1}
@@ -101,7 +121,7 @@ export function SequencerSection() {
                 );
               })}
             </div>
-          </>
+          </div>
         ) : (
           <p className={styles.pending}>{PENDING[view]}</p>
         )}
