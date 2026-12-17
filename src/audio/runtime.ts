@@ -3,9 +3,12 @@
  * store del transporte. El motor no depende de esto (se crea con `createEngine(ctx)`
  * y sirve igual en un contexto offline); esto es solo la instancia en vivo.
  */
+import { useProject } from '../state/project';
 import { useTransport } from '../state/transport';
 import { createEngine, type Engine } from './engine';
 import { createMetronome, type Metronome } from './metronome';
+import { Mixer } from './mixer';
+import { createPlayer, type Player } from './player';
 import { createClock } from './scheduler/clock';
 import { TICKS_PER_16TH } from './scheduler/timing';
 import { LOOKAHEAD, ticksIn, Transport } from './scheduler/transport';
@@ -16,6 +19,8 @@ export type Runtime = {
   engine: Engine;
   transport: Transport;
   metronome: Metronome;
+  mixer: Mixer;
+  player: Player;
   visual: VisualQueue;
   dispose: () => void;
 };
@@ -69,6 +74,12 @@ function createRuntime(): Runtime {
     swing: initial.swing,
   });
   const visual = new VisualQueue();
+  const mixer = new Mixer(engine);
+  mixer.sync(useProject.getState().project);
+  const player = createPlayer(engine, mixer, () => useProject.getState().project);
+  const unsubscribeProject = useProject.subscribe((s, prev) => {
+    if (s.project !== prev.project) mixer.sync(s.project);
+  });
   const metronome = createMetronome(engine, {
     onLate: (late) => warnDev(`click programado ${(late * 1000).toFixed(1)} ms tarde`),
   });
@@ -83,6 +94,7 @@ function createRuntime(): Runtime {
       }
     },
     onStop: (time) => {
+      player.cancelAfter(time);
       visual.clear();
       visual.push({ time, kind: 'stop', ref: 0 });
     },
@@ -133,15 +145,20 @@ function createRuntime(): Runtime {
     engine,
     transport,
     metronome,
+    mixer,
+    player,
     visual,
     dispose() {
       unsubscribe();
+      unsubscribeProject();
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pointerdown', resume, true);
       window.removeEventListener('keydown', resume, true);
       transport.stop();
       clock.dispose();
       metronome.dispose();
+      player.stopAll(ctx.currentTime);
+      mixer.dispose();
       engine.dispose();
       void ctx.close();
     },
