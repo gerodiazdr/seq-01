@@ -16,8 +16,8 @@ Documento para retomar el trabajo en una sesión nueva sin contexto. Se actualiz
 | 2 · Drums, pads y modo PAD            | ✅ 2026-12-17 |
 | 3 · Secuenciador                      | ✅ 2026-12-17 |
 | 4 · FM4 y modo KEYS                   | ✅ 2026-12-18 |
-| 5 · SUBTRACT, SAMPLER y piano roll    | en curso      |
-| 6 · Efectos                           | pendiente     |
+| 5 · SUBTRACT, SAMPLER y piano roll    | ✅ 2026-12-18 |
+| 6 · Efectos                           | en curso      |
 | 7 · Editor de atajos                  | pendiente     |
 | 8 · Escenas, song, proyectos y export | pendiente     |
 | 9 · Pulido y deploy                   | pendiente     |
@@ -72,18 +72,15 @@ Flujo de un golpe en vivo: tecla o click → `pressPad` → `player.trigger(…,
 - El limiter (`DynamicsCompressor`) suma ~+0,6 dB y ~6 ms de retardo (D-032).
 - Los sonidos se calibraron con mediciones (picos, frecuencias, largos); el carácter final se ajusta a oído.
 
-## QA manual de la Fase 4
+## QA manual de la Fase 5
 
-1. `Space`: la escena house ahora tiene bajo FM (pad 4 del grupo C) y stabs de bell (pad 2).
-2. Grupo C: los 16 presets de FM4 suenan desde los pads mientras se mantienen. Escuchar que sean musicales (e-piano, bell, glass, bajos, pluck, brass, marimba, metal perc, zap, organ, lead, pad).
-3. `Tab` → KEYS: A–' tocan cromático (W, E, T, Y, U, O, P son las negras). Acordes en los presets polifónicos; `Z` / `X` octava, `C` / `V` velocity. Con un drum seleccionado, la tecla lo transpone.
-4. Display: el diagrama del algoritmo (las cajas "respiran" con el nivel de cada operador), la envolvente del operador de la página (OSC A, OSC B…) y, en KEYS, el mini teclado con el acorde y las voces.
-5. Encoders: recorrer las páginas OSC A … LFO; cambiar el algoritmo mientras suena no salta el volumen.
-6. Tocar acordes rápido y soltar: no queda nada sonando. Cambiar de pestaña con teclas apretadas: se sueltan.
-7. Grabar en KEYS (`Enter`): las notas quedan con su largo real; `Mod+Z` deshace la toma.
-8. Browser → PRESETS: doble click carga un preset de FM4 en el pad seleccionado.
-9. `npm run build && npm run preview`: FM4 suena igual (el worklet se empaqueta aparte).
+1. Escena electro: suena el acid bass (grupo D, pad 1) con slides y accents. Escuchar que suene a acid: el filtro abre en los acentos y las notas ligadas glidean.
+2. Grupo D: los 8 presets de SUBTRACT (acid bass, acid square, reese, square lead, soft pad, chord stab, sub, pluck bass) desde los pads y en KEYS. El display muestra la curva del filtro moviéndose con la envolvente.
+3. Arrastrar un WAV o MP3 sobre un pad (por ejemplo del grupo F): queda como sampler, se toca en PAD y cromático en KEYS (root C3). Recargar: sigue ahí.
+4. Encoders del sampler: start, end, tune, fine, reverse, mode (one-shot / gate / loop), cutoff, reso y la página ENV. El display muestra la forma de onda con la región.
+5. Arrastrar un archivo que no sea audio: aviso "No se pudo leer…".
+6. PIANO ROLL (con un sonido de FM4, SUBTRACT o sampler): click para dibujar (arrastrar alarga), arrastrar para mover, el borde derecho estira, doble click borra, el carril VEL se arrastra; la rueda cambia el rango de notas. `Mod+Z` deshace.
 
 ## Próximo paso
 
-Fase 5: worklet de SUBTRACT (2 osciladores polyBLEP con PWM, sub, ruido, LP24 con drive, accent, slide en mono, LFO) sobre el mismo núcleo de voces; presets en el grupo D y acid bass en la escena electro; SAMPLER (arrastrar un archivo a un pad, IndexedDB con hash, start/end/tune/reverse/modo/ADSR/filtro, cromático por `rootNote`); piano roll para los sonidos melódicos.
+Fase 6 (efectos): inserts (3 por sonido, 3 por grupo, 3 en el master antes del limiter) y sends globales A = reverb y B = delay con nivel por sonido. Efectos: filter, drive (WaveShaper 4x), crusher (worklet), delay (tempo, ping-pong, filtro en el feedback), reverb (IR generada con debounce y crossfade), chorus, EQ3, comp. Cada efecto con su schema y su gráfica en el display.

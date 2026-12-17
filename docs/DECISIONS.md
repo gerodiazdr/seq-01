@@ -100,3 +100,14 @@ Registro de decisiones donde el spec deja margen o donde elegí algo distinto. U
 - **D-073 · Stop.** Al parar el transporte los sintes descartan lo programado y sueltan todas las notas (también las sostenidas a mano).
 - **D-074 · KEYS.** Octava 3 = C3 (60); A–' cubre de C a F de la octava siguiente. La nota se fija en el keydown, así que cambiar de octava con teclas apretadas no deja notas colgadas. La grabación cuantiza el inicio y guarda el largo real.
 - **D-075 · Volumen de FM4.** Cada preset ajusta su `volume` (página ALGO): con una nota, pican entre −14 y −4 dBFS.
+
+## Fase 5 · SUBTRACT, SAMPLER y piano roll
+
+- **D-076 · PolySynth.** La asignación de voces (8 voces, robo sin clicks, mono con prioridad a la última nota y legato) es una clase base compartida por FM4 y SUBTRACT.
+- **D-077 · Slide de SUBTRACT.** En mono, el glide se aplica solo a las notas ligadas (las que se superponen): las sueltas saltan, como en una línea acid. En poly, el glide arranca desde la última nota.
+- **D-078 · Accent.** Con velocity ≥ 110 la envolvente del filtro abre hasta 2,5 veces más (según `accent`) y el volumen sube un poco.
+- **D-079 · Páginas de SUBTRACT.** OSC (formas, pw, segundo oscilador, mezcla, sub, ruido), FILTER (cutoff, reso, drive, env y su ADSR), AMP, GLOBAL (voces, glide, accent, key track, transpose, volume) y LFO (destinos: pitch, filter, amp, pw).
+- **D-080 · Sampler con nodos nativos.** BufferSource → lowpass → ADSR. La envolvente se calcula de forma analítica para soltarla en cualquier momento sin `cancelAndHoldAtTime`. El reverse usa una copia invertida del buffer que arma el banco.
+- **D-081 · Modos del sampler.** One-shot: suena la región entera y es monofónico como un drum. Gate y loop: suenan mientras se mantiene la nota (polifónicos, para acordes en KEYS).
+- **D-082 · Samples.** Se identifican por el SHA-256 de sus bytes (el mismo archivo se guarda una vez), se decodifican una sola vez y el AudioBuffer sirve en vivo y en el export. Un archivo que no se puede leer muestra un aviso en el display. El grupo vacío que recibe un sample pasa a llamarse SAMPLES.
+- **D-083 · Piano roll.** Muestra las notas del sonido seleccionado en la página de 16 celdas; click dibuja (arrastrando se alarga), arrastrar mueve, el borde derecho estira, doble click borra y el carril de VEL se arrastra. La rueda sube y baja el rango de notas (Shift: de a octava). Solo para FM4, SUBTRACT y samples.
