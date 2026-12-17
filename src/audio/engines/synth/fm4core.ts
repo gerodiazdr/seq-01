@@ -6,11 +6,12 @@
  */
 import { ALGORITHMS, COARSE_VALUES, FM4_INDEX as I, FM4_PARAMS } from '../fm4/params';
 import { Adsr } from './dsp/envelope';
+import { MAX_VOICES, PolySynth, VoiceBase } from './polysynth';
 import { Lfo, lfoRate } from './dsp/lfo';
 import { Svf } from './dsp/svf';
 import { readTable, SINE, tableFor } from './dsp/wavetables';
 
-export const MAX_VOICES = 8;
+export { MAX_VOICES };
 const CONTROL_RATE = 16;
 /** Un modulador al 100 % corre la fase del modulado hasta un ciclo entero (2π rad). */
 const MOD_SCALE = 1;
@@ -31,19 +32,10 @@ class Operator {
   readonly env = new Adsr();
 }
 
-class Voice {
+class Voice extends VoiceBase {
   readonly ops = [new Operator(), new Operator(), new Operator(), new Operator()];
   readonly filter = new Svf();
   readonly fenv = new Adsr();
-  note = 60;
-  id = -1;
-  velocity = 100;
-  gate = false;
-  age = 0;
-  pitch = 60;
-  target = 60;
-  /** Muestras desde el último noteOn (pitch envelope). */
-  t = 0;
 
   get active(): boolean {
     return (
@@ -53,28 +45,21 @@ class Voice {
       this.ops[3]!.env.active
     );
   }
-
-  get releasing(): boolean {
-    return !this.gate;
-  }
 }
 
-export class Fm4Synth {
+export class Fm4Synth extends PolySynth<Voice> {
   readonly sampleRate: number;
-  private readonly voices: Voice[] = Array.from({ length: MAX_VOICES }, () => new Voice());
+  protected readonly voices: Voice[] = Array.from({ length: MAX_VOICES }, () => new Voice());
   private readonly p: Float64Array;
   private readonly lfo = new Lfo();
   private readonly outs = new Float64Array(4);
   private readonly opLevels = new Float32Array(4);
-  private age = 0;
-  private lastPitch = 60;
   private bpm = 120;
   private lfoValue = 0;
   private control = 0;
-  /** Notas mantenidas en modo mono (última tiene prioridad). */
-  private readonly monoStack: { id: number; note: number; velocity: number }[] = [];
 
   constructor(sampleRate: number) {
+    super();
     this.sampleRate = sampleRate;
     this.p = new Float64Array(FM4_PARAMS.map((s) => s.default));
     this.applyEnvelopes();
@@ -87,12 +72,6 @@ export class Fm4Synth {
 
   setBpm(bpm: number): void {
     this.bpm = bpm;
-  }
-
-  get activeVoices(): number {
-    let n = 0;
-    for (const v of this.voices) if (v.active) n++;
-    return n;
   }
 
   /** Nivel de cada operador (0–1) para el display. */
@@ -132,58 +111,15 @@ export class Fm4Synth {
     }
   }
 
-  noteOn(note: number, velocity: number, id: number): void {
-    const limit = Math.round(this.p[I.voices!]!);
-    if (limit <= 1) return this.monoOn(note, velocity, id);
-    let voice: Voice | null = null;
-    for (let i = 0; i < limit; i++) if (!this.voices[i]!.active) voice = voice ?? this.voices[i]!;
-    if (!voice) voice = this.steal(limit);
-    this.start(voice, note, velocity, id, !voice.active);
+  protected voiceLimit(): number {
+    return Math.round(this.p[I.voices!]!);
   }
 
-  noteOff(id: number): void {
-    if (Math.round(this.p[I.voices!]!) <= 1) return this.monoOff(id);
-    for (const v of this.voices) if (v.id === id && v.gate) this.release(v);
+  protected glideMs(): number {
+    return this.p[I.glide!]!;
   }
 
-  allNotesOff(): void {
-    this.monoStack.length = 0;
-    for (const v of this.voices) if (v.gate) this.release(v);
-  }
-
-  kill(): void {
-    this.monoStack.length = 0;
-    for (const v of this.voices) {
-      v.gate = false;
-      for (const op of v.ops) op.env.kill();
-      v.fenv.kill();
-    }
-  }
-
-  private steal(limit: number): Voice {
-    let best: Voice | null = null;
-    for (let i = 0; i < limit; i++) {
-      const v = this.voices[i]!;
-      // Primero la liberada más vieja; si no hay, la más vieja.
-      if (
-        !best ||
-        (v.releasing && !best.releasing) ||
-        (v.releasing === best.releasing && v.age < best.age)
-      )
-        best = v;
-    }
-    return best!;
-  }
-
-  private start(v: Voice, note: number, velocity: number, id: number, fresh: boolean): void {
-    v.note = note;
-    v.target = note;
-    v.pitch = this.p[I.glide!]! > 2 ? this.lastPitch : note;
-    v.id = id;
-    v.velocity = velocity;
-    v.gate = true;
-    v.age = ++this.age;
-    v.t = 0;
+  protected onStart(v: Voice, fresh: boolean): void {
     if (fresh) {
       for (const op of v.ops) {
         op.phase = 0;
@@ -193,41 +129,16 @@ export class Fm4Synth {
     }
     for (const op of v.ops) op.env.gate();
     v.fenv.gate();
-    this.lastPitch = note;
   }
 
-  private release(v: Voice): void {
-    v.gate = false;
+  protected onRelease(v: Voice): void {
     for (const op of v.ops) op.env.release();
     v.fenv.release();
   }
 
-  private monoOn(note: number, velocity: number, id: number): void {
-    const v = this.voices[0]!;
-    this.monoStack.push({ id, note, velocity });
-    if (v.gate) {
-      // Legato: cambia la altura (con glide) sin redisparar las envolventes.
-      v.target = note;
-      v.id = id;
-      if (this.p[I.glide!]! <= 2) v.pitch = note;
-      this.lastPitch = note;
-      return;
-    }
-    this.start(v, note, velocity, id, !v.active);
-  }
-
-  private monoOff(id: number): void {
-    const i = this.monoStack.findIndex((n) => n.id === id);
-    if (i < 0) return;
-    this.monoStack.splice(i, 1);
-    const v = this.voices[0]!;
-    if (v.id !== id) return;
-    const prev = this.monoStack[this.monoStack.length - 1];
-    if (prev) {
-      v.target = prev.note;
-      v.id = prev.id;
-      if (this.p[I.glide!]! <= 2) v.pitch = prev.note;
-    } else this.release(v);
+  protected onKill(v: Voice): void {
+    for (const op of v.ops) op.env.kill();
+    v.fenv.kill();
   }
 
   /** Suma la salida en `out[start..end)`. */
