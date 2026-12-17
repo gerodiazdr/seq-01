@@ -220,3 +220,11 @@ export function setCellVelocity(gi: number, sound: number, cell: number, velocit
     for (const e of eventsAt(p, sound, cell, step)) e.velocity = v;
   });
 }
+
+/** Largo de un evento recién grabado (modo KEYS: noteOff). */
+export function setEventLength(gi: number, slot: number, id: string, lengthTicks: number): void {
+  withPattern(gi, slot, (p) => {
+    const e = p.events.find((x) => x.id === id);
+    if (e) e.lengthTicks = Math.max(1, Math.min(p.lengthTicks, Math.round(lengthTicks)));
+  });
+}

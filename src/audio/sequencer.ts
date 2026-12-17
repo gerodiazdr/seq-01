@@ -187,20 +187,21 @@ export class Sequencer implements TransportListener {
     velocity: number,
     quantize: number | null,
     lengthTicks = TICKS_PER_16TH,
-  ): void {
+    note = 60,
+  ): { id: string; slot: number } | null {
     const p = this.deps.getProject();
     const slot = this.slotOf(p, gi);
     const pattern = this.patternOf(p, gi);
     const len = pattern?.lengthTicks ?? TICKS_PER_BAR;
     const start = this.starts[gi]!;
-    if (tick < -(quantize ?? TICKS_PER_16TH) / 2) return;
+    if (tick < -(quantize ?? TICKS_PER_16TH) / 2) return null;
     const raw = Math.max(0, tick) - start;
     const pos = quantizeTick(raw, quantize, len);
     const ev = this.deps.addEvent(gi, slot, {
       sound,
       tick: pos,
       lengthTicks: quantize ?? lengthTicks,
-      note: 60,
+      note,
       velocity,
       probability: 100,
       ratchet: 1,
@@ -210,10 +211,18 @@ export class Sequencer implements TransportListener {
     let abs = start + loop * len + pos;
     if (abs < tick - len / 2) abs += len;
     if (abs > tick) this.suppressed.add(`${ev.id}@${abs}`);
+    return { id: ev.id, slot };
   }
 
   /** Igual que `record` pero en un tick exacto de grilla (note repeat). */
-  recordAt(gi: number, sound: number, tick: number, velocity: number, lengthTicks: number): void {
+  recordAt(
+    gi: number,
+    sound: number,
+    tick: number,
+    velocity: number,
+    lengthTicks: number,
+    note = 60,
+  ): void {
     const p = this.deps.getProject();
     const pattern = this.patternOf(p, gi);
     const len = pattern?.lengthTicks ?? TICKS_PER_BAR;
@@ -222,7 +231,7 @@ export class Sequencer implements TransportListener {
       sound,
       tick: pos,
       lengthTicks,
-      note: 60,
+      note,
       velocity,
       probability: 100,
       ratchet: 1,

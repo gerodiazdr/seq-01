@@ -3,6 +3,7 @@ import { PAD_GRID_CODES, padIndexAt } from '../../input/padLayout';
 import { useSelection } from '../../state/selection';
 import { useUi } from '../../state/ui';
 import { Pad } from '../components/Pad';
+import { KeysView } from './KeysView';
 import { StepPads } from './StepPads';
 import { useSettings } from '../../state/settings';
 import { pressPad, releasePad } from '../performance';
@@ -12,7 +13,7 @@ import styles from './PadsSection.module.css';
 const TITLE = { pad: 'Pads', keys: 'Teclado', step: 'Pasos' } as const;
 const HINTS = {
   pad: ['⇧ + tecla: seleccionar sin disparar', 'mantener M mute · B solo · N repeat · ⌫ borrar'],
-  keys: ['el modo KEYS llega con FM4 (Fase 4)', 'Tab o Esc para volver'],
+  keys: ['acordes en sonidos polifónicos', 'en drums, la tecla transpone'],
   step: ['⇧ + tecla: seleccionar paso', '⇧ ← →: compás · ⌫: borrar pasos'],
 } as const;
 
@@ -36,11 +37,15 @@ export function PadsSection() {
         <span className={styles.group}>
           {mode === 'step'
             ? `${GROUP_IDS[gi]} · ${String(si + 1).padStart(2, '0')} ${sound.name || 'vacío'} · ${seqPage + 1}`
-            : `${GROUP_IDS[gi]} · ${group.name || 'vacío'}`}
+            : mode === 'keys'
+              ? `${GROUP_IDS[gi]} · ${String(si + 1).padStart(2, '0')} ${sound.name || 'vacío'}`
+              : `${GROUP_IDS[gi]} · ${group.name || 'vacío'}`}
         </span>
       </header>
       {mode === 'step' ? (
         <StepPads />
+      ) : mode === 'keys' ? (
+        <KeysView />
       ) : (
         <div className={styles.grid}>
           {PAD_GRID_CODES.map((row, r) =>

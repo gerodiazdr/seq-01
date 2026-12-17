@@ -1,0 +1,95 @@
+.keys {
+  margin-top: 12px;
+}
+
+.keyboard {
+  position: relative;
+  width: 286px;
+  height: 150px;
+}
+
+.white,
+.black {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0;
+  border-radius: 0 0 3px 3px;
+  touch-action: none;
+}
+
+.white {
+  width: 25px;
+  height: 150px;
+  gap: 3px;
+  padding-bottom: 6px;
+  background: var(--c-panel);
+  color: var(--c-ink);
+  border: var(--line) solid var(--c-line);
+}
+
+.black {
+  z-index: 1;
+  width: 18px;
+  height: 90px;
+  padding-bottom: 5px;
+  background: var(--c-ink);
+  color: var(--c-panel);
+  border: var(--line) solid var(--c-ink);
+  border-radius: 0 0 2px 2px;
+}
+
+.white[data-on],
+.black[data-on] {
+  background: var(--key-color);
+  color: var(--key-fg);
+  border-color: var(--key-color);
+}
+
+.name {
+  font-size: var(--fs-label);
+  line-height: 12px;
+}
+
+.letter {
+  composes: mono from '../text.module.css';
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 13px;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  border-top: var(--line) solid var(--c-line);
+}
+
+.label {
+  width: 96px;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: var(--tracking-tag);
+  color: var(--c-ink-2);
+}
+
+.value {
+  composes: mono from '../text.module.css';
+  font-size: var(--fs-value);
+  font-weight: 500;
+}
+
+.hint {
+  composes: hint from '../text.module.css';
+  margin-left: auto;
+}

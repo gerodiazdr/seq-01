@@ -11,7 +11,7 @@ import {
 } from './scheduler/transport';
 import type { VisualQueue } from './scheduler/visualQueue';
 
-type Held = { group: number; sound: number; velocity: number };
+type Held = { group: number; sound: number; velocity: number; note: number };
 
 export type NoteRepeatDeps = {
   player: Player;
@@ -27,6 +27,7 @@ export type NoteRepeatDeps = {
     tick: number,
     velocity: number,
     lengthTicks: number,
+    note: number,
   ) => void;
   /** Avisa si el reloj tiene que seguir corriendo para el transporte propio. */
   onFreeRunning: (running: boolean) => void;
@@ -55,8 +56,8 @@ export class NoteRepeat implements TransportListener {
     }
   }
 
-  press(group: number, sound: number, velocity: number): void {
-    this.held.set(`${group}:${sound}`, { group, sound, velocity });
+  press(group: number, sound: number, velocity: number, note: number): void {
+    this.held.set(`${group}:${sound}:${note}`, { group, sound, velocity, note });
     if (!this.deps.main.isPlaying && !this.free.isPlaying) {
       this.free.setBpm(this.deps.bpm());
       this.free.start(0);
@@ -64,8 +65,8 @@ export class NoteRepeat implements TransportListener {
     }
   }
 
-  release(group: number, sound: number): void {
-    this.held.delete(`${group}:${sound}`);
+  release(group: number, sound: number, note: number): void {
+    this.held.delete(`${group}:${sound}:${note}`);
     if (this.held.size === 0) this.stopFree();
   }
 
@@ -94,8 +95,9 @@ export class NoteRepeat implements TransportListener {
     for (const t of ticksIn(Math.max(0, w.fromTick), w.toTick, rate)) {
       const time = w.timeOf(t);
       for (const h of this.held.values()) {
-        const length = w.timeOf(t + rate) - time;
-        if (!this.deps.player.trigger(h.group, h.sound, time, h.velocity, length * 0.9)) continue;
+        const id = this.deps.player.noteOn(h.group, h.sound, time, h.note, h.velocity);
+        if (id < 0) continue;
+        if (id > 0) this.deps.player.noteOff(h.group, h.sound, w.timeOf(t + rate * 0.9), id);
         this.deps.visual.push({
           time,
           kind: 'pad',
@@ -103,7 +105,7 @@ export class NoteRepeat implements TransportListener {
           group: h.group,
           value: h.velocity,
         });
-        if (recordable) this.deps.record(h.group, h.sound, t, h.velocity, rate);
+        if (recordable) this.deps.record(h.group, h.sound, t, h.velocity, rate, h.note);
       }
     }
   }

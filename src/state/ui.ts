@@ -36,6 +36,10 @@ type UiState = {
   seqPage: number;
   /** Última escena lanzada (para Shift+, / Shift+.). */
   scene: number;
+  /** Octava del modo KEYS: la tecla A es el C de esta octava (3 → C3 = 60). */
+  octave: number;
+  /** Notas MIDI sostenidas en el modo KEYS (para el teclado en pantalla). */
+  heldNotes: number[];
   setMode: (mode: InputMode) => void;
   selectGroup: (index: number) => void;
   selectSound: (index: number) => void;
@@ -48,6 +52,8 @@ type UiState = {
   selectStep: (cell: number | null) => void;
   setSeqPage: (page: number) => void;
   setScene: (scene: number) => void;
+  setOctave: (octave: number) => void;
+  setHeldNotes: (notes: number[]) => void;
 };
 
 const clampIndex = (i: number, n: number) => Math.min(n - 1, Math.max(0, i));
@@ -67,6 +73,8 @@ export const useUi = create<UiState>()((set) => ({
   selectedStep: null,
   seqPage: 0,
   scene: 0,
+  octave: 3,
+  heldNotes: [],
   setMode: (mode) => set({ mode }),
   selectGroup: (index) =>
     set({
@@ -92,4 +100,6 @@ export const useUi = create<UiState>()((set) => ({
   selectStep: (selectedStep) => set({ selectedStep, paramPage: 0, lastInteraction: now() }),
   setSeqPage: (seqPage) => set({ seqPage: Math.max(0, seqPage), selectedStep: null }),
   setScene: (scene) => set({ scene }),
+  setOctave: (octave) => set({ octave: Math.min(7, Math.max(-1, octave)) }),
+  setHeldNotes: (heldNotes) => set({ heldNotes }),
 }));
