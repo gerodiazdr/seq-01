@@ -27,7 +27,7 @@ Registro de decisiones donde el spec deja margen o donde elegí algo distinto. U
 - **D-015 · Display en canvas.** Canvas 2D con backing store a `devicePixelRatio × escala del lienzo`, para que se vea nítido aunque el dispositivo esté escalado. El loop de rAF corre solo si el display es visible y la pestaña está activa.
 - **D-016 · Elementos del canvas que el spec no nombra.** Se suman al layout: botones de proyectos, exportar, ajustes y mapa de teclado en la barra superior; pestañas KITS / PRESETS / SONIDOS / FX en el browser; vistas GRID / PIANO ROLL / SONG en el secuenciador.
 - **D-021 · Pads con mouse vs. teclado.** Click en un pad = disparar y seleccionar; `Shift`+click = solo seleccionar. Con el teclado (Fase 2), la tecla solo dispara: así tocar no mueve los encoders a otro sonido.
-- **D-022 · Datos de muestra en la Fase 0.** Nombres de kits y sonidos y un set de parámetros de kick viven en `src/ui/views/placeholder.ts` para ver el layout con contenido. Transporte, M/S y browser solo cambian de estado visual. Todo eso se reemplaza en las Fases 1–3.
+- **D-022 · Datos de muestra en la Fase 0.** Nombres de kits y sonidos y un set de parámetros de kick viven en `src/ui/views/placeholder.ts` para ver el layout con contenido. M/S, REC y browser solo cambian de estado visual (el transporte funciona desde la Fase 1). Todo eso se reemplaza en las Fases 2–3.
 
 ## Audio y secuenciador _(preliminares)_
 
@@ -35,3 +35,20 @@ Registro de decisiones donde el spec deja margen o donde elegí algo distinto. U
 - **D-018 · Lanzamiento cuantizado.** Por defecto, los cambios de pattern y de escena entran al final del compás; la opción "fin del pattern" queda en settings.
 - **D-019 · PRNG de probabilidad.** mulberry32 con seed = hash(id del pattern, número de vuelta, id del evento): el mismo evento en la misma vuelta da siempre el mismo resultado, en vivo y en el export.
 - **D-020 · Solo en dos niveles.** El solo de sonido actúa dentro de su grupo y el solo de grupo entre grupos; se combinan (un sonido suena si su grupo pasa el filtro de grupos y él pasa el de su grupo).
+
+## Fase 1 · Audio, transporte y teclado
+
+- **D-023 · Registro de acciones adelantado.** El registro, el keymap completo (como datos) y el listener existen desde la Fase 1, pero solo están registradas las acciones de transporte y tempo. Así el tap tempo (sin botón en el layout) se puede usar y Space no queda hardcodeado.
+- **D-024 · Cambio de tempo en el borde de lo programado.** Un cambio de BPM se ancla en el último tick ya programado: lo que está en el lookahead (≤ 100 ms) no se mueve y el tempo nuevo arranca desde ahí. Nada se re-programa y no hay saltos.
+- **D-025 · Lookahead adaptativo.** 100 ms con la pestaña visible y 250 ms oculta (el reloj puede atrasarse y nadie toca el BPM con la pestaña oculta). Si igual se atrasa más de 50 ms, se saltan los eventos perdidos en vez de dispararlos todos juntos.
+- **D-026 · Ruta del metrónomo.** Entra al master después del nivel y de los inserts, antes del limiter: no pasa por los efectos y nunca entra en un export.
+- **D-027 · Play desde el compás 1.** No hay pausa: Play siempre arranca en el compás 1. Se revisa con los patterns en la Fase 3.
+- **D-028 · Tiempo audible.** La UI se sincroniza con `getOutputTimestamp()` cuando es confiable; si no, usa `currentTime − baseLatency − outputLatency`.
+- **D-029 · Medidor del master.** Pico L/R en 24 segmentos de 2 dB (−48 a 0 dBFS), caída de 24 dB/s y lectura numérica 10 veces por segundo.
+- **D-030 · Store de transporte.** `playing`, BPM, swing y metrónomo viven en un store; la UI solo toca el store y el runtime de audio lo escucha. BPM y swing pasan al proyecto en la Fase 3.
+- **D-031 · BPM y SWING arrastrables.** Se ajustan como un encoder: BPM a 0,5 BPM/px y ±1 por paso de rueda (Shift: ±0,1); swing en 150 px y ±1 %. Doble click: 120 BPM / 50 %.
+- **D-032 · Limiter.** `DynamicsCompressor` con umbral −1 dB, ratio 20 y knee 0. El nodo suma ~+0,6 dB de makeup gain automático y ~6 ms de retardo fijo, así que el techo real queda cerca de −0,4 dBFS. Si hace falta un techo exacto, va un soft clipper en worklet (Fase 6).
+- **D-033 · Botones sin foco por mouse.** Un click no deja el foco en el botón; si no, Space o Enter lo volverían a activar además de disparar su atajo.
+- **D-034 · Arranque.** Cualquier tecla o click crea y reanuda el AudioContext. Si ese gesto no habilita el audio (Esc, por ejemplo), se queda en la pantalla de arranque. Si después Safari lo suspende, se reanuda en el próximo gesto.
+- **D-035 · Playhead sin pattern.** En la Fase 1 el playhead recorre los 16 pasos del compás. El swing se ve en el playhead pero recién se escucha con los hats de la Fase 3: el metrónomo marca negras y el swing no las mueve.
+- **D-036 · Metrónomo apagado por defecto.** Se prende con METRO o `Shift+M`.
