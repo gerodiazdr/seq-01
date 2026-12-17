@@ -1,0 +1,55 @@
+import { soundParamPages } from '../state/soundParams';
+import { currentSelection } from '../state/selection';
+import { INPUT_MODES, useUi } from '../state/ui';
+import type { ActionDef } from './actions';
+
+const ui = () => useUi.getState();
+
+function rotateMode(dir: 1 | -1) {
+  const i = INPUT_MODES.indexOf(ui().mode);
+  ui().setMode(INPUT_MODES[(i + dir + INPUT_MODES.length) % INPUT_MODES.length]!);
+}
+
+function movePage(dir: 1 | -1) {
+  const count = soundParamPages(currentSelection().sound).length;
+  if (count === 0) return;
+  const next = Math.min(count - 1, Math.max(0, ui().paramPage + dir));
+  ui().setParamPage(next);
+}
+
+/** Navegación global: modo, selección, páginas y Esc. */
+export function uiActions(): ActionDef[] {
+  return [
+    { id: 'mode.next', label: 'Modo siguiente', run: () => rotateMode(1) },
+    { id: 'mode.prev', label: 'Modo anterior', run: () => rotateMode(-1) },
+    {
+      id: 'ui.escape',
+      label: 'Volver a PAD y deseleccionar',
+      run: () => {
+        ui().setMode('pad');
+        ui().armEncoder(null);
+        ui().setHold(null);
+      },
+    },
+    {
+      id: 'sound.prev',
+      label: 'Sonido anterior',
+      repeat: true,
+      run: () => ui().selectSound(ui().soundIndex - 1),
+    },
+    {
+      id: 'sound.next',
+      label: 'Sonido siguiente',
+      repeat: true,
+      run: () => ui().selectSound(ui().soundIndex + 1),
+    },
+    { id: 'page.prev', label: 'Página anterior', run: () => movePage(-1) },
+    { id: 'page.next', label: 'Página siguiente', run: () => movePage(1) },
+    { id: 'group.prev', label: 'Grupo anterior', run: () => ui().selectGroup(ui().groupIndex - 1) },
+    {
+      id: 'group.next',
+      label: 'Grupo siguiente',
+      run: () => ui().selectGroup(ui().groupIndex + 1),
+    },
+  ];
+}

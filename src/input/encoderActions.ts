@@ -1,0 +1,62 @@
+import { formatParam, fromNormalized, toNormalized } from '../audio/params';
+import { setSoundParam } from '../state/project';
+import { currentSelection } from '../state/selection';
+import { readParam, soundParamPages } from '../state/soundParams';
+import { useUi } from '../state/ui';
+import { applyWheel, WHEEL_NOTCH_PX } from '../ui/components/Encoder/encoderMath';
+import type { ActionDef } from './actions';
+
+/** Mueve el encoder armado un paso (como un click de rueda; con `fine`, 10 veces más fino). */
+export function nudgeArmedEncoder(dir: 1 | -1, fine: boolean): void {
+  const ui = useUi.getState();
+  const index = ui.armedEncoder;
+  if (index === null) return;
+  const { gi, si, sound } = currentSelection();
+  const pages = soundParamPages(sound);
+  const p = pages[Math.min(ui.paramPage, pages.length - 1)]?.params[index];
+  if (!p) return;
+  const n = applyWheel(p, toNormalized(p, readParam(sound, p)), -dir * WHEEL_NOTCH_PX, fine);
+  const value = fromNormalized(p, n);
+  setSoundParam(gi, si, p, value);
+  ui.touchParam({
+    label: p.label,
+    text: formatParam(p, value),
+    encoder: index,
+    n: toNormalized(p, value),
+  });
+}
+
+/** Encoders por teclado: 5–8 (Shift: 5–8 de la segunda mitad) arman; 9/0 bajan y suben. */
+export function encoderActions(): ActionDef[] {
+  return [
+    ...Array.from({ length: 8 }, (_, i) => ({
+      id: `encoder.arm.${i + 1}`,
+      label: `Armar el encoder ${i + 1}`,
+      run: () => useUi.getState().armEncoder(i),
+    })),
+    {
+      id: 'encoder.dec',
+      label: 'Bajar el encoder armado',
+      repeat: true,
+      run: () => nudgeArmedEncoder(-1, false),
+    },
+    {
+      id: 'encoder.inc',
+      label: 'Subir el encoder armado',
+      repeat: true,
+      run: () => nudgeArmedEncoder(1, false),
+    },
+    {
+      id: 'encoder.decFine',
+      label: 'Bajar fino',
+      repeat: true,
+      run: () => nudgeArmedEncoder(-1, true),
+    },
+    {
+      id: 'encoder.incFine',
+      label: 'Subir fino',
+      repeat: true,
+      run: () => nudgeArmedEncoder(1, true),
+    },
+  ];
+}
