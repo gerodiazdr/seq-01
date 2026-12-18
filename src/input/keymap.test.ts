@@ -182,6 +182,39 @@ describe('KeyboardController', () => {
   });
 });
 
+describe('teclado bloqueado', () => {
+  it('con una ventana abierta no corre atajos ni anula teclas', () => {
+    let ran = 0;
+    const off = registerActions([{ id: 'transport.toggle', label: 'x', run: () => ran++ }]);
+    let blocked = true;
+    const kb = new KeyboardController({
+      keymap: () => DEFAULT_KEYMAP,
+      mode: () => 'pad',
+      isMac: true,
+      blocked: () => blocked,
+    });
+    const prevent = vi.fn();
+    const ev = {
+      code: 'Space',
+      shiftKey: false,
+      ctrlKey: false,
+      metaKey: false,
+      altKey: false,
+      repeat: false,
+      isComposing: false,
+      target: null,
+      preventDefault: prevent,
+    };
+    expect(kb.keydown(ev)).toBe(false);
+    expect(ran).toBe(0);
+    expect(prevent).not.toHaveBeenCalled();
+    blocked = false;
+    expect(kb.keydown(ev)).toBe(true);
+    expect(ran).toBe(1);
+    off();
+  });
+});
+
 describe('formatBinding', () => {
   it('etiquetas legibles', () => {
     expect(formatBinding({ code: 'Space' }, false)).toBe('Space');

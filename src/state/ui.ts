@@ -43,6 +43,8 @@ type UiState = {
   heldNotes: number[];
   /** Parte de la cadena de efectos que editan los encoders (pestaña FX), o null. */
   fxTarget: FxTarget | null;
+  /** Ventana abierta sobre el dispositivo: mapa de teclado o ajustes. */
+  modal: Modal | null;
   /** Aviso que el display muestra unos segundos (por ejemplo, un archivo que no se pudo leer). */
   notice: { title: string; body: string; at: number } | null;
   setMode: (mode: InputMode) => void;
@@ -61,7 +63,10 @@ type UiState = {
   setHeldNotes: (notes: number[]) => void;
   showNotice: (title: string, body: string) => void;
   setFxTarget: (t: FxTarget | null) => void;
+  setModal: (modal: Modal | null) => void;
 };
+
+export type Modal = 'keymap' | 'settings';
 
 const clampIndex = (i: number, n: number) => Math.min(n - 1, Math.max(0, i));
 
@@ -84,6 +89,7 @@ export const useUi = create<UiState>()((set) => ({
   heldNotes: [],
   notice: null,
   fxTarget: null,
+  modal: null,
   setMode: (mode) => set({ mode }),
   selectGroup: (index) =>
     set({
@@ -115,4 +121,5 @@ export const useUi = create<UiState>()((set) => ({
   showNotice: (title, body) => set({ notice: { title, body, at: now() } }),
   setFxTarget: (fxTarget) =>
     set({ fxTarget, selectedStep: null, paramPage: 0, lastInteraction: now() }),
+  setModal: (modal) => set({ modal }),
 }));

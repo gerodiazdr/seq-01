@@ -49,6 +49,12 @@ export function uiActions(): ActionDef[] {
     { id: 'page.next', label: 'Página siguiente', run: () => movePage(1) },
     { id: 'group.prev', label: 'Grupo anterior', run: () => ui().selectGroup(ui().groupIndex - 1) },
     {
+      id: 'help.keymap',
+      label: 'Mapa de teclado',
+      run: () => ui().setModal(ui().modal === 'keymap' ? null : 'keymap'),
+    },
+    { id: 'settings.open', label: 'Ajustes y atajos', run: () => ui().setModal('settings') },
+    {
       id: 'group.next',
       label: 'Grupo siguiente',
       run: () => ui().selectGroup(ui().groupIndex + 1),

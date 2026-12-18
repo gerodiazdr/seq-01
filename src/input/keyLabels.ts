@@ -1,10 +1,10 @@
 /**
- * Etiquetas US por `event.code`. Desde la Fase 7 se reemplazan por las del layout
- * real (`navigator.keyboard.getLayoutMap()`) cuando el navegador lo soporta.
+ * Etiquetas US por `event.code`. Con `navigator.keyboard.getLayoutMap()` se usan
+ * las del layout real (ver layout.ts).
  */
 const SPECIAL: Record<string, string> = {
   Space: 'Space',
-  Enter: 'Enter',
+  Enter: '↵',
   Tab: 'Tab',
   Escape: 'Esc',
   Backspace: '⌫',
@@ -31,13 +31,24 @@ export function usLabel(code: string): string {
   return SPECIAL[code] ?? code;
 }
 
-/** Etiqueta legible de un atajo: `Space`, `⇧Space`, `⌘Z`, `?`. */
+/** Teclas de un atajo, una por tecla física: `['⌘', '⇧', 'Z']`, `['?']`. */
+export function bindingParts(
+  b: { code: string; shift?: boolean; mod?: boolean },
+  isMac: boolean,
+  label: (code: string) => string = usLabel,
+): string[] {
+  // `?` es Shift+/ en US y se lee mejor como tal.
+  if (b.shift && !b.mod && b.code === 'Slash' && label('Slash') === '/') return ['?'];
+  return [...(b.mod ? [isMac ? '⌘' : 'Ctrl'] : []), ...(b.shift ? ['⇧'] : []), label(b.code)];
+}
+
+/** Etiqueta legible de un atajo: `Space`, `⇧Space`, `⌘Z`, `Ctrl+Z`, `?`. */
 export function formatBinding(
   b: { code: string; shift?: boolean; mod?: boolean },
   isMac: boolean,
   label: (code: string) => string = usLabel,
 ): string {
-  // `?` es Shift+/ y se lee mejor como tal.
-  if (b.shift && !b.mod && b.code === 'Slash') return '?';
-  return (b.mod ? (isMac ? '⌘' : 'Ctrl+') : '') + (b.shift ? '⇧' : '') + label(b.code);
+  const parts = bindingParts(b, isMac, label);
+  const key = parts.pop()!;
+  return parts.map((p) => (p === 'Ctrl' ? 'Ctrl+' : p)).join('') + key;
 }

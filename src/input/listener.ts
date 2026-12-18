@@ -6,6 +6,8 @@ export type KeyboardOptions = {
   keymap: () => readonly KeyBinding[];
   mode: () => ModeContext;
   isMac: boolean;
+  /** Con una ventana abierta (mapa, ajustes) los atajos no corren: ella maneja sus teclas. */
+  blocked?: () => boolean;
 };
 
 /** Teclas cuyo comportamiento del navegador (scroll, foco) se anula siempre (punto de falla 21). */
@@ -41,6 +43,7 @@ export class KeyboardController {
   keydown(e: KeyEventLike): boolean {
     if (e.isComposing) return false;
     if (isEditableTarget(e.target)) return false;
+    if (this.opts.blocked?.()) return false;
     const chord = chordOf(e, this.opts.isMac);
     const binding = findBinding(this.opts.keymap(), chord, this.opts.mode());
     const action = binding && getAction(binding.actionId);

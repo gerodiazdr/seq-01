@@ -7,6 +7,7 @@ import './ui/global.css';
 import { App } from './App';
 import { PRODUCT_NAME } from './brand';
 import { loadLastProject, startAutosave } from './persistence/projects';
+import { loadKeyboardLayout } from './input/layout';
 import { useProject } from './state/project';
 import { useTransport } from './state/transport';
 import { useUi } from './state/ui';
@@ -31,6 +32,7 @@ if (!root) throw new Error('No se encontró #root');
 void loadLastProject().then((project) => {
   if (project) useProject.getState().replace(project);
   startAutosave();
+  void loadKeyboardLayout();
   createRoot(root).render(
     <StrictMode>
       <App />
