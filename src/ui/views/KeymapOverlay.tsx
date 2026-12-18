@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { PRODUCT_NAME } from '../../brand';
 import { bindingParts } from '../../input/keyLabels';
 import type { ActionContext, KeyBinding, ModeContext } from '../../input/keymap';
 import { layoutLabel, useKeyLayout } from '../../input/layout';
-import { isMacPlatform } from '../../input/match';
+import { sameChord } from '../../input/keymapEdit';
+import { chordOf, isMacPlatform } from '../../input/match';
 import { currentBinding, useKeymap } from '../../state/keymap';
 import { useUi } from '../../state/ui';
 import {
@@ -262,6 +263,19 @@ export function KeymapOverlay() {
   const [tab, setTab] = useState<ActionContext>(mode as ModeContext);
   const label = useMemo(() => (code: string) => layoutLabel(code, map), [map]);
   const close = () => useUi.getState().setModal(null);
+  // El mismo atajo que lo abre lo cierra (con la ventana abierta el teclado está bloqueado).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const c = chordOf(e, isMac);
+      const open = currentBinding(useKeymap.getState().keymap, 'help.keymap', 'global');
+      if (open && !c.other && !e.repeat && sameChord(open, c)) {
+        e.preventDefault();
+        useUi.getState().setModal(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const rows = ROWS.map((r) =>
     r.map(([code, w]) => ({ code, w, ...faceOf(code, tab, keymap, label) })),
   );
