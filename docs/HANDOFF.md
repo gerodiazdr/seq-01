@@ -5,22 +5,22 @@ Documento para retomar el trabajo en una sesión nueva sin contexto. Se actualiz
 - **Spec:** el prompt original de SEQ-O1 (fases en su sección 11, puntos de falla en la 12).
 - **Diseño:** `docs/design/` (copia del canvas "Pantallas de SEQ-01"; ver su README).
 - **Decisiones:** `docs/DECISIONS.md` · **Teclado:** `docs/KEYMAP.md`.
-- **Modo de trabajo:** el usuario pidió seguir de fase en fase sin frenar hasta que todo funcione. Solo se pide confirmación para acciones hacia afuera (crear el repo en GitHub, deploy en Dokploy).
+- **Modo de trabajo:** el usuario pidió seguir de fase en fase sin frenar hasta que todo funcione. Solo se pide confirmación para acciones hacia afuera. El repo se publicó en GitHub con su OK; el deploy (Vercel) lo hace el usuario.
 
 ## Estado
 
-| Fase                                  | Estado                                       |
-| ------------------------------------- | -------------------------------------------- |
-| 0 · Scaffold y sistema de diseño      | ✅ 2026-12-17                                |
-| 1 · Núcleo de audio y transporte      | ✅ 2026-12-17                                |
-| 2 · Drums, pads y modo PAD            | ✅ 2026-12-17                                |
-| 3 · Secuenciador                      | ✅ 2026-12-17                                |
-| 4 · FM4 y modo KEYS                   | ✅ 2026-12-18                                |
-| 5 · SUBTRACT, SAMPLER y piano roll    | ✅ 2026-12-18                                |
-| 6 · Efectos                           | ✅ 2026-12-18                                |
-| 7 · Editor de atajos                  | ✅ 2026-12-18                                |
-| 8 · Escenas, song, proyectos y export | ✅ 2026-12-18                                |
-| 9 · Pulido y deploy                   | código ✅ · deploy pendiente de confirmación |
+| Fase                                  | Estado                                               |
+| ------------------------------------- | ---------------------------------------------------- |
+| 0 · Scaffold y sistema de diseño      | ✅ 2026-12-17                                        |
+| 1 · Núcleo de audio y transporte      | ✅ 2026-12-17                                        |
+| 2 · Drums, pads y modo PAD            | ✅ 2026-12-17                                        |
+| 3 · Secuenciador                      | ✅ 2026-12-17                                        |
+| 4 · FM4 y modo KEYS                   | ✅ 2026-12-18                                        |
+| 5 · SUBTRACT, SAMPLER y piano roll    | ✅ 2026-12-18                                        |
+| 6 · Efectos                           | ✅ 2026-12-18                                        |
+| 7 · Editor de atajos                  | ✅ 2026-12-18                                        |
+| 8 · Escenas, song, proyectos y export | ✅ 2026-12-18                                        |
+| 9 · Pulido y deploy                   | ✅ 2026-12-18 (deploy en Vercel a cargo del usuario) |
 
 ## Cómo correrlo
 
@@ -44,14 +44,23 @@ docker build -t seq-o1 .
 docker run --rm -p 8080:80 seq-o1   # http://localhost:8080 (localhost cuenta como contexto seguro)
 ```
 
-## Deploy en Dokploy
+## Deploy en Vercel
 
-1. Subir el repo a GitHub (con confirmación del usuario).
-2. En el panel de Dokploy, crear una **Application**: proveedor GitHub, rama `main` y build type **Dockerfile** (en la raíz). El contenedor escucha en el puerto 80 y tiene healthcheck en `/healthz`.
-3. **Domains:** agregar el dominio con **HTTPS** y certificado de Let's Encrypt. Sin HTTPS, los AudioWorklet no cargan y los sintes no suenan.
-4. Deploy. Con autodeploy, cada push a `main` vuelve a construir la imagen.
+El usuario lo sube a Vercel (D-122). `vercel.json` ya trae todo:
+
+- build `npm run build` y salida `dist/`;
+- fallback al `index.html`;
+- caché larga para `/assets/`;
+- las mismas cabeceras de seguridad y CSP que el nginx del Dockerfile.
+
+Vercel da HTTPS solo, que es lo que exigen los AudioWorklet.
+
+1. En Vercel: **Add New → Project**, importar `gerodiazdr/seq-o1` y dejar los valores que detecta (framework Vite). Node ≥ 22 sale de `engines`.
+2. Deploy. Cada push a `main` genera un deploy nuevo; las ramas, previews.
 
 Checklist después del deploy: abre por HTTPS, «apretá cualquier tecla» arranca el audio, suenan FM4 y SUBTRACT (worklet), exportar WAV funciona y la consola no muestra errores de CSP.
+
+La imagen Docker (`Dockerfile` + `deploy/nginx.conf`) queda como alternativa para cualquier hosting de contenedores.
 
 ## Navegadores
 
@@ -155,13 +164,10 @@ Flujo de un golpe en vivo: tecla o click → `pressPad` → `player.trigger(…,
 3. Con el demo sonando 5 minutos: sin cortes ni saltos (ver también la pestaña en segundo plano).
 4. Firefox y Safari: arrancar, tocar el demo, un acorde en KEYS (grupo C), exportar un WAV y recargar.
 5. `docker build` y `docker run` como arriba: todo funciona y la consola no muestra errores de CSP.
-6. Después del deploy: el checklist de «Deploy en Dokploy».
+6. Después del deploy en Vercel: el checklist de «Deploy en Vercel».
 
 ## Próximo paso
 
-Falta solo lo que sale hacia afuera y necesita OK del usuario:
-
-- crear el repo en GitHub y subirlo;
-- crear la app en Dokploy con el dominio y HTTPS, y deployar.
-
-Queda abierto el nombre: el spec dice **SEQ-O1** (con O) y la carpeta y el canvas dicen SEQ-01 (con cero). Cambiarlo es una constante en `src/brand.ts`.
+- El repo está en GitHub (público): https://github.com/gerodiazdr/seq-o1. El deploy en Vercel lo hace el usuario.
+- QA manual de las fases en Chrome y una pasada a mano en Safari real.
+- Ideas fuera de la v1 (spec §13): parameter locks, MIDI, grabación de audio y compases distintos de 4/4.

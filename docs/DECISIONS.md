@@ -174,3 +174,4 @@ Registro de decisiones donde el spec deja margen o donde elegí algo distinto. U
   - **nginx:** gzip, fallback al index, `/healthz` y cabeceras de seguridad. La CSP permite solo el mismo origen, `data:` en fuentes (Vite incrusta algunas chicas) y `blob:` en workers, imágenes y media.
   - **HTTPS:** lo pone Dokploy (Traefik + Let's Encrypt). Sin HTTPS, los AudioWorklet no andan (punto de falla 9).
 - **D-121 · Proyecto abierto exportable.** En la ventana de proyectos, la fila del abierto tiene el botón de exportar (abrir y borrar no aplican).
+- **D-122 · Vercel en lugar de Dokploy.** El usuario decidió subirlo a Vercel, no a Dokploy. `vercel.json` replica la caché y las cabeceras del nginx. El repo es público en GitHub con el nombre SEQ-O1 (con O), que confirma D-001.
