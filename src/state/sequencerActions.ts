@@ -58,12 +58,14 @@ export function withPattern(gi: number, slot: number, fn: (p: Draft<Pattern>) =>
 export function toggleStepAt(gi: number, sound: number, cell: number): void {
   const s = project().groups[gi]?.sounds[sound];
   if (!s || s.engine.type === 'empty') return;
-  withPattern(gi, editSlot(gi), (p) =>
+  const slot = editSlot(gi);
+  withPattern(gi, slot, (p) =>
     toggleStep(p, sound, cell, stepTicks(), {
       velocity: useUi.getState().velocity,
       note: s.rootNote,
     }),
   );
+  ensurePlaying(gi, slot);
 }
 
 /** Elige el pattern de un grupo (null = silencio): entra al final del compás si está sonando (D-018). */
@@ -138,6 +140,7 @@ export function pastePattern(gi: number): void {
       events: src.events.map((e) => ({ ...e, id: crypto.randomUUID() })),
     };
   });
+  ensurePlaying(gi, slot);
 }
 
 export function renamePattern(gi: number, slot: number, name: string): void {
