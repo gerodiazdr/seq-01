@@ -9,18 +9,18 @@ Documento para retomar el trabajo en una sesión nueva sin contexto. Se actualiz
 
 ## Estado
 
-| Fase                                  | Estado        |
-| ------------------------------------- | ------------- |
-| 0 · Scaffold y sistema de diseño      | ✅ 2026-12-17 |
-| 1 · Núcleo de audio y transporte      | ✅ 2026-12-17 |
-| 2 · Drums, pads y modo PAD            | ✅ 2026-12-17 |
-| 3 · Secuenciador                      | ✅ 2026-12-17 |
-| 4 · FM4 y modo KEYS                   | ✅ 2026-12-18 |
-| 5 · SUBTRACT, SAMPLER y piano roll    | ✅ 2026-12-18 |
-| 6 · Efectos                           | ✅ 2026-12-18 |
-| 7 · Editor de atajos                  | ✅ 2026-12-18 |
-| 8 · Escenas, song, proyectos y export | ✅ 2026-12-18 |
-| 9 · Pulido y deploy                   | pendiente     |
+| Fase                                  | Estado                                       |
+| ------------------------------------- | -------------------------------------------- |
+| 0 · Scaffold y sistema de diseño      | ✅ 2026-12-17                                |
+| 1 · Núcleo de audio y transporte      | ✅ 2026-12-17                                |
+| 2 · Drums, pads y modo PAD            | ✅ 2026-12-17                                |
+| 3 · Secuenciador                      | ✅ 2026-12-17                                |
+| 4 · FM4 y modo KEYS                   | ✅ 2026-12-18                                |
+| 5 · SUBTRACT, SAMPLER y piano roll    | ✅ 2026-12-18                                |
+| 6 · Efectos                           | ✅ 2026-12-18                                |
+| 7 · Editor de atajos                  | ✅ 2026-12-18                                |
+| 8 · Escenas, song, proyectos y export | ✅ 2026-12-18                                |
+| 9 · Pulido y deploy                   | código ✅ · deploy pendiente de confirmación |
 
 ## Cómo correrlo
 
@@ -36,6 +36,30 @@ npm run build && npm run preview
 ```
 
 Todavía no hay remote de GitHub: el repo es local (`~/dev/SEQ-01`). En desarrollo, `window.__seq` expone el runtime de audio.
+
+Con Docker:
+
+```bash
+docker build -t seq-o1 .
+docker run --rm -p 8080:80 seq-o1   # http://localhost:8080 (localhost cuenta como contexto seguro)
+```
+
+## Deploy en Dokploy
+
+1. Subir el repo a GitHub (con confirmación del usuario).
+2. En el panel de Dokploy, crear una **Application**: proveedor GitHub, rama `main` y build type **Dockerfile** (en la raíz). El contenedor escucha en el puerto 80 y tiene healthcheck en `/healthz`.
+3. **Domains:** agregar el dominio con **HTTPS** y certificado de Let's Encrypt. Sin HTTPS, los AudioWorklet no cargan y los sintes no suenan.
+4. Deploy. Con autodeploy, cada push a `main` vuelve a construir la imagen.
+
+Checklist después del deploy: abre por HTTPS, «apretá cualquier tecla» arranca el audio, suenan FM4 y SUBTRACT (worklet), exportar WAV funciona y la consola no muestra errores de CSP.
+
+## Navegadores
+
+Chrome y Edge son el target. Firefox y Safari andan, con estas degradaciones (detalle en D-119):
+
+- Etiquetas de teclas en US: no hay `getLayoutMap`.
+- En Firefox, el export no muestra el progreso.
+- Safari puede suspender el audio: se reanuda con el próximo gesto.
 
 ## Arquitectura
 
@@ -124,11 +148,20 @@ Flujo de un golpe en vivo: tecla o click → `pressPad` → `player.trigger(…,
 6. Exportar un proyecto con un sample (arrastrar un WAV a un pad) → baja un `.seqo1.zip`. Borrar el proyecto, importar el zip (botón o arrastrando sobre la zona punteada): vuelve con el sample. Un proyecto sin samples baja un `.seqo1.json`.
 7. Importar un archivo cualquiera: mensaje claro y no cambia nada.
 
+## QA manual de la Fase 9
+
+1. Arranque: la onda respira; al apretar una tecla, el punto pasa a amarillo y la pantalla se apaga antes de que aparezca el dispositivo.
+2. Display: cambiar de sonido, abrir un FX o elegir un paso hace un fundido corto entre vistas. Con `,`/`.` se ve 1,5 s el resumen del pattern.
+3. Con el demo sonando 5 minutos: sin cortes ni saltos (ver también la pestaña en segundo plano).
+4. Firefox y Safari: arrancar, tocar el demo, un acorde en KEYS (grupo C), exportar un WAV y recargar.
+5. `docker build` y `docker run` como arriba: todo funciona y la consola no muestra errores de CSP.
+6. Después del deploy: el checklist de «Deploy en Dokploy».
+
 ## Próximo paso
 
-Fase 9 (pulido y deploy):
+Falta solo lo que sale hacia afuera y necesita OK del usuario:
 
-- Animaciones del display y pulido de la pantalla de arranque.
-- Performance: perfilar con el demo sonando y dividir el bundle (los diálogos y fflate se pueden cargar a pedido; hoy el build avisa >500 kB).
-- Pasada por Firefox y Safari, con las degradaciones documentadas.
-- Dockerfile y config para Dokploy con HTTPS. **Antes de crear el repo en GitHub o de deployar, preguntarle al usuario.**
+- crear el repo en GitHub y subirlo;
+- crear la app en Dokploy con el dominio y HTTPS, y deployar.
+
+Queda abierto el nombre: el spec dice **SEQ-O1** (con O) y la carpeta y el canvas dicen SEQ-01 (con cero). Cambiarlo es una constante en `src/brand.ts`.

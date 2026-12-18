@@ -157,3 +157,20 @@ Registro de decisiones donde el spec deja margen o donde elegí algo distinto. U
 - **D-112 · Archivos de proyecto.** `.seqo1.json` es `{format: "seq-o1-project", version, project}`. El `.seqo1.zip` lleva `project.json`, `samples.json` (id, nombre, tipo, archivo) y `samples/<sha256>.<ext>` con los bytes originales. El ícono de exportar baja un `.zip` si el proyecto usa samples y un `.json` si no. Al importar un zip, cada sample se guarda por el hash de sus bytes; si no coincide con el id del archivo, se corrigen las referencias. Si el formato no es válido, aparece un mensaje claro y no se toca nada.
 - **D-113 · fflate.** Se fijó `fflate@0.8.3` exacta: la 0.8.4 tenía menos de dos semanas.
 - **D-114 · Atajos nuevos.** `Mod+O` abre proyectos y `Mod+⇧E` abre el export. El nombre del proyecto en la barra también abre proyectos.
+
+## Fase 9 · Pulido y deploy
+
+- **D-115 · Bundle.** Las ventanas (mapa, ajustes, export, proyectos) se cargan cuando se abren y `fflate` cuando se importa o exporta un proyecto. React, Immer y Zustand van en un chunk `vendor` aparte, que queda en caché entre deploys. Gzip: app ~69 kB y vendor ~80 kB. Con el demo sonando no hay tareas largas en el hilo principal ni eventos perdidos.
+- **D-116 · Transiciones del display.** Cada vista del display tiene una clave (sonido, FX, paso, REC, song, resumen del pattern, aviso). Al cambiar de clave, la anterior se apaga y la nueva se prende en 150 ms con ease-out. El valor grande del encoder sigue por encima, con su propio fundido.
+- **D-117 · Resumen del pattern.** Al elegir un pattern a mano (`,`/`.` o un click en su número), el display muestra 1,5 s el pattern entero: los 16 sonidos por los pasos, con la intensidad según la velocity y separadores de compás.
+- **D-118 · Arranque.** Mientras espera, la onda respira (cambia solo la amplitud). Al primer gesto, el punto de estado pasa a «arrancando el audio…»; si el audio no arranca, avisa y espera otra tecla. Al arrancar, la pantalla se apaga en 160 ms y el dispositivo aparece en 180 ms. Con `prefers-reduced-motion` no hay animaciones.
+- **D-119 · Navegadores.** Probados con Playwright en Firefox y WebKit: arrancan, suenan (worklet incluido), tocan acordes, guardan en IndexedDB y exportan la song con el mismo largo y el mismo pico que Chrome. Degradaciones:
+  - Firefox y Safari no tienen `navigator.keyboard.getLayoutMap()`, así que se ven las etiquetas US. Las teclas igual se reconocen por posición física.
+  - Firefox no tiene `suspend()` en el contexto offline: el export programa todo antes de renderizar y no muestra el progreso. Cancelar solo descarta el resultado.
+  - Safari puede volver a suspender el audio; se reanuda en el próximo gesto (D-030).
+  - Falta una pasada a mano en Safari real (WebKit de Playwright no es idéntico).
+- **D-120 · Deploy.** El Dockerfile es multi-stage: `node:22-alpine` hace `npm ci` y `npm run build`, y `nginx:1.27-alpine` sirve `dist/`.
+  - **Caché:** los `/assets/` (con hash) llevan un año e `immutable`; el `index.html` va sin caché.
+  - **nginx:** gzip, fallback al index, `/healthz` y cabeceras de seguridad. La CSP permite solo el mismo origen, `data:` en fuentes (Vite incrusta algunas chicas) y `blob:` en workers, imágenes y media.
+  - **HTTPS:** lo pone Dokploy (Traefik + Let's Encrypt). Sin HTTPS, los AudioWorklet no andan (punto de falla 9).
+- **D-121 · Proyecto abierto exportable.** En la ventana de proyectos, la fila del abierto tiene el botón de exportar (abrir y borrar no aplican).
