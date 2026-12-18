@@ -8,6 +8,14 @@ const channel = process.env.PW_CHANNEL ?? 'chrome';
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    rolldownOptions: {
+      output: {
+        // React, Immer y Zustand en su propio archivo: cambian poco y quedan en caché entre deploys.
+        codeSplitting: { groups: [{ name: 'vendor', test: /node_modules/ }] },
+      },
+    },
+  },
   test: {
     projects: [
       {

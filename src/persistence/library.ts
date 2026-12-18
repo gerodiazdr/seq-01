@@ -3,7 +3,7 @@
  * borrar, más el import/export de `.seqo1.json` (sin samples) y `.seqo1.zip` (con
  * samples).
  */
-import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate';
+import type { Zippable } from 'fflate';
 import { PRODUCT_SLUG, PROJECT_EXTENSION } from '../brand';
 import { createDefaultProject } from '../presets/defaultProject';
 import { useProject } from '../state/project';
@@ -198,6 +198,7 @@ export async function exportProject(
       missing: 0,
     };
   }
+  const { strToU8, zipSync } = await import('fflate');
   const files: Zippable = { 'project.json': [strToU8(json), { level: 6 }] };
   const manifest: SampleManifest = [];
   let missing = 0;
@@ -245,6 +246,7 @@ export async function importProject(
   let p: Project;
   let samples = 0;
   if (isZip) {
+    const { strFromU8, unzipSync } = await import('fflate');
     let entries: Record<string, Uint8Array>;
     try {
       entries = unzipSync(bytes);

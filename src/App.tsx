@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import { BootScreen } from './ui/views/BootScreen';
 import { BrowserSection } from './ui/views/BrowserSection';
 import { Device } from './ui/views/Device';
@@ -9,11 +9,21 @@ import { PadsSection } from './ui/views/PadsSection';
 import { SequencerSection } from './ui/views/SequencerSection';
 import { TopBar } from './ui/views/TopBar';
 import { useKeyboard } from './ui/useKeyboard';
-import { KeymapOverlay } from './ui/views/KeymapOverlay';
-import { SettingsDialog } from './ui/views/SettingsDialog';
-import { ExportDialog } from './ui/views/ExportDialog';
-import { ProjectsDialog } from './ui/views/ProjectsDialog';
 import { useUi } from './state/ui';
+
+// Las ventanas se cargan recién cuando se abren (el bundle inicial queda más chico).
+const KeymapOverlay = lazy(() =>
+  import('./ui/views/KeymapOverlay').then((m) => ({ default: m.KeymapOverlay })),
+);
+const SettingsDialog = lazy(() =>
+  import('./ui/views/SettingsDialog').then((m) => ({ default: m.SettingsDialog })),
+);
+const ExportDialog = lazy(() =>
+  import('./ui/views/ExportDialog').then((m) => ({ default: m.ExportDialog })),
+);
+const ProjectsDialog = lazy(() =>
+  import('./ui/views/ProjectsDialog').then((m) => ({ default: m.ProjectsDialog })),
+);
 import { useVisualLoop } from './ui/visualLoop';
 
 export function App() {
@@ -43,9 +53,13 @@ function MainScreen() {
 
 function Modals() {
   const modal = useUi((s) => s.modal);
-  if (modal === 'keymap') return <KeymapOverlay />;
-  if (modal === 'settings') return <SettingsDialog />;
-  if (modal === 'export') return <ExportDialog />;
-  if (modal === 'projects') return <ProjectsDialog />;
-  return null;
+  if (!modal) return null;
+  return (
+    <Suspense fallback={null}>
+      {modal === 'keymap' && <KeymapOverlay />}
+      {modal === 'settings' && <SettingsDialog />}
+      {modal === 'export' && <ExportDialog />}
+      {modal === 'projects' && <ProjectsDialog />}
+    </Suspense>
+  );
 }
