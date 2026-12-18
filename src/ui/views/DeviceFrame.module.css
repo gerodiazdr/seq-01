@@ -27,3 +27,20 @@
   border-radius: var(--radius-body);
   box-shadow: var(--shadow-body);
 }
+
+/* Lo que está sobre el cuerpo aparece en 180 ms (al arrancar y al pasar al dispositivo). */
+.body > * {
+  animation: appear 180ms var(--ease-out) both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body > * {
+    animation: none;
+  }
+}

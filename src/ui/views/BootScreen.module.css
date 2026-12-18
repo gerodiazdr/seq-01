@@ -33,11 +33,35 @@
   margin-left: auto;
 }
 
+.boot {
+  display: contents;
+}
+
 .dot {
   width: 6px;
   height: 6px;
   border-radius: 3px;
   background: var(--c-line);
+}
+
+/* El punto de estado cuenta qué pasa con el audio. */
+.boot[data-phase='starting'] .dot {
+  background: var(--c-yellow);
+  animation: pulse 0.6s ease-in-out infinite alternate;
+}
+
+.boot[data-phase='failed'] .dot {
+  background: var(--c-orange);
+}
+
+.boot[data-phase='leaving'] .dot {
+  background: var(--c-green);
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.3;
+  }
 }
 
 .screen {
@@ -63,6 +87,38 @@
 
 .wave {
   display: block;
+  overflow: visible;
+}
+
+/* En espera la onda respira; al arrancar crece. Solo cambia la amplitud: la línea queda quieta. */
+.wave path {
+  transform-origin: 0 28px;
+  animation: breathe 1.8s ease-in-out infinite alternate;
+}
+
+.boot[data-phase='starting'] .wave path,
+.boot[data-phase='leaving'] .wave path {
+  animation: none;
+  transform: scaleY(1.6);
+  transition: transform 160ms var(--ease-out);
+}
+
+@keyframes breathe {
+  from {
+    transform: scaleY(0.55);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Al salir, la pantalla se apaga antes de que aparezca el dispositivo. */
+.boot[data-phase='leaving'] .screen,
+.boot[data-phase='leaving'] .top,
+.boot[data-phase='leaving'] .bottom {
+  opacity: 0;
+  transition: opacity 160ms var(--ease-out);
 }
 
 .prompt {
@@ -88,8 +144,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cursor {
+  .cursor,
+  .wave path,
+  .boot[data-phase='starting'] .dot {
     animation: none;
+  }
+
+  .boot[data-phase='leaving'] * {
+    transition: none;
   }
 }
 
