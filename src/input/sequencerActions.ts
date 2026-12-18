@@ -16,12 +16,15 @@ import {
 import { useUi } from '../state/ui';
 import { pageCount } from '../sequencer/ops';
 import { saveNow } from '../persistence/projects';
+import { jumpSong } from '../state/songActions';
 import type { ActionDef } from './actions';
 import { nextRepeatRate } from './padActions';
 
 const ui = () => useUi.getState();
 
 function moveScene(dir: 1 | -1) {
+  // En modo song, ⇧, / ⇧. saltan de entrada de la lista.
+  if (jumpSong(dir)) return;
   const n = useProject.getState().project.scenes.length;
   if (n === 0) return;
   launchScene(Math.max(0, Math.min(n - 1, ui().scene + dir)));

@@ -8,9 +8,10 @@ export type VisualEvent = {
    * `step`: semicorchea (ref = posición en ticks dentro del pattern, group = grupo) ·
    * `pad`: golpe programado (ref = pad, group, value = velocity) ·
    * `count`: tiempo del count-in (ref = 1–4) · `recStart`: empieza a grabar ·
-   * `stop`: transporte detenido.
+   * `song`: empieza una vuelta de escena en modo song (ref = entrada, group = escena,
+   * value = vuelta) · `stop`: transporte detenido.
    */
-  kind: 'step' | 'pad' | 'count' | 'recStart' | 'stop';
+  kind: 'step' | 'pad' | 'count' | 'recStart' | 'song' | 'stop';
   ref: number;
   group?: number;
   value?: number;

@@ -45,6 +45,13 @@ export function startVisualLoop(rt: Runtime): () => void {
           break;
         case 'stop':
           step = null;
+          useTransport.getState().setSongPos(null);
+          break;
+        case 'song':
+          useTransport
+            .getState()
+            .setSongPos({ entry: e.ref, scene: e.group ?? 0, repeat: e.value ?? 0 });
+          useUi.getState().setScene(e.group ?? 0);
           break;
         case 'pad':
           if (e.group === viewGroup && t - e.time < STALE_S) flashPad(e.ref, e.value);

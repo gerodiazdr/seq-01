@@ -13,6 +13,7 @@ import {
   type Project,
 } from '../state/projectModel';
 import type { Player } from './player';
+import type { SceneSwitch } from './song';
 import { BEATS_PER_BAR, PPQ, TICKS_PER_16TH, TICKS_PER_BAR, unswingTick } from './scheduler/timing';
 import {
   ticksIn,
@@ -44,9 +45,15 @@ export class Sequencer implements TransportListener {
   private readonly starts = Array.from({ length: GROUP_COUNT }, () => 0);
   /** Eventos recién grabados que no tienen que volver a sonar en esta vuelta. */
   private readonly suppressed = new Set<string>();
+  /** Cambio de escena en un tick exacto (modo song): gana sobre los pedidos cuantizados. */
+  private pending: SceneSwitch | null = null;
 
   constructor(deps: SequencerDeps) {
     this.deps = deps;
+  }
+
+  setPending(sw: SceneSwitch | null): void {
+    this.pending = sw;
   }
 
   onStart(_time: number, tick: number): void {
@@ -64,11 +71,22 @@ export class Sequencer implements TransportListener {
 
     this.pushSteps(w, from0, project);
 
+    const pend = this.pending;
     for (let gi = 0; gi < GROUP_COUNT; gi++) {
       let from = from0;
+      let switched = false;
       while (from < w.toTick) {
-        const q = deps.queued(gi);
         let end = w.toTick;
+        if (pend && !switched && pend.tick < w.toTick) {
+          if (pend.tick <= from) {
+            deps.switchTo(gi, pend.slots[gi] ?? null);
+            this.starts[gi] = from;
+            switched = true;
+            continue;
+          }
+          end = pend.tick;
+        }
+        const q = pend && !switched && pend.tick < w.toTick ? undefined : deps.queued(gi);
         if (q !== undefined) {
           const b = this.boundary(gi, from, project);
           if (b <= from) {
@@ -89,6 +107,7 @@ export class Sequencer implements TransportListener {
         from = end;
       }
     }
+    if (pend && pend.tick < w.toTick && this.pending === pend) this.pending = null;
   }
 
   /** Próximo punto de cambio de pattern de un grupo, en o después de `tick`. */

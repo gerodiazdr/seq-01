@@ -213,6 +213,13 @@ export function createDemoProject(): Project {
     scene('break', { 1: 1, 2: 1, 4: 0 }),
   ];
   p.currentPatterns = [...p.scenes[0]!.patternByGroup];
+  const [houseScene, electroScene, breakScene] = p.scenes as [Scene, Scene, Scene];
+  p.song = [
+    { sceneId: houseScene.id, repeats: 2 },
+    { sceneId: electroScene.id, repeats: 2 },
+    { sceneId: breakScene.id, repeats: 1 },
+    { sceneId: houseScene.id, repeats: 2 },
+  ];
   // Envíos a los buses compartidos: A = reverb, B = delay.
   const send = (g: number, s: number, a: number, b = 0) => {
     const sound = p.groups[g]!.sounds[s]!;

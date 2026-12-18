@@ -5,6 +5,10 @@ import { BPM_MAX, BPM_MIN, SWING_MAX, SWING_MIN } from '../audio/scheduler/timin
 /** Pedido de grabación: apagado, esperando el count-in o grabando. */
 export type RecState = 'off' | 'countIn' | 'on';
 
+/** Loop de escena (las escenas se lanzan a mano) o song (se recorre la lista). */
+export type SongMode = 'loop' | 'song';
+export type SongPos = { entry: number; scene: number; repeat: number };
+
 /**
  * Estado del transporte. La UI solo toca este store; el runtime de audio lo escucha y
  * actúa (D-030). BPM y swing viven en el proyecto (se guardan con él).
@@ -19,6 +23,9 @@ type TransportState = {
   queued: (number | null | undefined)[];
   /** Se incrementa para pedir "volver al compás 1 y reproducir". */
   restartSeq: number;
+  songMode: SongMode;
+  /** Entrada de la song que se escucha ahora (null si no suena en modo song). */
+  songPos: SongPos | null;
   play: () => void;
   stop: () => void;
   togglePlay: () => void;
@@ -28,6 +35,8 @@ type TransportState = {
   setCountBeat: (beat: number) => void;
   setQueued: (group: number, slot: number | null | undefined) => void;
   clearQueue: () => void;
+  setSongMode: (mode: SongMode) => void;
+  setSongPos: (pos: SongPos | null) => void;
 };
 
 /** Schemas para las lecturas arrastrables de la barra superior. */
@@ -62,6 +71,8 @@ export const useTransport = create<TransportState>()((set) => ({
   countBeat: 0,
   queued: Array.from({ length: 8 }, () => undefined),
   restartSeq: 0,
+  songMode: 'loop',
+  songPos: null,
   play: () => set({ playing: true }),
   stop: () => set({ playing: false }),
   togglePlay: () => set((s) => ({ playing: !s.playing })),
@@ -72,4 +83,6 @@ export const useTransport = create<TransportState>()((set) => ({
   setQueued: (group, slot) =>
     set((s) => ({ queued: s.queued.map((q, i) => (i === group ? slot : q)) })),
   clearQueue: () => set({ queued: Array.from({ length: 8 }, () => undefined) }),
+  setSongMode: (songMode) => set({ songMode }),
+  setSongPos: (songPos) => set({ songPos }),
 }));

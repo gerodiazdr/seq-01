@@ -17,6 +17,7 @@ import { NoteRepeat } from './noteRepeat';
 import { SampleBank } from './samples';
 import { createPlayer, type Player } from './player';
 import { Sequencer } from './sequencer';
+import { SongConductor } from './song';
 import { createClock } from './scheduler/clock';
 import { TICKS_PER_BAR } from './scheduler/timing';
 import { LOOKAHEAD, Transport } from './scheduler/transport';
@@ -33,6 +34,7 @@ export type Runtime = {
   synthsReady: boolean;
   samples: SampleBank;
   sequencer: Sequencer;
+  song: SongConductor;
   noteRepeat: NoteRepeat;
   visual: VisualQueue;
   dispose: () => void;
@@ -142,6 +144,14 @@ function createRuntime(): Runtime {
     addEvent: addRecordedEvent,
   });
 
+  const song = new SongConductor({
+    getProject: () => useProject.getState().project,
+    setPending: (sw) => sequencer.setPending(sw),
+    visual,
+    enabled: () => useTransport.getState().songMode === 'song',
+    loop: true,
+  });
+
   let freeRepeat = false;
   const noteRepeat = new NoteRepeat({
     player,
@@ -161,7 +171,9 @@ function createRuntime(): Runtime {
     },
   });
 
-  // Orden: el secuenciador antes que el note repeat (lo grabado en esta ventana no se duplica).
+  // Orden: la song antes que el secuenciador (le pide el cambio de escena de esta ventana) y
+  // el secuenciador antes que el note repeat (lo grabado en esta ventana no se duplica).
+  transport.addListener(song);
   transport.addListener(sequencer);
   transport.addListener(noteRepeat);
   transport.addListener(metronome);
@@ -222,6 +234,7 @@ function createRuntime(): Runtime {
     synthsReady: false,
     samples,
     sequencer,
+    song,
     noteRepeat,
     visual,
     dispose() {
