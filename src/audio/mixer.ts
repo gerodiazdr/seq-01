@@ -159,7 +159,8 @@ export class Mixer {
     const s = p.groups[gi]?.sounds[si];
     const strip = this.sounds.get(`${gi}:${si}`);
     if (!s || !strip) return;
-    strip.set(s.level, s.pan, gates.sounds[gi]![si]!);
+    // El gate del grupo también va acá: si no, un grupo muteado seguiría sonando por los envíos.
+    strip.set(s.level, s.pan, gates.sounds[gi]![si]! && gates.groups[gi]!);
     strip.setSends([s.sendA, s.sendB]);
     if (!prev || prev.groups[gi]?.sounds[si]?.inserts !== s.inserts)
       strip.setInserts(s.inserts, this.fx);

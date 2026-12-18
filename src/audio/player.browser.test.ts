@@ -50,6 +50,17 @@ describe('player', () => {
     expect(peak(d)).toBe(0);
   });
 
+  it('mute del grupo también calla sus envíos a la reverb y al delay', async () => {
+    const project = createDefaultProject();
+    project.groups[BOOM]!.sounds[2]!.sendA = 100;
+    project.groups[BOOM]!.sounds[2]!.sendB = 100;
+    const sent = await render(1, (p) => p.trigger(BOOM, 2, 0, 127), project);
+    expect(rms(sent, 0.6, 0.9)).toBeGreaterThan(1e-5);
+    project.groups[BOOM]!.mute = true;
+    const muted = await render(1, (p) => p.trigger(BOOM, 2, 0, 127), project);
+    expect(peak(muted)).toBe(0);
+  });
+
   it('un beat completo de BOOM queda cerca de −6 dBFS sin pasar el limiter', async () => {
     const d = await render(2, (p) => {
       for (let i = 0; i < 4; i++) {
