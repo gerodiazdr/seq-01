@@ -14,7 +14,16 @@ function useFit(): Fit {
 }
 
 /** El "objeto": lienzo fijo de 1440×900 escalado al viewport, con el cuerpo del dispositivo. */
-export function DeviceFrame({ children }: { children: ReactNode }) {
+export function DeviceFrame({
+  children,
+  overlay,
+  inert = false,
+}: {
+  children: ReactNode;
+  overlay?: ReactNode;
+  /** Con una ventana abierta, el dispositivo no recibe foco ni clicks. */
+  inert?: boolean;
+}) {
   const fit = useFit();
   return (
     <DeviceScaleContext value={fit.scale}>
@@ -23,7 +32,10 @@ export function DeviceFrame({ children }: { children: ReactNode }) {
           className={styles.canvas}
           style={{ transform: `translate(${fit.x}px, ${fit.y}px) scale(${fit.scale})` }}
         >
-          <main className={styles.body}>{children}</main>
+          <main className={styles.body} inert={inert}>
+            {children}
+          </main>
+          {overlay}
         </div>
       </div>
     </DeviceScaleContext>

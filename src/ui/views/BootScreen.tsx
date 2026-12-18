@@ -1,9 +1,7 @@
 import { useEffect } from 'react';
 import { audioSupported, bootAudio } from '../../audio/runtime';
 import { PRODUCT_NAME } from '../../brand';
-import { formatBinding, usLabel } from '../../input/keyLabels';
-import { bindingFor, DEFAULT_KEYMAP } from '../../input/keymap';
-import { isMacPlatform } from '../../input/match';
+import { useKeyLabel } from '../useKeyLabel';
 import { PAD_GRID_CODES, padIndexAt } from '../../input/padLayout';
 import { color } from '../palette';
 import { DeviceFrame } from './DeviceFrame';
@@ -19,13 +17,6 @@ const FIRST_KEYS: { actions: string[]; text: string }[] = [
   { actions: ['group.prev', 'group.next'], text: 'grupo anterior / siguiente' },
   { actions: ['help.keymap'], text: 'ver el mapa de teclado completo' },
 ];
-
-function keysLabel(actions: string[], isMac: boolean): string {
-  return actions
-    .map((id) => bindingFor(DEFAULT_KEYMAP, id))
-    .map((b) => (b ? formatBinding(b, isMac) : '—'))
-    .join(' ');
-}
 
 function tips(): { color: string; text: string }[] {
   const list: { color: string; text: string }[] = [
@@ -54,7 +45,9 @@ function tips(): { color: string; text: string }[] {
  */
 export function BootScreen({ onBooted }: { onBooted: () => void }) {
   const supported = audioSupported();
-  const isMac = isMacPlatform();
+  const keyOf = useKeyLabel();
+  const keysLabel = (actions: string[]) =>
+    actions.map((id) => keyOf(id, id.startsWith('pad.') ? 'pad' : 'global') || '—').join(' ');
 
   useEffect(() => {
     if (!supported) return;
@@ -135,7 +128,7 @@ export function BootScreen({ onBooted }: { onBooted: () => void }) {
                 const n = padIndexAt(r, c) + 1;
                 return (
                   <span key={code} className={styles.padKey} data-first={n === 1 || undefined}>
-                    <span className={styles.padLetter}>{usLabel(code)}</span>
+                    <span className={styles.padLetter}>{keyOf(`pad.trigger.${n}`, 'pad')}</span>
                     <span className={styles.padNum}>pad {String(n).padStart(2, '0')}</span>
                   </span>
                 );
@@ -149,7 +142,7 @@ export function BootScreen({ onBooted }: { onBooted: () => void }) {
           <div className={styles.keyList}>
             {FIRST_KEYS.map((k) => (
               <div key={k.text} className={styles.keyRow}>
-                <span className={styles.keycap}>{keysLabel(k.actions, isMac)}</span>
+                <span className={styles.keycap}>{keysLabel(k.actions)}</span>
                 <span className={styles.keyText}>{k.text}</span>
               </div>
             ))}

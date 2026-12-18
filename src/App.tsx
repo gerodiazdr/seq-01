@@ -9,6 +9,9 @@ import { PadsSection } from './ui/views/PadsSection';
 import { SequencerSection } from './ui/views/SequencerSection';
 import { TopBar } from './ui/views/TopBar';
 import { useKeyboard } from './ui/useKeyboard';
+import { KeymapOverlay } from './ui/views/KeymapOverlay';
+import { SettingsDialog } from './ui/views/SettingsDialog';
+import { useUi } from './state/ui';
 import { useVisualLoop } from './ui/visualLoop';
 
 export function App() {
@@ -20,6 +23,7 @@ export function App() {
 function MainScreen() {
   useKeyboard();
   useVisualLoop();
+  const modal = useUi((s) => s.modal);
   return (
     <Device
       top={<TopBar />}
@@ -29,6 +33,15 @@ function MainScreen() {
       browser={<BrowserSection />}
       pads={<PadsSection />}
       sequencer={<SequencerSection />}
+      overlay={<Modals />}
+      inert={modal !== null}
     />
   );
+}
+
+function Modals() {
+  const modal = useUi((s) => s.modal);
+  if (modal === 'keymap') return <KeymapOverlay />;
+  if (modal === 'settings') return <SettingsDialog />;
+  return null;
 }

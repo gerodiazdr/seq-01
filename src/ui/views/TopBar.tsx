@@ -167,10 +167,21 @@ export function TopBar() {
         <Button size="md" square aria-label="Exportar WAV">
           <IconExport />
         </Button>
-        <Button size="md" square aria-label="Ajustes y atajos">
+        <Button
+          size="md"
+          square
+          aria-label="Ajustes y atajos"
+          onClick={() => useUi.getState().setModal('settings')}
+        >
           <IconKeyboard />
         </Button>
-        <Button size="md" square className={styles.help} aria-label="Mapa de teclado">
+        <Button
+          size="md"
+          square
+          className={styles.help}
+          aria-label="Mapa de teclado"
+          onClick={() => useUi.getState().setModal('keymap')}
+        >
           ?
         </Button>
       </div>

@@ -1,4 +1,4 @@
-import { usLabel } from '../../input/keyLabels';
+import { useKeyLabel } from '../useKeyLabel';
 import { PAD_GRID_CODES, padIndexAt } from '../../input/padLayout';
 import { useSelection } from '../../state/selection';
 import { useUi } from '../../state/ui';
@@ -22,6 +22,7 @@ const HINTS = {
 } as const;
 
 export function PadsSection() {
+  const keyOf = useKeyLabel();
   const mode = useUi((s) => s.mode);
   const hold = useUi((s) => s.hold);
   const seqPage = useUi((s) => s.seqPage);
@@ -53,7 +54,7 @@ export function PadsSection() {
       ) : (
         <div className={styles.grid}>
           {PAD_GRID_CODES.map((row, r) =>
-            row.map((code, c) => {
+            row.map((_code, c) => {
               const index = padIndexAt(r, c);
               const sound = group.sounds[index]!;
               const empty = sound.engine.type === 'empty';
@@ -62,7 +63,7 @@ export function PadsSection() {
                   key={index}
                   index={index}
                   label={empty ? null : sound.name}
-                  keyLabel={usLabel(code)}
+                  keyLabel={keyOf(`pad.trigger.${index + 1}`, 'pad')}
                   color={group.color}
                   selected={index === si}
                   badge={sound.mute ? 'M' : sound.solo ? 'S' : null}

@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 import { noteName } from '../../audio/params';
-import { usLabel } from '../../input/keyLabels';
-import { KEYS_NOTE_CODES } from '../../input/keymap';
+import { useKeyLabel } from '../useKeyLabel';
 import { useSettings } from '../../state/settings';
 import { useSelection } from '../../state/selection';
 import { useUi } from '../../state/ui';
@@ -17,6 +16,7 @@ const WHITE_W = 26;
 
 /** Modo KEYS: teclado de una octava y media con la octava, la velocity y el rate de note repeat. */
 export function KeysView() {
+  const keyOf = useKeyLabel();
   const { group } = useSelection();
   const octave = useUi((s) => s.octave);
   const velocity = useUi((s) => s.velocity);
@@ -46,7 +46,7 @@ export function KeysView() {
         onPointerCancel={() => keyNoteOff(i)}
       >
         {!black && <span className={styles.name}>{noteName(note)}</span>}
-        <span className={styles.letter}>{usLabel(KEYS_NOTE_CODES[i]!)}</span>
+        <span className={styles.letter}>{keyOf(`keys.note.${i}`, 'keys')}</span>
       </button>
     );
   };

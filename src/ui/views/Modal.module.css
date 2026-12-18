@@ -1,0 +1,48 @@
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: rgb(217 217 214 / 84%);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.dialog {
+  position: absolute;
+  box-sizing: border-box;
+  background: var(--c-panel);
+  border: var(--line) solid var(--c-line);
+  border-radius: 6px;
+  outline: none;
+  font-family: var(--font-ui);
+  color: var(--c-ink);
+}
+
+.caps {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  background: var(--c-body);
+  border: var(--line) solid var(--c-line);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--c-ink);
+}
+
+.cap[data-pending] {
+  border-color: var(--c-orange);
+  border-style: dashed;
+}

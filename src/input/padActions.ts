@@ -34,10 +34,10 @@ export function padActions(): ActionDef[] {
       label: `Seleccionar el pad ${i + 1}`,
       run: () => pressPad(i, { trigger: false, select: true }),
     })),
-    hold('hold.mute', 'Mantener: mute', 'mute'),
-    hold('hold.solo', 'Mantener: solo', 'solo'),
-    hold('hold.erase', 'Mantener: borrar en vivo', 'erase'),
-    hold('hold.repeat', 'Mantener: note repeat', 'repeat', stopRepeats),
+    hold('hold.mute', 'Mute (mantener)', 'mute'),
+    hold('hold.solo', 'Solo (mantener)', 'solo'),
+    hold('hold.erase', 'Borrar en vivo (mantener)', 'erase'),
+    hold('hold.repeat', 'Note repeat (mantener)', 'repeat', stopRepeats),
   ];
 }
 

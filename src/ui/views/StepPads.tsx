@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
-import { usLabel } from '../../input/keyLabels';
+import { useKeyLabel } from '../useKeyLabel';
 import { STEP_CODES } from '../../input/keymap';
 import { CELLS_PER_PAGE, eventsAt, GRID_TICKS } from '../../sequencer/ops';
 import { useSelection } from '../../state/selection';
@@ -15,6 +15,7 @@ import styles from './StepPads.module.css';
 
 /** Modo STEP: la grilla 4×4 son los 16 pasos visibles del sonido seleccionado, en orden de lectura. */
 export function StepPads() {
+  const keyOf = useKeyLabel();
   const { gi, si, group } = useSelection();
   const seqPage = useUi((s) => s.seqPage);
   const selectedStep = useUi((s) => s.selectedStep);
@@ -70,7 +71,7 @@ export function StepPads() {
             }}
           >
             <span className={styles.num}>{cell + 1}</span>
-            <span className={styles.key}>{usLabel(code)}</span>
+            <span className={styles.key}>{keyOf(`step.toggle.${i + 1}`, 'step')}</span>
             {info && <span className={styles.info}>{info}</span>}
             {e && (
               <span
