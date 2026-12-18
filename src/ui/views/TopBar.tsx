@@ -164,7 +164,12 @@ export function TopBar() {
         <Button size="md" square aria-label="Proyectos">
           <IconFolder />
         </Button>
-        <Button size="md" square aria-label="Exportar WAV">
+        <Button
+          size="md"
+          square
+          aria-label="Exportar WAV"
+          onClick={() => useUi.getState().setModal('export')}
+        >
           <IconExport />
         </Button>
         <Button

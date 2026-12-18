@@ -98,6 +98,7 @@ export const DEFAULT_KEYMAP: readonly KeyBinding[] = [
   g('edit.paste', 'KeyV', MOD),
   g('help.keymap', 'Slash', SHIFT),
   g('settings.open', 'Comma', MOD),
+  g('export.open', 'KeyE', { mod: true, shift: true }),
 
   ...range(16).map((i) => pad(`pad.trigger.${i + 1}`, padCode(i))),
   ...range(16).map((i) => pad(`pad.select.${i + 1}`, padCode(i), SHIFT)),

@@ -70,7 +70,7 @@ type UiState = {
   setSeqView: (view: SeqView) => void;
 };
 
-export type Modal = 'keymap' | 'settings';
+export type Modal = 'keymap' | 'settings' | 'export' | 'projects';
 
 const clampIndex = (i: number, n: number) => Math.min(n - 1, Math.max(0, i));
 

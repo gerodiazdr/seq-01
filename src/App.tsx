@@ -11,6 +11,7 @@ import { TopBar } from './ui/views/TopBar';
 import { useKeyboard } from './ui/useKeyboard';
 import { KeymapOverlay } from './ui/views/KeymapOverlay';
 import { SettingsDialog } from './ui/views/SettingsDialog';
+import { ExportDialog } from './ui/views/ExportDialog';
 import { useUi } from './state/ui';
 import { useVisualLoop } from './ui/visualLoop';
 
@@ -43,5 +44,6 @@ function Modals() {
   const modal = useUi((s) => s.modal);
   if (modal === 'keymap') return <KeymapOverlay />;
   if (modal === 'settings') return <SettingsDialog />;
+  if (modal === 'export') return <ExportDialog />;
   return null;
 }

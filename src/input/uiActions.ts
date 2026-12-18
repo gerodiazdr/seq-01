@@ -54,6 +54,7 @@ export function uiActions(): ActionDef[] {
       run: () => ui().setModal(ui().modal === 'keymap' ? null : 'keymap'),
     },
     { id: 'settings.open', label: 'Ajustes y atajos', run: () => ui().setModal('settings') },
+    { id: 'export.open', label: 'Exportar WAV', run: () => ui().setModal('export') },
     {
       id: 'group.next',
       label: 'Grupo siguiente',
