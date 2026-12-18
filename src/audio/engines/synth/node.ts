@@ -32,6 +32,8 @@ export class SynthNode {
   readonly node: AudioWorkletNode;
   readonly levels: SynthLevels = { ops: [0, 0, 0, 0], voices: 0 };
   private lastParams: number[] | null = null;
+  private readonly pongs = new Map<number, () => void>();
+  private pingId = 0;
 
   constructor(ctx: BaseAudioContext, kind: SynthKind, destination: AudioNode) {
     this.node = new AudioWorkletNode(ctx, `seq-o1-${kind}`, {
@@ -41,8 +43,21 @@ export class SynthNode {
     });
     this.node.connect(destination);
     this.node.port.onmessage = (
-      e: MessageEvent<{ t: string; a: number; b: number; c: number; d: number; voices: number }>,
+      e: MessageEvent<{
+        t: string;
+        a: number;
+        b: number;
+        c: number;
+        d: number;
+        voices: number;
+        id: number;
+      }>,
     ) => {
+      if (e.data.t === 'pong') {
+        this.pongs.get(e.data.id)?.();
+        this.pongs.delete(e.data.id);
+        return;
+      }
       if (e.data.t !== 'levels') return;
       this.levels.ops = [e.data.a, e.data.b, e.data.c, e.data.d];
       this.levels.voices = e.data.voices;
@@ -71,6 +86,26 @@ export class SynthNode {
 
   setBpm(bpm: number): void {
     this.send({ t: 'bpm', bpm });
+  }
+
+  /**
+   * Se resuelve cuando el worklet procesó todos los mensajes enviados hasta ahora
+   * (el puerto conserva el orden). Con un tope por si el worklet no responde.
+   */
+  flush(timeoutMs = 1000): Promise<void> {
+    const id = ++this.pingId;
+    return new Promise((resolve) => {
+      const done = () => {
+        clearTimeout(timer);
+        resolve();
+      };
+      const timer = setTimeout(() => {
+        this.pongs.delete(id);
+        resolve();
+      }, timeoutMs);
+      this.pongs.set(id, done);
+      this.send({ t: 'ping', id });
+    });
   }
 
   /** Descarta lo programado después de `time` y suelta todas las notas. */

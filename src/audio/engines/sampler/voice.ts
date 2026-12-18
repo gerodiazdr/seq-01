@@ -3,7 +3,7 @@
  * calcula analíticamente para soltarla en cualquier momento sin `cancelAndHoldAtTime`
  * (punto de falla 5: Firefox no lo tiene).
  */
-import { velocityGain } from '../drums/voice';
+import { isOffline, velocityGain } from '../drums/voice';
 import type { VoiceLike } from '../../voices';
 
 export type SamplerParams = Readonly<Record<string, number>>;
@@ -103,7 +103,8 @@ export class SamplerVoice implements VoiceLike {
       this.src.stop(time + dur + 0.001);
     }
     this.src.onended = () => {
-      for (const n of this.nodes) n.disconnect();
+      // Offline no se desconecta: el momento del evento no es determinístico (ver drums/voice.ts).
+      if (!isOffline(this.src.context)) for (const n of this.nodes) n.disconnect();
       this.onDone?.();
     };
   }

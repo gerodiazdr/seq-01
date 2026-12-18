@@ -28,7 +28,9 @@ export type SynthMessage =
   | { t: 'stop'; time: number }
   | { t: 'params'; values: number[] }
   | { t: 'bpm'; bpm: number }
-  | { t: 'kill' };
+  | { t: 'kill' }
+  /** Responde `pong` cuando procesó todo lo anterior (el export espera antes de seguir). */
+  | { t: 'ping'; id: number };
 
 type Queued = { time: number; kind: 0 | 1 | 2; note: number; vel: number; id: number };
 
@@ -85,6 +87,8 @@ function makeProcessor(create: (sr: number) => Core) {
         case 'kill':
           this.queue.length = 0;
           return this.core.kill();
+        case 'ping':
+          return this.port.postMessage({ t: 'pong', id: m.id });
       }
     }
 

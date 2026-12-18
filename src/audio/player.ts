@@ -35,6 +35,8 @@ export type Player = {
   syncParams: (project: Project) => void;
   setBpm: (bpm: number) => void;
   synthLevels: (group: number, sound: number) => SynthLevels | null;
+  /** Espera a que los sintes procesen las notas enviadas (el export no puede adelantarse). */
+  flush: (timeoutMs?: number) => Promise<void>;
   readonly activeVoices: number;
 };
 
@@ -142,6 +144,8 @@ export function createPlayer(
 
   return {
     noteOn,
+    flush: (timeoutMs) =>
+      Promise.all([...synths.values()].map((s) => s.node.flush(timeoutMs))).then(() => {}),
     noteOff(gi, si, time, id) {
       if (id <= 0) return;
       const sv = samplerVoices.get(id);

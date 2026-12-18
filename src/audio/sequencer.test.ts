@@ -22,6 +22,7 @@ function rig(project: Project) {
     syncParams: () => {},
     setBpm: () => {},
     synthLevels: () => null,
+    flush: () => Promise.resolve(),
     activeVoices: 0,
   };
   const queued: (number | null | undefined)[] = Array.from({ length: 8 }, () => undefined);

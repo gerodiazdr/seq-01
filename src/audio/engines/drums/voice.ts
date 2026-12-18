@@ -6,6 +6,10 @@
  */
 import { impulseBuffer, nextNoiseOffset, noiseBuffer } from './buffers';
 
+/** Render offline (export): ahí los eventos del hilo principal no tienen un momento fijo. */
+export const isOffline = (ctx: BaseAudioContext): boolean =>
+  typeof OfflineAudioContext !== 'undefined' && ctx instanceof OfflineAudioContext;
+
 /** Fade del choke (spec: 3–5 ms). */
 export const CHOKE_FADE = 0.004;
 /** Las caídas exponenciales llegan a −60 dB relativos al pico… */
@@ -163,7 +167,10 @@ export class VoiceBuilder {
   }
 
   private cleanup(): void {
-    for (const n of this.nodes) n.disconnect();
+    // `onended` llega al hilo principal cuando quiere: en un render offline cortaría la
+    // cola de los filtros en un punto distinto cada vez. Ahí la voz queda conectada
+    // (sin fuentes no suena) y el grafo se descarta con el contexto.
+    if (!isOffline(this.ctx)) for (const n of this.nodes) n.disconnect();
     this.nodes.length = 0;
     this.onDone?.();
   }

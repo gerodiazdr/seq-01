@@ -84,6 +84,13 @@ export class SampleBank {
     return s;
   }
 
+  /** Como `ensure`, pero espera a que estén decodificados (export). */
+  async load(ctx: BaseAudioContext, ids: Iterable<string>): Promise<void> {
+    const list = [...ids];
+    this.ensure(ctx, list);
+    await Promise.all(list.map((id) => this.pending.get(id)));
+  }
+
   /** Carga desde IndexedDB los samples que falten. */
   ensure(ctx: BaseAudioContext, ids: Iterable<string>): void {
     for (const id of ids) {
