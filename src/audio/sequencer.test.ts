@@ -141,3 +141,35 @@ describe('Sequencer', () => {
     expect(r.hits.filter((h) => h.sound === 3)[0]?.time).toBeCloseTo(2.5, 9);
   });
 });
+
+describe('borde del loop', () => {
+  it('una ventana que termina apenas pasado el borde incluye el golpe del borde', () => {
+    const p = createDefaultProject();
+    p.groups[1]!.patterns[0] = patternFrom('k', { 0: 'x...............' });
+    p.currentPatterns[1] = 0;
+    const hits: number[] = [];
+    const player = {
+      noteOn: (_gi: number, _s: number, time: number) => (hits.push(time), 0),
+      noteOff: () => {},
+    } as unknown as Player;
+    const seq = new Sequencer({
+      getProject: () => p,
+      player,
+      visual: new VisualQueue(),
+      transport: new Transport(() => 0),
+      queued: () => undefined,
+      switchTo: () => {},
+      launchMode: () => 'bar',
+      viewGroup: () => 1,
+      addEvent: () => {
+        throw new Error();
+      },
+    });
+    const timeOf = (t: number) => t / 192;
+    seq.onStart(0, 0);
+    seq.onWindow({ fromTick: 0, toTick: 384 + 1e-11, timeOf });
+    seq.onWindow({ fromTick: 384 + 1e-11, toTick: 800, timeOf });
+    // Golpes en los ticks 0, 384 (el borde, en la primera ventana) y 768.
+    expect(hits).toEqual([0, 2, 4]);
+  });
+});

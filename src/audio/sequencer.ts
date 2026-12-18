@@ -119,7 +119,9 @@ export class Sequencer implements TransportListener {
     const len = pattern.lengthTicks;
     const start = this.starts[gi]!;
     const k0 = Math.floor((from - start) / len);
-    const k1 = Math.floor((to - start - 1e-9) / len);
+    // Sin épsilon: una ventana que termina apenas pasado el borde del loop tiene que
+    // incluir el evento del borde (el `t >= to` de abajo descarta el de la vuelta siguiente).
+    const k1 = Math.floor((to - start) / len);
     for (let k = k0; k <= k1; k++) {
       const base = start + k * len;
       for (const e of pattern.events) {
