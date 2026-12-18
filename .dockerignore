@@ -1,0 +1,9 @@
+node_modules
+dist
+.git
+.vite
+coverage
+*.tsbuildinfo
+docs
+.playwright-cli
+.DS_Store

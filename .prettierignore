@@ -2,3 +2,5 @@ dist
 coverage
 package-lock.json
 docs/design
+# Config de nginx (no es un lenguaje que entienda Prettier)
+deploy/*.inc
