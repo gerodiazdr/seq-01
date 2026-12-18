@@ -213,5 +213,21 @@ export function createDemoProject(): Project {
     scene('break', { 1: 1, 2: 1, 4: 0 }),
   ];
   p.currentPatterns = [...p.scenes[0]!.patternByGroup];
+  // Envíos a los buses compartidos: A = reverb, B = delay.
+  const send = (g: number, s: number, a: number, b = 0) => {
+    const sound = p.groups[g]!.sounds[s]!;
+    sound.sendA = a;
+    sound.sendB = b;
+  };
+  send(1, 4, 25); // clap
+  send(1, 5, 30); // clap room
+  send(1, 8, 0, 20); // rim
+  send(1, 12, 20); // crash
+  send(0, 2, 12); // snare (BOOM)
+  send(0, 7, 0, 18); // cowbell
+  send(2, 1, 22, 15); // bell
+  send(2, 15, 35); // break pad
+  send(3, 0, 0, 12); // acid bass
+  send(4, 2, 30); // riser
   return p;
 }
