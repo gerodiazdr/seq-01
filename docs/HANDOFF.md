@@ -18,7 +18,7 @@ Documento para retomar el trabajo en una sesión nueva sin contexto. Se actualiz
 | 4 · FM4 y modo KEYS                   | ✅ 2026-12-18 |
 | 5 · SUBTRACT, SAMPLER y piano roll    | ✅ 2026-12-18 |
 | 6 · Efectos                           | ✅ 2026-12-18 |
-| 7 · Editor de atajos                  | pendiente     |
+| 7 · Editor de atajos                  | ✅ 2026-12-18 |
 | 8 · Escenas, song, proyectos y export | pendiente     |
 | 9 · Pulido y deploy                   | pendiente     |
 
@@ -61,10 +61,13 @@ src/
     soundParams.ts       parámetros editables de un sonido (engine + canal) → encoders
     selection.ts         grupo/sonido seleccionados
     fxTarget.ts          qué parte de la cadena editan los encoders desde la pestaña FX
+    keymap.ts            keymap del usuario (defaults + cambios, en localStorage)
+    settings.ts          preferencias (count-in, cuantización, lanzamiento, note repeat, grilla)
     transport.ts, ui.ts  transporte (playing, BPM, swing, metrónomo) y UI (modo, selección, VEL, holds)
   presets/               kits BOOM / PUNCH / EXTRAS y proyecto de fábrica
-  input/                 keymap (datos), registro de acciones, KeyboardController (keyup, holds, blur),
-                         acciones de transporte, UI, encoders y pads
+  input/                 keymap por defecto (datos), registro de acciones, KeyboardController (keyup,
+                         holds, blur), acciones; keymapEdit (diferencias, conflictos, JSON),
+                         reserved (combos bloqueados), layout (etiquetas con getLayoutMap)
   ui/                    componentes, vistas, loop visual, playhead, flash de pads, performance.ts (hitPad/pressPad)
 ```
 
@@ -95,6 +98,17 @@ Flujo de un golpe en vivo: tecla o click → `pressPad` → `player.trigger(…,
 6. GRUPO y MASTER: un comp en un insert del grupo, un eq3 en el master. En la fila del limiter: nivel del master y techo.
 7. `Esc` vuelve al sonido. `Mod+Z` deshace los cambios de efectos. Recargar: los efectos siguen ahí.
 
+## QA manual de la Fase 7
+
+1. `?` abre el mapa de teclado en el modo actual; las pestañas GLOBAL · PAD · KEYS · STEP cambian lo que hace cada tecla. Las etiquetas siguen tu teclado (en español latino: Ñ, ´, +). `Esc` o `?` lo cierran.
+2. `Mod+,` (o el botón del teclado en la barra) abre los ajustes. «cambiar» en Metrónomo → apretar `M` → avisa que M es Mute en PAD → **Intercambiar**. Cerrar y probar: `M` es metrónomo y `⇧M` es mute mantenido.
+3. Intentar `Cmd+W` (o `Ctrl+W`) en cualquier acción: mensaje de combinación reservada, la pestaña no se cierra. `Esc` cancela la captura sin cerrar los ajustes.
+4. Desplegar «Disparar pads 1–16», cambiar el pad 1 a `G`: el pad muestra G y la tecla lo dispara. «restablecer» lo devuelve a Z.
+5. Exportar JSON, Restablecer todo, Importar el archivo: vuelven los cambios. Importar un JSON cualquiera: mensaje de error y nada cambia.
+6. Buscar «metro» o una tecla en el buscador; filtrar por contexto.
+7. Grabación y lanzamiento: apagar el count-in y grabar (arranca directo); cambiar la cuantización de entrada y el lanzamiento.
+8. Recargar: los atajos y los ajustes siguen ahí.
+
 ## Próximo paso
 
-Fase 7 (editor de atajos): pantalla de ajustes con la lista de atajos (Shortcuts.dc.html), remapeo con detección de conflictos y bloqueo de combinaciones reservadas, reset por atajo y total, export/import en JSON y persistencia. Overlay `?` con el mapa de teclado (KeyMap.dc.html) y etiquetas del layout real con `navigator.keyboard.getLayoutMap()`. En la misma pantalla, los ajustes de count-in, cuantización de entrada y de lanzamiento, y el rate de note repeat.
+Fase 8 (escenas, song, proyectos y export): escenas con lanzamiento cuantizado y vista SONG (Song.dc.html) con lista de escenas y repeticiones, modo loop de escena vs. song; gestión de proyectos (Projects.dc.html: nuevo, abrir, duplicar, renombrar, borrar); import/export `.seqo1.json` y `.seqo1.zip` (con samples, fflate); export WAV offline de pattern, escena o song a 16/24 bits y 44,1/48 kHz con el mismo engine, los worklets cargados con `addModule` en el contexto offline y la probabilidad reproducible (Export.dc.html).

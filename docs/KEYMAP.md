@@ -1,10 +1,10 @@
 # Mapa de teclado por defecto
 
-Las teclas se reconocen por **posición física** (`event.code`), así que el mapa es el mismo en QWERTY US y en el teclado español latino. Las etiquetas de esta tabla son las de US; la app muestra las del layout real cuando el navegador lo permite (Fase 7).
+Las teclas se reconocen por **posición física** (`event.code`), así que el mapa es el mismo en QWERTY US y en el teclado español latino. Las etiquetas de esta tabla son las de US. La app muestra las del layout real cuando el navegador lo permite (Chrome y Edge): en español latino, por ejemplo, `;` es `Ñ` y `?` es `⇧ -`.
 
 `Mod` = Cmd en Mac, Ctrl en Windows/Linux. Ningún atajo por defecto usa Alt.
 
-> **Estado:** el keymap completo vive como datos en `src/input/keymap.ts` y responden todos los contextos (global, PAD, KEYS, STEP). Falta el overlay `?` (Fase 7).
+> **Estado:** este es el mapa por defecto (`src/input/keymap.ts`). Cada atajo se puede cambiar en **Ajustes → Atajos de teclado** (`Mod+,`). El mapa del teclado, con los cambios del usuario, se ve con `?`.
 
 ## Contextos
 
@@ -39,7 +39,8 @@ Las teclas se reconocen por **posición física** (`event.code`), así que el ma
 | `Mod+S`                 | Guardar el proyecto                                          | `project.save`                        |
 | `Mod+D`                 | Duplicar el pattern                                          | `pattern.duplicate`                   |
 | `Mod+C` / `Mod+V`       | Copiar / pegar el pattern (en STEP: los pasos seleccionados) | `edit.copy` / `edit.paste`            |
-| `?` (`Shift+/`)         | Overlay con el mapa de teclado                               | `help.keymap`                         |
+| `?` (`Shift+/`)         | Mapa de teclado (abre y cierra)                              | `help.keymap`                         |
+| `Mod+,`                 | Ajustes y editor de atajos                                   | `settings.open`                       |
 
 Se permite la autorrepetición (`event.repeat`) en BPM y encoders; en pads y notas se ignora.
 
@@ -108,9 +109,17 @@ Z  X  C  V     →  pasos 13 14 15 16
 - **Encoders:** click = armar (anillo de su color) · drag vertical · rueda · `Shift` = ajuste fino · doble click = valor por defecto. Con foco: `PageUp`/`PageDown` (con `Shift`, fino), `Home`/`End`.
 - **Pads:** click = disparar y seleccionar · `Shift`+click = solo seleccionar.
 
+## Editor de atajos
+
+- Click en «cambiar» → apretá la nueva combinación. `Esc` cancela; `⌫` deja la acción sin tecla.
+- Si la combinación ya la usa otra acción del mismo contexto (o de global contra un modo), avisa y ofrece **Intercambiar**.
+- «restablecer» vuelve una acción a su tecla por defecto; **Restablecer todo** vuelve al mapa de esta página.
+- **Exportar / Importar JSON** lleva el keymap a otro navegador. Un archivo con conflictos o combinaciones reservadas se rechaza.
+- Los cambios se guardan en este navegador.
+
 ## Combinaciones reservadas
 
-El navegador o el sistema no dejan capturarlas; el editor de atajos (Fase 7) las bloquea: `Mod+W`, `Mod+T`, `Mod+N`, `Mod+Q`, `Mod+Shift+T`, `Mod+Shift+N`, `Ctrl+Tab`, `Mod+1`…`Mod+9`, `F11`, entre otras.
+El navegador o el sistema no dejan capturarlas y el editor no las acepta: `Mod+W`, `Mod+T`, `Mod+N`, `Mod+Q`, `Mod+L`, `Mod+R`, `Mod+Tab` (y sus variantes con `Shift`), `Mod+1`…`Mod+9`, `F5`, `F11`, `F12`; en Mac, además, `Cmd+H`, `Cmd+M`, `Cmd+Space` y `Cmd+Shift+3/4/5`. Tampoco se usa Alt (abre menús en Windows y escribe símbolos en Mac), ni Ctrl en Mac, ni la tecla Windows.
 
 ## Ghosting
 
