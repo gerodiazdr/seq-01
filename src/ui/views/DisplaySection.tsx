@@ -37,6 +37,7 @@ import { FX_DEFS, isFxType, resolveFxParams } from '../../audio/fx/defs';
 import {
   readTargetParam,
   slotSummary,
+  targetKey,
   targetParams,
   targetSlot,
   type FxTarget,
@@ -44,6 +45,7 @@ import {
 import type { Project } from '../../state/projectModel';
 import { drawFx, type ChainRow, type FxGraph, type FxInfo } from './fxDraw';
 import { drawSong, type SongInfo } from './songDraw';
+import { drawPatternSummary, patternCells, type PatternSummary } from './patternDraw';
 import { songLengthTicks, songTimeline } from '../../sequencer/song';
 import { PPQ } from '../../audio/scheduler/timing';
 
@@ -126,33 +128,60 @@ function stepInfo(cell: number): StepInfo {
   };
 }
 
-function draw(ctx: CanvasRenderingContext2D, w: number, h: number, now: number) {
-  // Se leen los stores en cada frame: el display no re-renderiza React.
-  const ui = useUi.getState();
-  const touchedAlpha = touchAlpha(ui.touched, now);
-  if (ui.touched && touchedAlpha > 0) drawTouched(ctx, w, h, ui.touched, touchedAlpha);
-  if (touchedAlpha >= 1) return;
-  const rest = 1 - touchedAlpha;
+type View = {
+  key: string;
+  render: (ctx: CanvasRenderingContext2D, w: number, h: number, alpha: number) => void;
+};
 
+/** La vista de base del display (sin el valor grande del encoder). */
+function baseView(now: number): View {
+  const ui = useUi.getState();
   const notice = ui.notice;
   if (notice && now - notice.at < NOTICE_MS) {
     const a = Math.min(1, (NOTICE_MS - (now - notice.at)) / 300);
-    return drawNotice(ctx, w, h, notice.title, notice.body, rest * a);
+    return {
+      key: `notice:${notice.at}`,
+      render: (c, w, h, alpha) => drawNotice(c, w, h, notice.title, notice.body, alpha * a),
+    };
   }
-  if (useTransport.getState().rec !== 'off') return drawRec(ctx, w, h, recInfo(), rest);
-  if (ui.selectedStep !== null) return drawStepDetail(ctx, w, h, stepInfo(ui.selectedStep), rest);
-  if (songDisplay()) return drawSong(ctx, w, h, songInfo(), rest);
-  if (ui.fxTarget) {
-    const idleFx = now - ui.lastInteraction - IDLE_MS;
-    const fxScope = Math.min(1, Math.max(0, idleFx / IDLE_FADE_MS));
-    if (fxScope < 1) drawFx(ctx, w, h, fxInfo(ui.fxTarget), rest * (1 - fxScope));
-    if (fxScope > 0) {
-      const { data, info } = scopeInfo();
-      drawScope(ctx, w, h, data, rest * fxScope, info);
+  if (useTransport.getState().rec !== 'off')
+    return { key: 'rec', render: (c, w, h, a) => drawRec(c, w, h, recInfo(), a) };
+  const step = ui.selectedStep;
+  if (step !== null)
+    return { key: 'step', render: (c, w, h, a) => drawStepDetail(c, w, h, stepInfo(step), a) };
+  if (ui.patternShownAt !== null && now - ui.patternShownAt < PATTERN_MS) {
+    const info = patternSummary();
+    if (info) {
+      return {
+        key: `pattern:${info.title}`,
+        render: (c, w, h, a) => drawPatternSummary(c, w, h, info, a),
+      };
     }
-    return;
   }
+  if (songDisplay())
+    return { key: 'song', render: (c, w, h, a) => drawSong(c, w, h, songInfo(), a) };
+  const fx = ui.fxTarget;
+  if (fx) {
+    return {
+      key: `fx:${targetKey(fx)}`,
+      render: (c, w, h, alpha) => {
+        const idleFx = now - ui.lastInteraction - IDLE_MS;
+        const fxScope = Math.min(1, Math.max(0, idleFx / IDLE_FADE_MS));
+        if (fxScope < 1) drawFx(c, w, h, fxInfo(fx), alpha * (1 - fxScope));
+        if (fxScope > 0) {
+          const { data, info } = scopeInfo();
+          drawScope(c, w, h, data, alpha * fxScope, info);
+        }
+      },
+    };
+  }
+  const { gi, si } = currentSelection();
+  return { key: `sound:${gi}:${si}`, render: (c, w, h, a) => drawSound(c, w, h, now, a) };
+}
 
+/** Gráfica del engine del sonido elegido (o el osciloscopio en reposo) y el mini teclado en KEYS. */
+function drawSound(ctx: CanvasRenderingContext2D, w: number, h: number, now: number, rest: number) {
+  const ui = useUi.getState();
   const { gi, si, sound, group } = currentSelection();
   const g = graphOf(sound);
   const fm4 = sound.engine.type === 'fm4';
@@ -197,7 +226,50 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, now: number) 
   }
 }
 
+/** Cambio de vista: la anterior se apaga y la nueva se prende en 150 ms (ease-out). */
+const XFADE_MS = 150;
+const PATTERN_MS = 1500;
+let current: View | null = null;
+let previous: View | null = null;
+let switchedAt = 0;
+
+function draw(ctx: CanvasRenderingContext2D, w: number, h: number, now: number) {
+  // Se leen los stores en cada frame: el display no re-renderiza React.
+  const ui = useUi.getState();
+  const touchedAlpha = touchAlpha(ui.touched, now);
+  if (ui.touched && touchedAlpha > 0) drawTouched(ctx, w, h, ui.touched, touchedAlpha);
+  if (touchedAlpha >= 1) return;
+  const rest = 1 - touchedAlpha;
+
+  const view = baseView(now);
+  if (current && view.key !== current.key) {
+    previous = current;
+    switchedAt = now;
+  }
+  current = view;
+  const t = previous ? Math.min(1, (now - switchedAt) / XFADE_MS) : 1;
+  const e = 1 - (1 - t) ** 2;
+  if (previous && t < 1) previous.render(ctx, w, h, rest * (1 - e));
+  else previous = null;
+  view.render(ctx, w, h, rest * e);
+}
+
 const NOTICE_MS = 5000;
+
+function patternSummary(): PatternSummary | null {
+  const { gi, group } = currentSelection();
+  const slot = editSlot(gi);
+  const pattern = group.patterns[slot];
+  if (!pattern) return null;
+  const bars = barsOf(pattern);
+  return {
+    title: `${GROUP_IDS[gi]} ${group.name} · pattern ${slot + 1} · ${pattern.name}`,
+    detail: `${bars} ${bars === 1 ? 'compás' : 'compases'} · ${pattern.events.length} eventos`,
+    names: group.sounds.map((s) => s.name.slice(0, 11)),
+    cells: patternCells(pattern.events, pattern.lengthTicks),
+    color: group.color,
+  };
+}
 
 /** El display muestra la song cuando la vista SONG está abierta en modo song. */
 function songDisplay(): boolean {

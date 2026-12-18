@@ -206,7 +206,10 @@ export function SequencerSection() {
               data-state={slotState(i)}
               aria-label={`Pattern ${i + 1}${group.patterns[i] ? ` ${group.patterns[i]!.name}` : ''}`}
               onMouseDown={noMouseFocus}
-              onClick={() => selectPattern(gi, i)}
+              onClick={() => {
+                selectPattern(gi, i);
+                useUi.getState().showPatternSummary();
+              }}
               onDoubleClick={() => setRenaming(true)}
             >
               {i + 1}

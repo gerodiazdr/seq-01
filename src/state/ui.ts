@@ -48,6 +48,8 @@ type UiState = {
   modal: Modal | null;
   /** Vista del secuenciador. */
   seqView: SeqView;
+  /** Cuándo se eligió un pattern a mano: el display muestra su resumen un momento. */
+  patternShownAt: number | null;
   /** Aviso que el display muestra unos segundos (por ejemplo, un archivo que no se pudo leer). */
   notice: { title: string; body: string; at: number } | null;
   setMode: (mode: InputMode) => void;
@@ -68,6 +70,7 @@ type UiState = {
   setFxTarget: (t: FxTarget | null) => void;
   setModal: (modal: Modal | null) => void;
   setSeqView: (view: SeqView) => void;
+  showPatternSummary: () => void;
 };
 
 export type Modal = 'keymap' | 'settings' | 'export' | 'projects';
@@ -95,6 +98,7 @@ export const useUi = create<UiState>()((set) => ({
   fxTarget: null,
   modal: null,
   seqView: 'grid',
+  patternShownAt: null,
   setMode: (mode) => set({ mode }),
   selectGroup: (index) =>
     set({
@@ -128,4 +132,5 @@ export const useUi = create<UiState>()((set) => ({
     set({ fxTarget, selectedStep: null, paramPage: 0, lastInteraction: now() }),
   setModal: (modal) => set({ modal }),
   setSeqView: (seqView) => set({ seqView }),
+  showPatternSummary: () => set({ patternShownAt: now(), lastInteraction: now() }),
 }));

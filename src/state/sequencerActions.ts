@@ -81,6 +81,7 @@ export function selectPattern(gi: number, slot: number | null): void {
 export function stepPattern(dir: 1 | -1): void {
   const gi = useUi.getState().groupIndex;
   selectPattern(gi, editSlot(gi) + dir);
+  useUi.getState().showPatternSummary();
 }
 
 /** Lanza una escena: cada grupo pide su pattern (los que no tienen, quedan en silencio). */
