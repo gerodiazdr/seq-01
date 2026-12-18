@@ -20,7 +20,7 @@ Las teclas se reconocen por **posición física** (`event.code`), así que el ma
 | `Enter`                 | REC on/off (con count-in, si está activado)                  | `transport.rec`                       |
 | `Shift+M`               | Metrónomo on/off                                             | `transport.metronome`                 |
 | `Tab` / `Shift+Tab`     | Modo siguiente / anterior                                    | `mode.next` / `mode.prev`             |
-| `Esc`                   | Volver a PAD, cerrar paneles, deseleccionar                  | `ui.escape`                           |
+| `Esc`                   | Volver a PAD, cerrar paneles, deseleccionar (paso, FX)       | `ui.escape`                           |
 | `↑` / `↓`               | Sonido anterior / siguiente del grupo                        | `sound.prev` / `sound.next`           |
 | `←` / `→`               | Página de parámetros anterior / siguiente                    | `page.prev` / `page.next`             |
 | `[` / `]`               | Grupo anterior / siguiente (A–H)                             | `group.prev` / `group.next`           |

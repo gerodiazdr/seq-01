@@ -17,7 +17,7 @@ Documento para retomar el trabajo en una sesión nueva sin contexto. Se actualiz
 | 3 · Secuenciador                      | ✅ 2026-12-17 |
 | 4 · FM4 y modo KEYS                   | ✅ 2026-12-18 |
 | 5 · SUBTRACT, SAMPLER y piano roll    | ✅ 2026-12-18 |
-| 6 · Efectos                           | en curso      |
+| 6 · Efectos                           | ✅ 2026-12-18 |
 | 7 · Editor de atajos                  | pendiente     |
 | 8 · Escenas, song, proyectos y export | pendiente     |
 | 9 · Pulido y deploy                   | pendiente     |
@@ -44,7 +44,10 @@ src/
   audio/
     engine.ts            createEngine(ctx): master → limiter → destino, entrada de click, medidores (también offline)
     runtime.ts           el único AudioContext en vivo; cablea stores ↔ transporte, mixer, player, metrónomo
-    mixer.ts             canal por sonido (level, pan, mute/solo) → bus por grupo → engine.input
+    mixer.ts             canal por sonido (inserts, level, pan, mute/solo, sends A/B) → bus por grupo
+                         (inserts) → engine.input; buses de send A (reverb) y B (delay) → engine.input
+    fx/                  efectos con schema (defs.ts), reverb con IR generada, FxSlotNode/InsertChain
+                         (crossfade en bypass y cambio de tipo)
     player.ts            trigger(grupo, sonido, tiempo, velocity, semis): arma la voz y aplica choke/retrigger
     voices.ts            VoiceManager: choke groups, retrigger mono, cancelar lo futuro
     engines/drums/       23 modelos (models/*), voice.ts (VoiceBuilder, envolventes sin clicks, choke),
@@ -57,6 +60,7 @@ src/
     project.ts           store del proyecto (Zustand + Immer) y acciones
     soundParams.ts       parámetros editables de un sonido (engine + canal) → encoders
     selection.ts         grupo/sonido seleccionados
+    fxTarget.ts          qué parte de la cadena editan los encoders desde la pestaña FX
     transport.ts, ui.ts  transporte (playing, BPM, swing, metrónomo) y UI (modo, selección, VEL, holds)
   presets/               kits BOOM / PUNCH / EXTRAS y proyecto de fábrica
   input/                 keymap (datos), registro de acciones, KeyboardController (keyup, holds, blur),
@@ -81,6 +85,16 @@ Flujo de un golpe en vivo: tecla o click → `pressPad` → `player.trigger(…,
 5. Arrastrar un archivo que no sea audio: aviso "No se pudo leer…".
 6. PIANO ROLL (con un sonido de FM4, SUBTRACT o sampler): click para dibujar (arrastrar alarga), arrastrar para mover, el borde derecho estira, doble click borra, el carril VEL se arrastra; la rueda cambia el rango de notas. `Mod+Z` deshace.
 
+## QA manual de la Fase 6
+
+1. Escena house: el clap y el crash suenan con reverb, el rim y el bell con delay. En la escena electro, el acid tiene un poco de delay.
+2. Pestaña FX del browser con el clap (grupo B, pad 5): click en SONIDO 1, encoder 1 (tecla `5`, después `0`/`9`) elige el efecto. Probar los 8: filter, drive, crusher, delay, reverb, chorus, eq3 y comp. El display muestra la cadena y la gráfica de cada uno, y la gráfica se mueve con los encoders.
+3. Cambiar de efecto o activar el bypass (encoder 2) mientras suena: no hay clicks.
+4. SENDS A: los encoders editan la reverb compartida. Girar decay o size mientras suena no corta la cola. SENDS B: el delay se sincroniza al tempo (cambiar el BPM).
+5. La página MIX de un sonido (sin modo FX) tiene sendA y sendB: subirlos con un hi-hat y escuchar.
+6. GRUPO y MASTER: un comp en un insert del grupo, un eq3 en el master. En la fila del limiter: nivel del master y techo.
+7. `Esc` vuelve al sonido. `Mod+Z` deshace los cambios de efectos. Recargar: los efectos siguen ahí.
+
 ## Próximo paso
 
-Fase 6 (efectos): inserts (3 por sonido, 3 por grupo, 3 en el master antes del limiter) y sends globales A = reverb y B = delay con nivel por sonido. Efectos: filter, drive (WaveShaper 4x), crusher (worklet), delay (tempo, ping-pong, filtro en el feedback), reverb (IR generada con debounce y crossfade), chorus, EQ3, comp. Cada efecto con su schema y su gráfica en el display.
+Fase 7 (editor de atajos): pantalla de ajustes con la lista de atajos (Shortcuts.dc.html), remapeo con detección de conflictos y bloqueo de combinaciones reservadas, reset por atajo y total, export/import en JSON y persistencia. Overlay `?` con el mapa de teclado (KeyMap.dc.html) y etiquetas del layout real con `navigator.keyboard.getLayoutMap()`. En la misma pantalla, los ajustes de count-in, cuantización de entrada y de lanzamiento, y el rate de note repeat.
