@@ -124,7 +124,6 @@ export function ProjectsDialog() {
   };
 
   const actions = (p: ProjectSummary): ReactNode => {
-    if (p.id === currentId) return <span className={styles.muted}>guardado solo</span>;
     if (row?.id === p.id && row.kind === 'rename')
       return <span className={styles.mono}>↵ guardar · Esc cancelar</span>;
     if (row?.id === p.id && row.kind === 'delete')
@@ -155,6 +154,24 @@ export function ProjectsDialog() {
         <Icon d={d} />
       </button>
     );
+    const exportIcon = icon(
+      `Exportar ${p.samples ? `${PROJECT_EXTENSION}.zip` : `${PROJECT_EXTENSION}.json`}`,
+      ICONS.export,
+      () =>
+        void run(async () => {
+          const out = await exportProject(p.id);
+          downloadBlob(out.blob, out.fileName);
+          return `Exportado: ${out.fileName}${out.missing ? ` (faltan ${out.missing} samples en este navegador)` : ''}.`;
+        }),
+    );
+    // El abierto se guarda solo: se puede exportar, pero no abrir ni borrar.
+    if (p.id === currentId)
+      return (
+        <span className={styles.icons}>
+          {exportIcon}
+          <span className={styles.muted}>guardado solo</span>
+        </span>
+      );
     return (
       <span className={styles.icons}>
         {icon('Abrir', ICONS.open, () => void run(() => openProject(p.id), true))}
@@ -164,16 +181,7 @@ export function ProjectsDialog() {
           () => void run(() => duplicateProject(p.id).then(() => `Se duplicó «${p.name}».`)),
         )}
         {icon('Renombrar', ICONS.rename, () => setRow({ id: p.id, kind: 'rename' }))}
-        {icon(
-          `Exportar ${p.samples ? `${PROJECT_EXTENSION}.zip` : `${PROJECT_EXTENSION}.json`}`,
-          ICONS.export,
-          () =>
-            void run(async () => {
-              const out = await exportProject(p.id);
-              downloadBlob(out.blob, out.fileName);
-              return `Exportado: ${out.fileName}${out.missing ? ` (faltan ${out.missing} samples en este navegador)` : ''}.`;
-            }),
-        )}
+        {exportIcon}
         {icon('Borrar', ICONS.delete, () => void askDelete(p))}
       </span>
     );

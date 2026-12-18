@@ -216,6 +216,10 @@ tr[data-current] .name {
   gap: 4px;
 }
 
+.icons .muted {
+  margin-left: 8px;
+}
+
 .actions {
   gap: 12px;
 }
