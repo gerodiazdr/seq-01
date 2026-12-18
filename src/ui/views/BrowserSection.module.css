@@ -97,3 +97,26 @@
   padding-top: 8px;
   border-top: var(--line) solid var(--c-line);
 }
+
+.section {
+  composes: sectionTitle from '../text.module.css';
+  display: block;
+  margin: 6px 0 2px 8px;
+  font-size: 9px;
+}
+
+.item[data-empty]:not([data-selected]) .itemName {
+  color: var(--c-ink-2);
+}
+
+.slotLabel {
+  composes: mono from '../text.module.css';
+  width: 12px;
+  flex: none;
+  font-size: var(--fs-label);
+  color: var(--c-ink-2);
+}
+
+.item[data-selected] .slotLabel {
+  color: var(--c-line);
+}

@@ -7,6 +7,7 @@ import { readParam, soundParamPages } from '../../state/soundParams';
 import { readStepProp, stepParams, type StepParam } from '../../state/stepParams';
 import { useTransport } from '../../state/transport';
 import { useUi } from '../../state/ui';
+import { readTargetParam, targetParams, writeTargetParam } from '../../state/fxTarget';
 import { EncoderBank } from '../components/Encoder/EncoderBank';
 
 const gestures = {
@@ -23,9 +24,35 @@ export function EncoderSection() {
   const pageIndex = useUi((s) => s.paramPage);
   const armed = useUi((s) => s.armedEncoder);
   const selectedStep = useUi((s) => s.selectedStep);
+  const fxTarget = useUi((s) => s.fxTarget);
+  const project = useProject((s) => s.project);
   useSettings((s) => s.grid);
   useTransport((s) => s.queued[gi]);
   const { setParamPage, armEncoder, touchParam } = useUi.getState();
+
+  if (fxTarget) {
+    const specs = targetParams(project, gi, si, fxTarget);
+    const page: ParamPage = {
+      name: specs[0]?.page ?? 'FX',
+      params: Array.from({ length: ENCODERS_PER_PAGE }, (_, i) => specs[i] ?? null),
+    };
+    const values = Object.fromEntries(
+      specs.map((p) => [p.id, readTargetParam(project, gi, si, fxTarget, p.id)]),
+    );
+    return (
+      <EncoderBank
+        pages={[page]}
+        pageIndex={0}
+        values={values}
+        armed={armed}
+        onPageChange={() => {}}
+        onArm={armEncoder}
+        onChange={(id, v) => writeTargetParam(fxTarget, id, v)}
+        onTouch={touchParam}
+        {...gestures}
+      />
+    );
+  }
 
   if (selectedStep !== null) {
     const step = stepTicks();

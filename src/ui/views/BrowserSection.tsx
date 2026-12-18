@@ -10,14 +10,11 @@ import { Button } from '../components/Button';
 import { noMouseFocus } from '../components/noMouseFocus';
 import { Panel } from '../components/Panel';
 import { color, GROUP_IDS } from '../palette';
+import { FxChainList } from './FxChainList';
 import styles from './BrowserSection.module.css';
 
 type Tab = 'kits' | 'presets' | 'sonidos' | 'fx';
 const TABS: Tab[] = ['kits', 'presets', 'sonidos', 'fx'];
-
-const PENDING: Record<'fx', string> = {
-  fx: 'los efectos llegan en la Fase 6',
-};
 
 const KIT_COLORS: Record<string, string> = {
   boom: color.orange,
@@ -91,7 +88,12 @@ export function BrowserSection() {
   }, [selected, tab]);
 
   const toPad = tab === 'sonidos' || tab === 'presets';
-  const target = toPad ? `→ pad ${String(si + 1).padStart(2, '0')}` : `→ grupo ${GROUP_IDS[gi]}`;
+  const target =
+    tab === 'fx'
+      ? `${GROUP_IDS[gi]} · ${String(si + 1).padStart(2, '0')}`
+      : toPad
+        ? `→ pad ${String(si + 1).padStart(2, '0')}`
+        : `→ grupo ${GROUP_IDS[gi]}`;
 
   return (
     <Panel title="Browser" aside={target} className={styles.panel}>
@@ -112,7 +114,7 @@ export function BrowserSection() {
       </div>
 
       {tab === 'fx' ? (
-        <p className={styles.empty}>{PENDING[tab]}</p>
+        <FxChainList />
       ) : (
         <ul ref={listRef} className={styles.list}>
           {items.map((it) => (
@@ -135,7 +137,9 @@ export function BrowserSection() {
       )}
 
       <footer className={styles.footer}>
-        doble click: cargar en {toPad ? 'el pad' : 'el grupo'}
+        {tab === 'fx'
+          ? 'click: editar con los encoders · encoder 1 elige el efecto'
+          : `doble click: cargar en ${toPad ? 'el pad' : 'el grupo'}`}
       </footer>
     </Panel>
   );

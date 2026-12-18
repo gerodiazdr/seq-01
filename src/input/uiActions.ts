@@ -30,6 +30,7 @@ export function uiActions(): ActionDef[] {
         ui().armEncoder(null);
         ui().setHold(null);
         ui().selectStep(null);
+        ui().setFxTarget(null);
       },
     },
     {

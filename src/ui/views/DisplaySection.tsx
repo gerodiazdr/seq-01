@@ -1,7 +1,7 @@
 import { outputLatencyOf } from '../../audio/clock';
 import { getDrumModel, resolveDrumParams } from '../../audio/engines/drums';
 import type { DrumGraph } from '../../audio/engines/drums/graph';
-import { formatParam } from '../../audio/params';
+import { formatParam, plain } from '../../audio/params';
 import { getRuntime } from '../../audio/runtime';
 import type { Sound } from '../../state/projectModel';
 import { currentSelection, useSelection } from '../../state/selection';
@@ -33,6 +33,16 @@ import { drawNotice, drawSampler, type SamplerInfo } from './samplerDraw';
 import { resolveSamplerParams } from '../../audio/engines/sampler/params';
 import { engineLabel } from './engineLabel';
 import { chordName } from '../../sequencer/chords';
+import { FX_DEFS, isFxType, resolveFxParams } from '../../audio/fx/defs';
+import {
+  readTargetParam,
+  slotSummary,
+  targetParams,
+  targetSlot,
+  type FxTarget,
+} from '../../state/fxTarget';
+import type { Project } from '../../state/projectModel';
+import { drawFx, type ChainRow, type FxGraph, type FxInfo } from './fxDraw';
 
 let scopeBuf: Float32Array<ArrayBuffer> | null = null;
 
@@ -128,6 +138,16 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, now: number) 
   }
   if (useTransport.getState().rec !== 'off') return drawRec(ctx, w, h, recInfo(), rest);
   if (ui.selectedStep !== null) return drawStepDetail(ctx, w, h, stepInfo(ui.selectedStep), rest);
+  if (ui.fxTarget) {
+    const idleFx = now - ui.lastInteraction - IDLE_MS;
+    const fxScope = Math.min(1, Math.max(0, idleFx / IDLE_FADE_MS));
+    if (fxScope < 1) drawFx(ctx, w, h, fxInfo(ui.fxTarget), rest * (1 - fxScope));
+    if (fxScope > 0) {
+      const { data, info } = scopeInfo();
+      drawScope(ctx, w, h, data, rest * fxScope, info);
+    }
+    return;
+  }
 
   const { gi, si, sound, group } = currentSelection();
   const g = graphOf(sound);
@@ -174,6 +194,132 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, now: number) 
 }
 
 const NOTICE_MS = 5000;
+
+const typesOf = (slots: Project['master']['inserts']) =>
+  slots.flatMap((x) => (isFxType(x.type) ? [x.type] : []));
+
+function fxChain(p: Project, gi: number, si: number, t: FxTarget): ChainRow[] {
+  const sound = p.groups[gi]!.sounds[si]!;
+  const group = p.groups[gi]!;
+  const row = (section: string, text: string, state: ChainRow['state'], selected: boolean) => ({
+    section,
+    text,
+    state,
+    selected,
+  });
+  const slotRow = (section: string, scope: 'sound' | 'group' | 'master', i: number) => {
+    const slot = targetSlot(p, gi, si, { scope, slot: i });
+    const state = !slot || !isFxType(slot.type) ? 'empty' : slot.bypass ? 'bypass' : 'on';
+    return row(
+      section,
+      `${i + 1} ${slotSummary(slot)}`,
+      state,
+      t.scope === scope && 'slot' in t && t.slot === i,
+    );
+  };
+  // Grupo y master ocupan una fila cada uno: el slot elegido o el resumen de la cadena.
+  const summary = (scope: 'group' | 'master', mix: 'groupMix' | 'masterMix', section: string) => {
+    if (t.scope === scope) return slotRow(section, scope, t.slot);
+    const types = typesOf(scope === 'group' ? group.inserts : p.master.inserts);
+    const tail =
+      scope === 'master'
+        ? `limiter ${plain(p.master.ceiling ?? -1)}`
+        : `nivel ${plain(group.level)} dB`;
+    const text =
+      t.scope === mix
+        ? tail
+        : [...types, ...(scope === 'master' ? [tail] : [])].join(' · ') || 'vacío';
+    return row(
+      section,
+      text,
+      types.length || t.scope === mix || scope === 'master' ? 'on' : 'empty',
+      t.scope === mix,
+    );
+  };
+  return [
+    slotRow('SONIDO', 'sound', 0),
+    slotRow('', 'sound', 1),
+    slotRow('', 'sound', 2),
+    row(
+      'SENDS',
+      `A reverb · ${Math.round(sound.sendA)}`,
+      sound.sendA > 0 ? 'on' : 'empty',
+      t.scope === 'sendA',
+    ),
+    row(
+      '',
+      `B delay · ${Math.round(sound.sendB)}`,
+      sound.sendB > 0 ? 'on' : 'empty',
+      t.scope === 'sendB',
+    ),
+    summary('group', 'groupMix', 'GRUPO'),
+    summary('master', 'masterMix', 'MASTER'),
+  ];
+}
+
+function fxGraph(p: Project, gi: number, si: number, t: FxTarget): FxGraph {
+  const sound = p.groups[gi]!.sounds[si]!;
+  if (t.scope === 'groupMix')
+    return { kind: 'groupMix', level: p.groups[gi]!.level, pan: p.groups[gi]!.pan };
+  if (t.scope === 'masterMix')
+    return { kind: 'masterMix', level: p.master.level, ceiling: p.master.ceiling ?? -1 };
+  const bpm = p.bpm;
+  if (t.scope === 'sendA' || t.scope === 'sendB') {
+    const type = t.scope === 'sendA' ? 'reverb' : 'delay';
+    const params = resolveFxParams(FX_DEFS[type], p.master[t.scope].params);
+    const send = t.scope === 'sendA' ? sound.sendA : sound.sendB;
+    return { kind: 'fx', type, params, bypass: false, bpm, send };
+  }
+  const slot = targetSlot(p, gi, si, t);
+  if (!slot || !isFxType(slot.type)) return { kind: 'empty' };
+  const params = resolveFxParams(FX_DEFS[slot.type], slot.params);
+  return { kind: 'fx', type: slot.type, params, bypass: slot.bypass, bpm };
+}
+
+function fxInfo(t: FxTarget): FxInfo {
+  const p = useProject.getState().project;
+  const { gi, si, sound } = currentSelection();
+  const pos = new Map(targetParams(p, gi, si, t).map((s, i) => [s.id, i] as const));
+  return {
+    title: `CADENA · ${sound.name || 'vacío'}`,
+    chain: fxChain(p, gi, si, t),
+    graph: fxGraph(p, gi, si, t),
+    colorOf: (id) => {
+      const i = pos.get(id);
+      return i === undefined ? color.displayInk2 : encoderColor(i);
+    },
+  };
+}
+
+/** Dónde está el objetivo, para el encabezado (`send A`, `grupo · insert 2`). */
+function fxTargetLabel(t: FxTarget): string {
+  switch (t.scope) {
+    case 'sound':
+      return `insert ${t.slot + 1}`;
+    case 'group':
+      return `grupo · insert ${t.slot + 1}`;
+    case 'master':
+      return `master · insert ${t.slot + 1}`;
+    case 'sendA':
+      return 'send A';
+    case 'sendB':
+      return 'send B';
+    case 'groupMix':
+      return 'grupo · nivel';
+    case 'masterMix':
+      return 'master · nivel';
+  }
+}
+
+function fxHeaderInfo(p: Project, gi: number, si: number, t: FxTarget): string {
+  if (t.scope === 'sendA') return 'reverb · bus compartido';
+  if (t.scope === 'sendB') return 'delay · bus compartido';
+  if (t.scope === 'groupMix') return 'nivel y pan del bus del grupo';
+  if (t.scope === 'masterMix') return 'nivel del master y techo del limiter';
+  const slot = targetSlot(p, gi, si, t);
+  if (!slot || !isFxType(slot.type)) return 'slot vacío';
+  return `${slot.type}${slot.bypass ? ' · bypass' : ''}`;
+}
 
 function samplerInfo(sound: Sound, colorOf: (p: string) => string): SamplerInfo {
   const id = sound.engine.type === 'sampler' ? sound.engine.sampleId : '';
@@ -260,6 +406,8 @@ export function DisplaySection() {
   const { gi, si, group, sound } = useSelection();
   const pageIndex = useUi((s) => s.paramPage);
   const selectedStep = useUi((s) => s.selectedStep);
+  const fxTarget = useUi((s) => s.fxTarget);
+  const project = useProject((s) => s.project);
   const rec = useTransport((s) => s.rec);
   const pages = soundParamPages(sound);
   const page = pages[Math.min(pageIndex, pages.length - 1)];
@@ -267,6 +415,28 @@ export function DisplaySection() {
   const engine = engineLabel(sound);
 
   const context = `${GROUP_IDS[gi]} ${group.name || 'vacío'} › ${num} ${sound.name || 'vacío'}`;
+  if (fxTarget && rec === 'off' && selectedStep === null) {
+    const specs = targetParams(project, gi, si, fxTarget);
+    return (
+      <Display
+        context={`${context} › ${fxTargetLabel(fxTarget)}`}
+        info={fxHeaderInfo(project, gi, si, fxTarget)}
+        legend={specs
+          .flatMap((p, i) =>
+            p.id === 'fx' || p.id === 'bypass' || i > 7
+              ? []
+              : [
+                  {
+                    color: encoderColor(i),
+                    text: `${p.label} ${formatParam(p, readTargetParam(project, gi, si, fxTarget, p.id))}`,
+                  },
+                ],
+          )
+          .slice(0, 5)}
+        draw={draw}
+      />
+    );
+  }
   if (rec !== 'off') {
     return (
       <Display

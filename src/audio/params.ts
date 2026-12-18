@@ -57,13 +57,15 @@ export function fromNormalized(spec: ParamSpec, n: number): number {
   return clampParam(spec, v);
 }
 
-function signed(v: number, digits: number): string {
+/** Número con signo siempre (`+3.0`, `−3.0`, `0.0`). */
+export function signed(v: number, digits: number): string {
   const s = Math.abs(v).toFixed(digits);
   if (Number(s) === 0) return s;
   return (v < 0 ? MINUS : '+') + s;
 }
 
-function plain(v: number, digits: number): string {
+/** Número con signo menos tipográfico (`−1.0`). */
+export function plain(v: number, digits = 1): string {
   const s = Math.abs(v).toFixed(digits);
   return v < 0 && Number(s) !== 0 ? MINUS + s : s;
 }

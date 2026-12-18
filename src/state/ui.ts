@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { FxTarget } from './fxTarget';
 
 export type InputMode = 'pad' | 'keys' | 'step';
 export const INPUT_MODES: readonly InputMode[] = ['pad', 'keys', 'step'];
@@ -40,6 +41,8 @@ type UiState = {
   octave: number;
   /** Notas MIDI sostenidas en el modo KEYS (para el teclado en pantalla). */
   heldNotes: number[];
+  /** Parte de la cadena de efectos que editan los encoders (pestaña FX), o null. */
+  fxTarget: FxTarget | null;
   /** Aviso que el display muestra unos segundos (por ejemplo, un archivo que no se pudo leer). */
   notice: { title: string; body: string; at: number } | null;
   setMode: (mode: InputMode) => void;
@@ -57,6 +60,7 @@ type UiState = {
   setOctave: (octave: number) => void;
   setHeldNotes: (notes: number[]) => void;
   showNotice: (title: string, body: string) => void;
+  setFxTarget: (t: FxTarget | null) => void;
 };
 
 const clampIndex = (i: number, n: number) => Math.min(n - 1, Math.max(0, i));
@@ -79,6 +83,7 @@ export const useUi = create<UiState>()((set) => ({
   octave: 3,
   heldNotes: [],
   notice: null,
+  fxTarget: null,
   setMode: (mode) => set({ mode }),
   selectGroup: (index) =>
     set({
@@ -101,10 +106,13 @@ export const useUi = create<UiState>()((set) => ({
   setVelocity: (velocity) => set({ velocity: Math.round(Math.min(127, Math.max(1, velocity))) }),
   setHold: (hold) => set({ hold }),
   noteInteraction: () => set({ lastInteraction: now() }),
-  selectStep: (selectedStep) => set({ selectedStep, paramPage: 0, lastInteraction: now() }),
+  selectStep: (selectedStep) =>
+    set({ selectedStep, fxTarget: null, paramPage: 0, lastInteraction: now() }),
   setSeqPage: (seqPage) => set({ seqPage: Math.max(0, seqPage), selectedStep: null }),
   setScene: (scene) => set({ scene }),
   setOctave: (octave) => set({ octave: Math.min(7, Math.max(-1, octave)) }),
   setHeldNotes: (heldNotes) => set({ heldNotes }),
   showNotice: (title, body) => set({ notice: { title, body, at: now() } }),
+  setFxTarget: (fxTarget) =>
+    set({ fxTarget, selectedStep: null, paramPage: 0, lastInteraction: now() }),
 }));

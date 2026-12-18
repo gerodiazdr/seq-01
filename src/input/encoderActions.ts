@@ -1,5 +1,6 @@
 import { formatParam, fromNormalized, toNormalized } from '../audio/params';
-import { setSoundParam } from '../state/project';
+import { setSoundParam, useProject } from '../state/project';
+import { readTargetParam, targetParams, writeTargetParam } from '../state/fxTarget';
 import { editSlot, selectedStepEvents, setStepProp, stepTicks } from '../state/sequencerActions';
 import { readStepProp, stepParams } from '../state/stepParams';
 import { currentSelection } from '../state/selection';
@@ -14,6 +15,24 @@ export function nudgeArmedEncoder(dir: 1 | -1, fine: boolean): void {
   const index = ui.armedEncoder;
   if (index === null) return;
   const { gi, si, sound, group } = currentSelection();
+  if (ui.fxTarget) {
+    const project = useProject.getState().project;
+    const p = targetParams(project, gi, si, ui.fxTarget)[index];
+    if (!p) return;
+    const cur = readTargetParam(project, gi, si, ui.fxTarget, p.id);
+    const value = fromNormalized(
+      p,
+      applyWheel(p, toNormalized(p, cur), -dir * WHEEL_NOTCH_PX, fine),
+    );
+    writeTargetParam(ui.fxTarget, p.id, value);
+    ui.touchParam({
+      label: p.label,
+      text: formatParam(p, value),
+      encoder: index,
+      n: toNormalized(p, value),
+    });
+    return;
+  }
   if (ui.selectedStep !== null) {
     const step = stepTicks();
     const e = selectedStepEvents()[0];
