@@ -130,9 +130,8 @@ export function drawFm4(
       ctx.fillText('fb', x + BOX_W + 14, y + 18);
     }
   }
-  ctx.fillStyle = color.displayInk2;
+  // El número de algoritmo ya está en el encabezado del display: acá taparía las cajas de arriba.
   ctx.font = `10px ${MONO}`;
-  ctx.fillText(`algoritmo ${info.algorithm}`, 24, 10);
 
   // Envolvente ADSR del operador.
   const ex0 = 330;
