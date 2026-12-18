@@ -211,21 +211,36 @@ export async function renderProject(
   let aborted = false;
   const onAbort = () => (aborted = true);
   opts.signal?.addEventListener('abort', onAbort);
-  for (let t = chunk; t < total; t += chunk) {
-    void ctx.suspend(t).then(async () => {
-      if (!aborted) {
-        cursor = t;
-        transport.pump();
-        // Las notas de los sintes viajan por mensajes: se espera a que lleguen antes de seguir.
-        await player.flush(FLUSH_MS);
-        opts.onProgress?.(Math.min(t, total), total, describe(t));
-      }
-      void ctx.resume();
-    });
+  // Firefox no tiene `suspend()` en el contexto offline: ahí se programa todo antes de
+  // renderizar (en las mismas ventanas, para que la song cambie igual) y no hay progreso.
+  const canSuspend = typeof (ctx as { suspend?: unknown }).suspend === 'function';
+  if (canSuspend) {
+    for (let t = chunk; t < total; t += chunk) {
+      void ctx.suspend(t).then(async () => {
+        if (!aborted) {
+          cursor = t;
+          transport.pump();
+          // Las notas de los sintes viajan por mensajes: se espera a que lleguen antes de seguir.
+          await player.flush(FLUSH_MS);
+          opts.onProgress?.(Math.min(t, total), total, describe(t));
+        }
+        void ctx.resume();
+      });
+    }
+    transport.start(0);
+  } else {
+    transport.start(0);
+    for (let t = chunk; t < total; t += chunk) {
+      cursor = t;
+      transport.pump();
+    }
   }
-  transport.start(0);
   await player.flush(FLUSH_MS);
-  opts.onProgress?.(0, total, describe(0));
+  opts.onProgress?.(
+    0,
+    total,
+    canSuspend ? describe(0) : `${plan.label} · sin progreso en este navegador`,
+  );
   const rendered = await ctx.startRendering();
   opts.signal?.removeEventListener('abort', onAbort);
   if (aborted) throw new ExportAborted();
