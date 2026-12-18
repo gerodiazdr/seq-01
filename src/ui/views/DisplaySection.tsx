@@ -43,6 +43,9 @@ import {
 } from '../../state/fxTarget';
 import type { Project } from '../../state/projectModel';
 import { drawFx, type ChainRow, type FxGraph, type FxInfo } from './fxDraw';
+import { drawSong, type SongInfo } from './songDraw';
+import { songLengthTicks, songTimeline } from '../../sequencer/song';
+import { PPQ } from '../../audio/scheduler/timing';
 
 let scopeBuf: Float32Array<ArrayBuffer> | null = null;
 
@@ -138,6 +141,7 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, now: number) 
   }
   if (useTransport.getState().rec !== 'off') return drawRec(ctx, w, h, recInfo(), rest);
   if (ui.selectedStep !== null) return drawStepDetail(ctx, w, h, stepInfo(ui.selectedStep), rest);
+  if (songDisplay()) return drawSong(ctx, w, h, songInfo(), rest);
   if (ui.fxTarget) {
     const idleFx = now - ui.lastInteraction - IDLE_MS;
     const fxScope = Math.min(1, Math.max(0, idleFx / IDLE_FADE_MS));
@@ -194,6 +198,58 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, now: number) 
 }
 
 const NOTICE_MS = 5000;
+
+/** El display muestra la song cuando la vista SONG está abierta en modo song. */
+function songDisplay(): boolean {
+  return useUi.getState().seqView === 'song' && useTransport.getState().songMode === 'song';
+}
+
+function songInfo(): SongInfo {
+  const p = useProject.getState().project;
+  const pos = useTransport.getState().songPos;
+  const tl = songTimeline(p);
+  const cur = pos ? tl.findIndex((s) => s.entry === pos.entry) : -1;
+  return {
+    blocks: tl.map((s, k) => ({
+      n: s.scene + 1,
+      name: p.scenes[s.scene]?.name ?? '',
+      repeats: s.repeats,
+      state:
+        cur < 0
+          ? ''
+          : k < cur
+            ? 'done'
+            : k === cur
+              ? 'cur'
+              : k === (cur + 1) % tl.length
+                ? 'next'
+                : '',
+    })),
+    repeat: pos?.repeat ?? 0,
+    active: p.currentPatterns.flatMap((slot, gi) =>
+      slot === null || !p.groups[gi]?.patterns[slot]
+        ? []
+        : [
+            {
+              color: p.groups[gi]!.color,
+              text: `${GROUP_IDS[gi]} ${p.groups[gi]!.name} · P${slot + 1}`,
+            },
+          ],
+    ),
+  };
+}
+
+function songHeader(p: Project, pos: ReturnType<typeof useTransport.getState>['songPos']): string {
+  const tl = songTimeline(p);
+  const loops = tl.reduce((n, s) => n + s.repeats, 0);
+  const k = pos ? tl.findIndex((s) => s.entry === pos.entry) : -1;
+  if (k >= 0 && pos) {
+    const done = tl.slice(0, k).reduce((n, s) => n + s.repeats, 0) + pos.repeat + 1;
+    return `vuelta ${done} de ${loops} · escena ${tl[k]!.scene + 1} ${p.scenes[tl[k]!.scene]?.name ?? ''}`;
+  }
+  const secs = Math.round(((songLengthTicks(p) / PPQ) * 60) / p.bpm);
+  return `${tl.length} entradas · ${loops} vueltas · ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+}
 
 const typesOf = (slots: Project['master']['inserts']) =>
   slots.flatMap((x) => (isFxType(x.type) ? [x.type] : []));
@@ -407,6 +463,9 @@ export function DisplaySection() {
   const pageIndex = useUi((s) => s.paramPage);
   const selectedStep = useUi((s) => s.selectedStep);
   const fxTarget = useUi((s) => s.fxTarget);
+  const seqView = useUi((s) => s.seqView);
+  const songMode = useTransport((s) => s.songMode);
+  const songPos = useTransport((s) => s.songPos);
   const project = useProject((s) => s.project);
   const rec = useTransport((s) => s.rec);
   const pages = soundParamPages(sound);
@@ -415,6 +474,19 @@ export function DisplaySection() {
   const engine = engineLabel(sound);
 
   const context = `${GROUP_IDS[gi]} ${group.name || 'vacío'} › ${num} ${sound.name || 'vacío'}`;
+  if (seqView === 'song' && songMode === 'song' && rec === 'off' && selectedStep === null) {
+    return (
+      <Display
+        context={`SONG · ${project.name} · ${Math.round(project.bpm)}`}
+        info={songHeader(project, songPos)}
+        legend={[
+          { color: color.displayInk2, text: '⇧ , / ⇧ . saltan de escena' },
+          { color: color.displayInk2, text: 'el cambio entra al final del compás' },
+        ]}
+        draw={draw}
+      />
+    );
+  }
   if (fxTarget && rec === 'off' && selectedStep === null) {
     const specs = targetParams(project, gi, si, fxTarget);
     return (

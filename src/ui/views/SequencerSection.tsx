@@ -13,7 +13,6 @@ import { barsOf, MAX_PATTERN_BARS, type Pattern } from '../../state/projectModel
 import { useSelection } from '../../state/selection';
 import {
   editSlot,
-  launchScene,
   renamePattern,
   selectPattern,
   setCellVelocity,
@@ -22,7 +21,9 @@ import {
 } from '../../state/sequencerActions';
 import { cycle, useSettings } from '../../state/settings';
 import { useTransport } from '../../state/transport';
-import { useUi } from '../../state/ui';
+import { useUi, type SeqView } from '../../state/ui';
+import { captureScene, launchOrJump } from '../../state/songActions';
+import { SongView } from './SongView';
 import { Button } from '../components/Button';
 import { noMouseFocus } from '../components/noMouseFocus';
 import { onPlayhead } from '../playhead';
@@ -32,15 +33,11 @@ import { PianoRoll } from './PianoRoll';
 import { playheadX } from './sequencerLayout';
 import styles from './SequencerSection.module.css';
 
-type View = 'grid' | 'roll' | 'song';
-const VIEWS: { id: View; label: string }[] = [
+const VIEWS: { id: SeqView; label: string }[] = [
   { id: 'grid', label: 'GRID' },
   { id: 'roll', label: 'PIANO ROLL' },
   { id: 'song', label: 'SONG' },
 ];
-const PENDING: Record<'song', string> = {
-  song: 'la lista de escenas (song) llega en la Fase 8',
-};
 
 const SLOTS = Array.from({ length: 16 }, (_, i) => i);
 const CELLS = Array.from({ length: CELLS_PER_PAGE }, (_, i) => i);
@@ -106,7 +103,8 @@ export function SequencerSection() {
   const current = useProject((s) => s.project.currentPatterns[gi] ?? null);
   const queued = useTransport((s) => s.queued[gi]);
   const grid = useSettings((s) => s.grid);
-  const [view, setView] = useState<View>('grid');
+  const view = useUi((s) => s.seqView);
+  const setView = useUi((s) => s.setSeqView);
   const [renaming, setRenaming] = useState(false);
   const stepsRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLSpanElement>(null);
@@ -374,7 +372,7 @@ export function SequencerSection() {
         ) : view === 'roll' ? (
           <PianoRoll />
         ) : (
-          <p className={styles.pending}>{PENDING[view]}</p>
+          <SongView />
         )}
       </div>
 
@@ -382,18 +380,21 @@ export function SequencerSection() {
         <span className={styles.title}>Escenas</span>
         {SLOTS.map((i) => {
           const sc = scenes[i];
+          // El primer slot libre guarda lo que suena como escena nueva.
+          const capture = !sc && i === scenes.length;
           return (
             <button
               key={i}
               type="button"
               className={styles.sceneSlot}
               data-state={sc ? (i === scene ? 'cur' : 'has') : undefined}
-              disabled={!sc}
+              disabled={!sc && !capture}
+              title={capture ? 'Guardar lo que suena como escena nueva' : undefined}
               onMouseDown={noMouseFocus}
-              onClick={() => launchScene(i)}
+              onClick={() => (sc ? launchOrJump(i) : captureScene())}
             >
               <span className={styles.sceneNum}>{i + 1}</span>
-              <span className={styles.sceneName}>{sc?.name ?? '—'}</span>
+              <span className={styles.sceneName}>{sc?.name ?? (capture ? '+' : '—')}</span>
             </button>
           );
         })}

@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { FxTarget } from './fxTarget';
 
 export type InputMode = 'pad' | 'keys' | 'step';
+export type SeqView = 'grid' | 'roll' | 'song';
 export const INPUT_MODES: readonly InputMode[] = ['pad', 'keys', 'step'];
 
 /** Último parámetro tocado: el display lo muestra en grande durante ~1 s. */
@@ -45,6 +46,8 @@ type UiState = {
   fxTarget: FxTarget | null;
   /** Ventana abierta sobre el dispositivo: mapa de teclado o ajustes. */
   modal: Modal | null;
+  /** Vista del secuenciador. */
+  seqView: SeqView;
   /** Aviso que el display muestra unos segundos (por ejemplo, un archivo que no se pudo leer). */
   notice: { title: string; body: string; at: number } | null;
   setMode: (mode: InputMode) => void;
@@ -64,6 +67,7 @@ type UiState = {
   showNotice: (title: string, body: string) => void;
   setFxTarget: (t: FxTarget | null) => void;
   setModal: (modal: Modal | null) => void;
+  setSeqView: (view: SeqView) => void;
 };
 
 export type Modal = 'keymap' | 'settings';
@@ -90,6 +94,7 @@ export const useUi = create<UiState>()((set) => ({
   notice: null,
   fxTarget: null,
   modal: null,
+  seqView: 'grid',
   setMode: (mode) => set({ mode }),
   selectGroup: (index) =>
     set({
@@ -122,4 +127,5 @@ export const useUi = create<UiState>()((set) => ({
   setFxTarget: (fxTarget) =>
     set({ fxTarget, selectedStep: null, paramPage: 0, lastInteraction: now() }),
   setModal: (modal) => set({ modal }),
+  setSeqView: (seqView) => set({ seqView }),
 }));
