@@ -136,3 +136,24 @@ Registro de decisiones donde el spec deja margen o donde elegí algo distinto. U
 - **D-100 · Ventanas.** El mapa (`?`) y los ajustes (`Mod+,`, nueva acción `settings.open`) se abren dentro del lienzo escalado, así que siguen la escala del dispositivo. Con una ventana abierta, el dispositivo queda `inert` y el teclado no corre atajos: la ventana maneja sus teclas, Esc cierra y el foco vuelve a donde estaba.
 - **D-101 · Familias en el editor.** Los 16 pads, sus selecciones, las 18 notas, los 16 pasos y los 8 encoders se muestran como una fila desplegable con el resumen de sus teclas. Cada acción se puede remapear por separado. La búsqueda encuentra por nombre o por tecla.
 - **D-102 · Ajustes de grabación.** En la misma ventana están count-in, cuantización de entrada, lanzamiento (al compás o al terminar el pattern), rate de note repeat y grilla. Se guardan en localStorage como el resto de las preferencias.
+
+## Fase 8 · Escenas, song, proyectos y export
+
+- **D-103 · Escenas.** Son una lista de hasta 16. «+ escena» (o el primer slot libre de la fila) guarda lo que suena en cada grupo, con los cambios pedidos ya aplicados. En la vista SONG, un click en una celda pasa al pattern siguiente que exista en el grupo (⇧, al anterior), incluido el silencio. Borrar una escena saca sus entradas de la song. Todo entra en el undo.
+- **D-104 · Vuelta de escena.** Una vuelta dura lo que el pattern más largo con eventos de la escena, con un mínimo de un compás. Los patterns más cortos se repiten adentro.
+- **D-105 · Modo song.** Un `SongConductor` le pide al secuenciador el cambio de todos los grupos en el tick exacto en que termina cada entrada; no depende del modo de lanzamiento. En vivo, al terminar la lista vuelve a empezar. Si se prende con el transporte andando, la lista arranca en el próximo compás. En modo song, `⇧,`/`⇧.` y el click en una escena saltan de entrada en el próximo compás. Las entradas cuya escena se borró se saltean.
+- **D-106 · Modo song fuera del proyecto.** Loop de escena o song es estado del transporte (como el metrónomo); la lista de la song sí se guarda con el proyecto. El demo trae una song: house ×2, electro ×2, break ×1 y house ×2.
+- **D-107 · Borde del loop.** Se corrigió un error del secuenciador: si una ventana terminaba apenas pasado el borde del loop (por redondeo), el golpe del borde no sonaba. Afectaba también al vivo.
+- **D-108 · Qué exporta cada opción.** PATTERN: el pattern que se edita en el grupo elegido, solo, con sus efectos, sends y master. ESCENA: una vuelta de la escena elegida. SONG: la lista completa, sin repetir. Después de la música se suma la cola de la reverb y del delay (si algo les manda), con un tope de 10 s.
+- **D-109 · Export reproducible.** El export usa el mismo engine, mixer, player, secuenciador y conductor que el vivo, sobre un OfflineAudioContext con los worklets cargados, y se programa por tramos de ~1 s con `suspend()`, 2 s por adelantado. Tres detalles lo hacen reproducible:
+  - Antes de seguir cada tramo, se espera un `ping`/`pong` de cada sinte, para que sus notas (que viajan por mensajes) ya estén adentro.
+  - Offline, las voces no se desconectan en `onended`, porque ese evento llega en un momento distinto cada vez y cortaba colas de filtros.
+  - El largo es fijo (música + cola) con un fundido de 50 ms. Recortar por umbral no era reproducible: el convolver varía en el último bit.
+
+  Con eso, dos exports del mismo proyecto difieren menos de 1e-5.
+
+- **D-110 · WAV.** PCM entero estéreo de 16 o 24 bits, a 44,1 o 48 kHz. El de 16 bits lleva dither TPDF con seed fija, así que también sale idéntico.
+- **D-111 · Proyectos.** La lista sale de IndexedDB, por fecha. El proyecto abierto no se puede borrar. Al borrar uno, se borran los samples que ningún otro proyecto usa, y la confirmación dice cuántos son. Importar siempre crea un proyecto nuevo, con id propio, para no pisar nada. La primera vez, el demo se guarda enseguida para que aparezca en la lista.
+- **D-112 · Archivos de proyecto.** `.seqo1.json` es `{format: "seq-o1-project", version, project}`. El `.seqo1.zip` lleva `project.json`, `samples.json` (id, nombre, tipo, archivo) y `samples/<sha256>.<ext>` con los bytes originales. El ícono de exportar baja un `.zip` si el proyecto usa samples y un `.json` si no. Al importar un zip, cada sample se guarda por el hash de sus bytes; si no coincide con el id del archivo, se corrigen las referencias. Si el formato no es válido, aparece un mensaje claro y no se toca nada.
+- **D-113 · fflate.** Se fijó `fflate@0.8.3` exacta: la 0.8.4 tenía menos de dos semanas.
+- **D-114 · Atajos nuevos.** `Mod+O` abre proyectos y `Mod+⇧E` abre el export. El nombre del proyecto en la barra también abre proyectos.

@@ -19,7 +19,7 @@ Documento para retomar el trabajo en una sesión nueva sin contexto. Se actualiz
 | 5 · SUBTRACT, SAMPLER y piano roll    | ✅ 2026-12-18 |
 | 6 · Efectos                           | ✅ 2026-12-18 |
 | 7 · Editor de atajos                  | ✅ 2026-12-18 |
-| 8 · Escenas, song, proyectos y export | pendiente     |
+| 8 · Escenas, song, proyectos y export | ✅ 2026-12-18 |
 | 9 · Pulido y deploy                   | pendiente     |
 
 ## Cómo correrlo
@@ -53,6 +53,8 @@ src/
     engines/drums/       23 modelos (models/*), voice.ts (VoiceBuilder, envolventes sin clicks, choke),
                          graph.ts (gráficas como datos), levels.ts (normalización a −6 dBFS), buffers, shapers
     scheduler/           timing (PPQ 96, TempoMap, swing), transport (lookahead), worker clock, cola visual
+    song.ts              SongConductor: recorre la song y pide el cambio de escena en el tick exacto
+    export/              render offline (mismo engine, por tramos con suspend) y codificador WAV
     params.ts            ParamSpec, normalización, formato, paginado
     testing/render.ts    helpers de render offline para los tests *.browser.test.ts
   state/
@@ -62,9 +64,12 @@ src/
     selection.ts         grupo/sonido seleccionados
     fxTarget.ts          qué parte de la cadena editan los encoders desde la pestaña FX
     keymap.ts            keymap del usuario (defaults + cambios, en localStorage)
+    songActions.ts       escenas (guardar, renombrar, borrar, celdas) y lista de la song
     settings.ts          preferencias (count-in, cuantización, lanzamiento, note repeat, grilla)
     transport.ts, ui.ts  transporte (playing, BPM, swing, metrónomo) y UI (modo, selección, VEL, holds)
   presets/               kits BOOM / PUNCH / EXTRAS y proyecto de fábrica
+  sequencer/song.ts      vuelta de escena y línea de tiempo de la song
+  persistence/           IndexedDB, autosave, migraciones; library.ts: proyectos y archivos .seqo1.json/.zip
   input/                 keymap por defecto (datos), registro de acciones, KeyboardController (keyup,
                          holds, blur), acciones; keymapEdit (diferencias, conflictos, JSON),
                          reserved (combos bloqueados), layout (etiquetas con getLayoutMap)
@@ -109,6 +114,21 @@ Flujo de un golpe en vivo: tecla o click → `pressPad` → `player.trigger(…,
 7. Grabación y lanzamiento: apagar el count-in y grabar (arranca directo); cambiar la cuantización de entrada y el lanzamiento.
 8. Recargar: los atajos y los ajustes siguen ahí.
 
+## QA manual de la Fase 8
+
+1. Vista SONG: la matriz muestra qué pattern toca cada grupo en cada escena. Un click en una celda cambia el pattern; «+ escena» guarda lo que suena; doble click en el nombre lo renombra; abajo están «guardar lo que suena» y «borrar».
+2. LISTA: modo SONG y Space. El display muestra los bloques de la song, la vuelta actual y lo que suena; las escenas cambian solas al final de cada entrada. `⇧.` salta a la entrada siguiente en el próximo compás. Al terminar, vuelve a empezar.
+3. Armar una canción de 3 escenas (agregar, cambiar vueltas con − y +, mover y quitar entradas). `Mod+Z` deshace.
+4. `Mod+⇧E`: exportar SONG a 24 bits / 48 kHz. El WAV dura lo que dice la ventana más la cola de los efectos y suena igual que en vivo, incluida la probabilidad (exportar dos veces da el mismo archivo). Probar también PATTERN, ESCENA y 16 bits / 44,1 kHz, y cancelar a mitad de camino.
+5. `Mod+O`: proyectos. Nuevo proyecto, volver a abrir el demo, duplicar, renombrar (doble click o el lápiz) y borrar (pide confirmación y dice cuántos samples se van).
+6. Exportar un proyecto con un sample (arrastrar un WAV a un pad) → baja un `.seqo1.zip`. Borrar el proyecto, importar el zip (botón o arrastrando sobre la zona punteada): vuelve con el sample. Un proyecto sin samples baja un `.seqo1.json`.
+7. Importar un archivo cualquiera: mensaje claro y no cambia nada.
+
 ## Próximo paso
 
-Fase 8 (escenas, song, proyectos y export): escenas con lanzamiento cuantizado y vista SONG (Song.dc.html) con lista de escenas y repeticiones, modo loop de escena vs. song; gestión de proyectos (Projects.dc.html: nuevo, abrir, duplicar, renombrar, borrar); import/export `.seqo1.json` y `.seqo1.zip` (con samples, fflate); export WAV offline de pattern, escena o song a 16/24 bits y 44,1/48 kHz con el mismo engine, los worklets cargados con `addModule` en el contexto offline y la probabilidad reproducible (Export.dc.html).
+Fase 9 (pulido y deploy):
+
+- Animaciones del display y pulido de la pantalla de arranque.
+- Performance: perfilar con el demo sonando y dividir el bundle (los diálogos y fflate se pueden cargar a pedido; hoy el build avisa >500 kB).
+- Pasada por Firefox y Safari, con las degradaciones documentadas.
+- Dockerfile y config para Dokploy con HTTPS. **Antes de crear el repo en GitHub o de deployar, preguntarle al usuario.**
