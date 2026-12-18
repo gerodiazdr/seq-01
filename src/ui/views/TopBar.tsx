@@ -4,6 +4,7 @@ import { play, stop, toggleRec } from '../../state/recording';
 import { BPM_SPEC, SWING_SPEC, useTransport } from '../../state/transport';
 import { INPUT_MODES, useUi } from '../../state/ui';
 import { Button } from '../components/Button';
+import { noMouseFocus } from '../components/noMouseFocus';
 import { DragReadout } from '../components/DragReadout';
 import {
   IconExport,
@@ -60,7 +61,15 @@ export function TopBar() {
         <span className={styles.name}>{PRODUCT_NAME}</span>
         <span className={styles.divider} />
         <div className={styles.project}>
-          <span className={styles.projectName}>{projectName}</span>
+          <button
+            type="button"
+            className={styles.projectName}
+            title="Proyectos"
+            onMouseDown={noMouseFocus}
+            onClick={() => useUi.getState().setModal('projects')}
+          >
+            {projectName}
+          </button>
           <span className={styles.saved} title={saveError ?? undefined}>
             <span className={styles.dot} data-status={saveStatus} />
             {SAVE_TEXT[saveStatus]}
@@ -161,7 +170,12 @@ export function TopBar() {
       </div>
 
       <div className={styles.tools}>
-        <Button size="md" square aria-label="Proyectos">
+        <Button
+          size="md"
+          square
+          aria-label="Proyectos"
+          onClick={() => useUi.getState().setModal('projects')}
+        >
           <IconFolder />
         </Button>
         <Button

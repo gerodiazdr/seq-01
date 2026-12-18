@@ -55,6 +55,7 @@ export function uiActions(): ActionDef[] {
     },
     { id: 'settings.open', label: 'Ajustes y atajos', run: () => ui().setModal('settings') },
     { id: 'export.open', label: 'Exportar WAV', run: () => ui().setModal('export') },
+    { id: 'projects.open', label: 'Proyectos', run: () => ui().setModal('projects') },
     {
       id: 'group.next',
       label: 'Grupo siguiente',

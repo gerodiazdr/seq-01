@@ -12,6 +12,7 @@ import { useKeyboard } from './ui/useKeyboard';
 import { KeymapOverlay } from './ui/views/KeymapOverlay';
 import { SettingsDialog } from './ui/views/SettingsDialog';
 import { ExportDialog } from './ui/views/ExportDialog';
+import { ProjectsDialog } from './ui/views/ProjectsDialog';
 import { useUi } from './state/ui';
 import { useVisualLoop } from './ui/visualLoop';
 
@@ -45,5 +46,6 @@ function Modals() {
   if (modal === 'keymap') return <KeymapOverlay />;
   if (modal === 'settings') return <SettingsDialog />;
   if (modal === 'export') return <ExportDialog />;
+  if (modal === 'projects') return <ProjectsDialog />;
   return null;
 }
