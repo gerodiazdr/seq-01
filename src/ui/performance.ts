@@ -12,23 +12,37 @@ import { useUi } from '../state/ui';
 import { flashPad } from './padFlash';
 
 /** Notas de sintes sostenidas por un pad apretado (se sueltan al levantar). */
-const heldPadNotes = new Map<number, { group: number; id: number }>();
+const heldPadNotes = new Map<number, { group: number; sound: number; id: number }>();
 
-export function hitPad(index: number, velocity = useUi.getState().velocity): boolean {
+/** Modo 16 velocidades: el pad 1 toca con velocity 8 y el 16 con 127. */
+export function velocityForPad(index: number): number {
+  return Math.round(8 + (Math.max(0, Math.min(15, index)) * (127 - 8)) / 15);
+}
+
+/** Qué sonido toca un pad y con qué velocity (en el modo 16 velocidades, el elegido). */
+function padTarget(index: number): { sound: number; velocity: number } {
+  const ui = useUi.getState();
+  return ui.velocityPads
+    ? { sound: ui.soundIndex, velocity: velocityForPad(index) }
+    : { sound: index, velocity: ui.velocity };
+}
+
+export function hitPad(pad: number): boolean {
   const ui = useUi.getState();
   const rt = getRuntime();
   ui.noteInteraction();
   if (!rt) return false;
+  const { sound: index, velocity } = padTarget(pad);
   const now = rt.ctx.currentTime;
   const sound = useProject.getState().project.groups[ui.groupIndex]?.sounds[index];
   const id = rt.player.noteOn(ui.groupIndex, index, now, sound?.rootNote ?? 60, velocity);
   if (id < 0) return false;
   if (id > 0) {
-    const prev = heldPadNotes.get(index);
-    if (prev) rt.player.noteOff(prev.group, index, now, prev.id);
-    heldPadNotes.set(index, { group: ui.groupIndex, id });
+    const prev = heldPadNotes.get(pad);
+    if (prev) rt.player.noteOff(prev.group, prev.sound, now, prev.id);
+    heldPadNotes.set(pad, { group: ui.groupIndex, sound: index, id });
   }
-  flashPad(index, velocity);
+  flashPad(pad, velocity);
   const t = useTransport.getState();
   if (t.rec !== 'off' && t.playing) {
     // Lo que se escucha ahora sonó hace `latencia`: el golpe va ahí (punto de falla 26).
@@ -53,6 +67,10 @@ export function hitPad(index: number, velocity = useUi.getState().velocity): boo
  */
 export function pressPad(index: number, opts: { trigger: boolean; select: boolean }): void {
   const ui = useUi.getState();
+  if (ui.velocityPads) {
+    if (opts.trigger) hitPad(index);
+    return;
+  }
   if (ui.hold === 'mute') return toggleSoundMute(ui.groupIndex, index);
   if (ui.hold === 'solo') return toggleSoundSolo(ui.groupIndex, index);
   if (ui.hold === 'erase') return eraseSound(ui.groupIndex, index);
@@ -70,15 +88,16 @@ export function releasePad(index: number): void {
   const rt = getRuntime();
   if (!rt) return;
   const gi = useUi.getState().groupIndex;
-  rt.noteRepeat.release(
-    gi,
-    index,
-    useProject.getState().project.groups[gi]?.sounds[index]?.rootNote ?? 60,
-  );
+  if (!useUi.getState().velocityPads)
+    rt.noteRepeat.release(
+      gi,
+      index,
+      useProject.getState().project.groups[gi]?.sounds[index]?.rootNote ?? 60,
+    );
   const held = heldPadNotes.get(index);
   if (held) {
     heldPadNotes.delete(index);
-    rt.player.noteOff(held.group, index, rt.ctx.currentTime, held.id);
+    rt.player.noteOff(held.group, held.sound, rt.ctx.currentTime, held.id);
   }
 }
 

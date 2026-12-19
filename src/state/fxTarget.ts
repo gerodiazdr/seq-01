@@ -1,7 +1,7 @@
 /**
- * Qué parte de la cadena editan los encoders cuando se elige en la pestaña FX:
- * un insert (sonido, grupo o master), un envío (A reverb, B delay) o el nivel del
- * grupo o del master.
+ * Capa FX de los encoders (spec §6.5): qué parte de la cadena editan. Cada alcance
+ * tiene sus páginas: sonido (TIRA, INS 1–3), grupo (INS 1–3) y master (INS 1–3,
+ * SEND A, SEND B, LIMITER). La pestaña FX del browser elige las mismas páginas.
  */
 import type { Draft } from 'immer';
 import {
@@ -13,19 +13,58 @@ import {
   type FxType,
 } from '../audio/fx/defs';
 import type { ParamSpec } from '../audio/params';
-import { update } from './project';
+import { update, useProject } from './project';
 import { EMPTY_FX, type FxSlot, type Project } from './projectModel';
 import { currentSelection } from './selection';
+import { readParam, TIRA_PARAMS, writeParam } from './soundParams';
+import { useUi } from './ui';
 
 export type FxTarget =
   | { scope: 'sound' | 'group' | 'master'; slot: number }
+  | { scope: 'strip' }
   | { scope: 'sendA' }
   | { scope: 'sendB' }
   | { scope: 'groupMix' }
   | { scope: 'masterMix' };
 
-const SCOPE_LABEL = { sound: 'FX', group: 'GRUPO FX', master: 'MASTER FX' } as const;
 const FX_OPTIONS = ['vacío', ...FX_TYPES] as const;
+
+export type FxScope = 'sound' | 'group' | 'master';
+export const FX_SCOPES: readonly FxScope[] = ['sound', 'group', 'master'];
+export const SCOPE_NAME: Record<FxScope, string> = {
+  sound: 'sonido',
+  group: 'grupo',
+  master: 'master',
+};
+
+const ins = (scope: FxScope): FxTarget[] => [0, 1, 2].map((slot) => ({ scope, slot }));
+
+/** Páginas de la capa FX de cada alcance, en orden. */
+export function fxPages(scope: FxScope): FxTarget[] {
+  if (scope === 'sound') return [{ scope: 'strip' }, ...ins('sound')];
+  if (scope === 'group') return ins('group');
+  return [...ins('master'), { scope: 'sendA' }, { scope: 'sendB' }, { scope: 'masterMix' }];
+}
+
+/** A qué alcance pertenece una página (el nivel del grupo, de la pestaña FX, va con el grupo). */
+export function scopeOf(t: FxTarget): FxScope {
+  if ('slot' in t) return t.scope;
+  if (t.scope === 'strip') return 'sound';
+  if (t.scope === 'groupMix') return 'group';
+  return 'master';
+}
+
+/** Nombre corto de la página: TIRA, INS 2, SEND A, LIMITER… */
+export function pageLabel(t: FxTarget): string {
+  if ('slot' in t) return `INS ${t.slot + 1}`;
+  return {
+    strip: 'TIRA',
+    sendA: 'SEND A',
+    sendB: 'SEND B',
+    groupMix: 'NIVEL',
+    masterMix: 'LIMITER',
+  }[t.scope];
+}
 
 export function targetKey(t: FxTarget): string {
   return 'slot' in t ? `${t.scope}:${t.slot}` : t.scope;
@@ -70,6 +109,7 @@ const mixParam = (
 
 /** Parámetros de un objetivo: fx y bypass (en inserts) y el schema del efecto. */
 export function targetParams(p: Project, gi: number, si: number, t: FxTarget): ParamSpec[] {
+  if (t.scope === 'strip') return [...TIRA_PARAMS];
   if (t.scope === 'groupMix') {
     return [
       mixParam('level', 'level', -60, 6, 0, 'dB', 'GRUPO'),
@@ -78,17 +118,17 @@ export function targetParams(p: Project, gi: number, si: number, t: FxTarget): P
   }
   if (t.scope === 'masterMix') {
     return [
-      mixParam('level', 'level', -60, 6, 0, 'dB', 'MASTER'),
-      mixParam('ceiling', 'ceiling', -12, 0, -1, 'dB', 'MASTER'),
+      mixParam('level', 'level', -60, 6, 0, 'dB', 'LIMITER'),
+      mixParam('ceiling', 'ceiling', -12, 0, -1, 'dB', 'LIMITER'),
     ];
   }
   const slot = targetSlot(p, gi, si, t);
   const type = slot && isFxType(slot.type) ? slot.type : null;
   if (t.scope === 'sendA' || t.scope === 'sendB') {
-    const page = t.scope === 'sendA' ? 'SEND A · REV' : 'SEND B · DLY';
+    const page = t.scope === 'sendA' ? 'SEND A · REVERB' : 'SEND B · DELAY';
     return FX_DEFS[t.scope === 'sendA' ? 'reverb' : 'delay'].params.map((s) => ({ ...s, page }));
   }
-  const page = `${SCOPE_LABEL[t.scope]} ${t.slot + 1}${type ? ` · ${type.toUpperCase()}` : ''}`;
+  const page = `INS ${t.slot + 1}${type ? ` · ${type.toUpperCase()}` : ''}`;
   const head: ParamSpec[] = [
     {
       id: 'fx',
@@ -126,6 +166,11 @@ export function readTargetParam(
   t: FxTarget,
   id: string,
 ): number {
+  if (t.scope === 'strip') {
+    const sound = p.groups[gi]?.sounds[si];
+    const spec = TIRA_PARAMS.find((x) => x.id === id);
+    return sound && spec ? readParam(sound, spec) : 0;
+  }
   if (t.scope === 'groupMix')
     return id === 'pan' ? (p.groups[gi]?.pan ?? 0) : (p.groups[gi]?.level ?? 0);
   if (t.scope === 'masterMix') return id === 'ceiling' ? (p.master.ceiling ?? -1) : p.master.level;
@@ -157,6 +202,12 @@ function slots(
 export function writeTargetParam(t: FxTarget, id: string, value: number): void {
   const { gi, si } = currentSelection();
   update((d) => {
+    if (t.scope === 'strip') {
+      const sound = d.groups[gi]?.sounds[si];
+      const spec = TIRA_PARAMS.find((x) => x.id === id);
+      if (sound && spec) writeParam(sound, spec, value);
+      return;
+    }
     if (t.scope === 'groupMix') {
       const g = d.groups[gi];
       if (g) g[id === 'pan' ? 'pan' : 'level'] = Math.round(value * 10) / 10;
@@ -213,4 +264,45 @@ export function slotSummary(slot: FxSlot | undefined): string {
     }
   };
   return `${slot.type} · ${slot.bypass ? 'bypass' : detail(slot.type)}`;
+}
+
+// ── Navegación de la capa FX ─────────────────────────────────────────────────
+
+let lastTarget: FxTarget | null = null;
+
+/** `: capa SONIDO ↔ FX (vuelve a la última página FX que se usó). */
+export function toggleFxLayer(): void {
+  const ui = useUi.getState();
+  if (ui.fxTarget) {
+    lastTarget = ui.fxTarget;
+    ui.setFxTarget(null);
+  } else ui.setFxTarget(lastTarget ?? fxPages('sound')[0]!);
+}
+
+/** ⇧`: alcance de la capa FX, sonido → grupo → master (y prende la capa si estaba apagada). */
+export function cycleFxScope(): void {
+  const ui = useUi.getState();
+  const cur = ui.fxTarget ? scopeOf(ui.fxTarget) : null;
+  const next = cur === null ? 'sound' : FX_SCOPES[(FX_SCOPES.indexOf(cur) + 1) % FX_SCOPES.length]!;
+  ui.setFxTarget(fxPages(next)[0]!);
+}
+
+/** ← →: página anterior o siguiente dentro del alcance. Devuelve false si la capa FX no está activa. */
+export function stepFxPage(dir: 1 | -1): boolean {
+  const ui = useUi.getState();
+  if (!ui.fxTarget) return false;
+  const list = fxPages(scopeOf(ui.fxTarget));
+  const at = list.findIndex((t) => targetKey(t) === targetKey(ui.fxTarget!));
+  const next = list[Math.max(0, Math.min(list.length - 1, at + dir))];
+  if (next) ui.setFxTarget(next);
+  return true;
+}
+
+/** ⇧ + click en un chip de la cadena: bypass del insert (si tiene efecto). */
+export function toggleBypass(t: FxTarget): void {
+  if (!('slot' in t)) return;
+  const { gi, si } = currentSelection();
+  const slot = targetSlot(useProject.getState().project, gi, si, t);
+  if (!slot || !isFxType(slot.type)) return;
+  writeTargetParam(t, 'bypass', slot.bypass ? 0 : 1);
 }

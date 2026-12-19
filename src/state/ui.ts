@@ -50,6 +50,8 @@ type UiState = {
   seqView: SeqView;
   /** Cuándo se eligió un pattern a mano: el display muestra su resumen un momento. */
   patternShownAt: number | null;
+  /** Modo 16 velocidades (T en PAD): el sonido elegido ocupa los 16 pads. */
+  velocityPads: boolean;
   /** Aviso que el display muestra unos segundos (por ejemplo, un archivo que no se pudo leer). */
   notice: { title: string; body: string; at: number } | null;
   setMode: (mode: InputMode) => void;
@@ -71,6 +73,7 @@ type UiState = {
   setModal: (modal: Modal | null) => void;
   setSeqView: (view: SeqView) => void;
   showPatternSummary: () => void;
+  setVelocityPads: (on: boolean) => void;
 };
 
 export type Modal = 'keymap' | 'settings' | 'export' | 'projects';
@@ -99,6 +102,7 @@ export const useUi = create<UiState>()((set) => ({
   modal: null,
   seqView: 'grid',
   patternShownAt: null,
+  velocityPads: false,
   setMode: (mode) => set({ mode }),
   selectGroup: (index) =>
     set({
@@ -133,4 +137,5 @@ export const useUi = create<UiState>()((set) => ({
   setModal: (modal) => set({ modal }),
   setSeqView: (seqView) => set({ seqView }),
   showPatternSummary: () => set({ patternShownAt: now(), lastInteraction: now() }),
+  setVelocityPads: (velocityPads) => set({ velocityPads }),
 }));

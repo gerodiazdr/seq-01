@@ -69,6 +69,8 @@ export const DEFAULT_KEYMAP: readonly KeyBinding[] = [
   g('ui.escape', 'Escape'),
   g('sound.prev', 'ArrowUp'),
   g('sound.next', 'ArrowDown'),
+  g('fx.layer', 'Backquote'),
+  g('fx.scope', 'Backquote', SHIFT),
   g('page.prev', 'ArrowLeft'),
   g('page.next', 'ArrowRight'),
   g('group.prev', 'BracketLeft'),
@@ -103,6 +105,7 @@ export const DEFAULT_KEYMAP: readonly KeyBinding[] = [
 
   ...range(16).map((i) => pad(`pad.trigger.${i + 1}`, padCode(i))),
   ...range(16).map((i) => pad(`pad.select.${i + 1}`, padCode(i), SHIFT)),
+  pad('pad.velocity16', 'KeyT'),
   pad('hold.mute', 'KeyM'),
   pad('hold.solo', 'KeyB'),
   pad('hold.erase', 'Backspace'),

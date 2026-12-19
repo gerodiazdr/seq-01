@@ -3,7 +3,8 @@ import { formatParam } from '../../audio/params';
 import { useProject, toggleSoundMute, toggleSoundSolo } from '../../state/project';
 import { groupIsEmpty } from '../../state/projectModel';
 import { useSelection } from '../../state/selection';
-import { CHANNEL_PARAMS } from '../../state/soundParams';
+import { TIRA_PARAMS } from '../../state/soundParams';
+import { targetKey, toggleBypass, type FxTarget } from '../../state/fxTarget';
 import { useUi } from '../../state/ui';
 import { Button } from '../components/Button';
 import { noMouseFocus } from '../components/noMouseFocus';
@@ -13,13 +14,14 @@ import { GROUP_IDS } from '../palette';
 import { engineLabel } from './engineLabel';
 import styles from './GroupsSection.module.css';
 
-const LEVEL = CHANNEL_PARAMS.find((p) => p.id === 'level')!;
-const PAN = CHANNEL_PARAMS.find((p) => p.id === 'pan')!;
+const LEVEL = TIRA_PARAMS.find((p) => p.id === 'level')!;
+const PAN = TIRA_PARAMS.find((p) => p.id === 'pan')!;
 
 /** Grupos A–H y resumen del sonido seleccionado. */
 export function GroupsSection() {
   const groups = useProject((s) => s.project.groups);
   const selectGroup = useUi((s) => s.selectGroup);
+  const fxTarget = useUi((s) => s.fxTarget);
   const { gi, si, group, sound } = useSelection();
   const empty = sound.engine.type === 'empty';
   const engine = engineLabel(sound);
@@ -30,6 +32,27 @@ export function GroupsSection() {
     { label: 'send B', value: empty ? '—' : `${Math.round(sound.sendB)}` },
   ];
 
+  // Cadena del sonido como chips: tira + inserts 1–3 (spec §6.5).
+  const fxKey = fxTarget ? targetKey(fxTarget) : null;
+  const tiraOn = sound.strip.filter !== 0 || sound.strip.drive > 0;
+  const chain: {
+    key: string;
+    label: string;
+    state: 'on' | 'empty' | 'bypass';
+    target: FxTarget;
+  }[] = [
+    { key: 'strip', label: 'tira', state: tiraOn ? 'on' : 'empty', target: { scope: 'strip' } },
+    ...[0, 1, 2].map((slot) => {
+      const ins = sound.inserts[slot];
+      const type = ins && ins.type !== 'empty' ? ins.type : null;
+      return {
+        key: `sound:${slot}`,
+        label: type ?? `ins ${slot + 1}`,
+        state: (!type ? 'empty' : ins!.bypass ? 'bypass' : 'on') as 'on' | 'empty' | 'bypass',
+        target: { scope: 'sound', slot } as FxTarget,
+      };
+    }),
+  ];
   return (
     <Panel title="Grupos" aside={`[ ] · ${GROUP_IDS[gi]} · ${group.name || 'vacío'}`}>
       <div className={styles.groups}>
@@ -100,6 +123,26 @@ export function GroupsSection() {
           S
         </Button>
         <span className={styles.choke}>choke {sound.chokeGroup ?? '—'}</span>
+      </div>
+
+      <div className={styles.chain} aria-label="Cadena del sonido">
+        {chain.map((c) => (
+          <button
+            key={c.key}
+            type="button"
+            className={styles.chainChip}
+            data-state={c.state}
+            data-selected={c.key === fxKey || undefined}
+            disabled={empty}
+            title="click: editar en la capa FX · ⇧ + click: bypass"
+            onMouseDown={noMouseFocus}
+            onClick={(e) =>
+              e.shiftKey ? toggleBypass(c.target) : useUi.getState().setFxTarget(c.target)
+            }
+          >
+            {c.label}
+          </button>
+        ))}
       </div>
     </Panel>
   );

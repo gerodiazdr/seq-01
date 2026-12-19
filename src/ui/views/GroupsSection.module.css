@@ -141,3 +141,49 @@
   composes: hint;
   margin-left: auto;
 }
+
+/* Cadena del sonido: tira + inserts (click: capa FX; ⇧ + click: bypass). */
+.chain {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.chainChip {
+  height: 20px;
+  min-width: 0;
+  padding: 0 6px;
+  overflow: hidden;
+  background: var(--c-panel);
+  border: var(--line) solid var(--c-line);
+  border-radius: var(--radius-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  color: var(--c-ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.chainChip[data-state='empty'] {
+  border-style: dashed;
+  color: var(--c-ink-2);
+}
+
+.chainChip[data-state='bypass'] {
+  color: var(--c-ink-2);
+  text-decoration: line-through;
+}
+
+.chainChip[data-selected] {
+  background: var(--c-ink);
+  border-color: var(--c-ink);
+  border-style: solid;
+  color: var(--c-panel);
+}
+
+.chainChip:disabled {
+  cursor: default;
+  opacity: 0.5;
+}

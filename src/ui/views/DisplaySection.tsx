@@ -2,6 +2,7 @@ import { outputLatencyOf } from '../../audio/clock';
 import { getDrumModel, resolveDrumParams } from '../../audio/engines/drums';
 import type { DrumGraph } from '../../audio/engines/drums/graph';
 import { formatParam, plain } from '../../audio/params';
+import { formatStripFilter } from '../../state/soundParams';
 import { getRuntime } from '../../audio/runtime';
 import type { Sound } from '../../state/projectModel';
 import { currentSelection, useSelection } from '../../state/selection';
@@ -364,21 +365,30 @@ function fxChain(p: Project, gi: number, si: number, t: FxTarget): ChainRow[] {
       t.scope === mix,
     );
   };
+  const st = sound.strip;
+  const tira = [
+    st.filter !== 0 ? formatStripFilter(st.filter) : '',
+    st.drive > 0 ? `drive ${Math.round(st.drive)}` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  // Los dos envíos en una fila: la del que se edita, o el resumen de los dos.
+  const sendText =
+    t.scope === 'sendB'
+      ? `B delay · ${Math.round(sound.sendB)}`
+      : t.scope === 'sendA'
+        ? `A reverb · ${Math.round(sound.sendA)}`
+        : `A ${Math.round(sound.sendA)} · B ${Math.round(sound.sendB)}`;
   return [
+    row('TIRA', tira || 'plana', tira ? 'on' : 'empty', t.scope === 'strip'),
     slotRow('SONIDO', 'sound', 0),
     slotRow('', 'sound', 1),
     slotRow('', 'sound', 2),
     row(
       'SENDS',
-      `A reverb · ${Math.round(sound.sendA)}`,
-      sound.sendA > 0 ? 'on' : 'empty',
-      t.scope === 'sendA',
-    ),
-    row(
-      '',
-      `B delay · ${Math.round(sound.sendB)}`,
-      sound.sendB > 0 ? 'on' : 'empty',
-      t.scope === 'sendB',
+      sendText,
+      sound.sendA > 0 || sound.sendB > 0 ? 'on' : 'empty',
+      t.scope === 'sendA' || t.scope === 'sendB',
     ),
     summary('group', 'groupMix', 'GRUPO'),
     summary('master', 'masterMix', 'MASTER'),
@@ -387,6 +397,15 @@ function fxChain(p: Project, gi: number, si: number, t: FxTarget): ChainRow[] {
 
 function fxGraph(p: Project, gi: number, si: number, t: FxTarget): FxGraph {
   const sound = p.groups[gi]!.sounds[si]!;
+  if (t.scope === 'strip')
+    return {
+      kind: 'strip',
+      strip: sound.strip,
+      sendA: sound.sendA,
+      sendB: sound.sendB,
+      pan: sound.pan,
+      level: sound.level,
+    };
   if (t.scope === 'groupMix')
     return { kind: 'groupMix', level: p.groups[gi]!.level, pan: p.groups[gi]!.pan };
   if (t.scope === 'masterMix')
@@ -422,6 +441,8 @@ function fxInfo(t: FxTarget): FxInfo {
 /** Dónde está el objetivo, para el encabezado (`send A`, `grupo · insert 2`). */
 function fxTargetLabel(t: FxTarget): string {
   switch (t.scope) {
+    case 'strip':
+      return 'tira';
     case 'sound':
       return `insert ${t.slot + 1}`;
     case 'group':
@@ -440,6 +461,7 @@ function fxTargetLabel(t: FxTarget): string {
 }
 
 function fxHeaderInfo(p: Project, gi: number, si: number, t: FxTarget): string {
+  if (t.scope === 'strip') return 'filtro · drive · envíos · pan · nivel';
   if (t.scope === 'sendA') return 'reverb · bus compartido';
   if (t.scope === 'sendB') return 'delay · bus compartido';
   if (t.scope === 'groupMix') return 'nivel y pan del bus del grupo';

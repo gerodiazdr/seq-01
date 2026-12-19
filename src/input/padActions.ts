@@ -34,6 +34,11 @@ export function padActions(): ActionDef[] {
       label: `Seleccionar el pad ${i + 1}`,
       run: () => pressPad(i, { trigger: false, select: true }),
     })),
+    {
+      id: 'pad.velocity16',
+      label: 'Modo 16 velocidades',
+      run: () => useUi.getState().setVelocityPads(!useUi.getState().velocityPads),
+    },
     hold('hold.mute', 'Mute (mantener)', 'mute'),
     hold('hold.solo', 'Solo (mantener)', 'solo'),
     hold('hold.erase', 'Borrar en vivo (mantener)', 'erase'),

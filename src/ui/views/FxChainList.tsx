@@ -1,5 +1,6 @@
 import { plain } from '../../audio/params';
 import { useProject } from '../../state/project';
+import { formatStripFilter } from '../../state/soundParams';
 import { slotSummary, targetKey, targetSlot, type FxTarget } from '../../state/fxTarget';
 import { useSelection } from '../../state/selection';
 import { useUi } from '../../state/ui';
@@ -15,7 +16,14 @@ export function FxChainList() {
   const fxTarget = useUi((s) => s.fxTarget);
   const setFxTarget = useUi((s) => s.setFxTarget);
   const slot = (t: FxTarget) => slotSummary(targetSlot(project, gi, si, t));
+  const tira = [
+    sound.strip.filter !== 0 ? formatStripFilter(sound.strip.filter) : '',
+    sound.strip.drive > 0 ? `drive ${Math.round(sound.strip.drive)}` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
   const rows: Row[] = [
+    { section: 'TIRA', target: { scope: 'strip' }, label: '·', value: tira || 'plana' },
     ...[0, 1, 2].map((i): Row => ({
       section: i === 0 ? 'SONIDO' : undefined,
       target: { scope: 'sound', slot: i },
@@ -58,7 +66,7 @@ export function FxChainList() {
             type="button"
             className={styles.item}
             data-selected={targetKey(r.target) === selected || undefined}
-            data-empty={r.value === 'vacío' || undefined}
+            data-empty={r.value === 'vacío' || r.value === 'plana' || undefined}
             onMouseDown={noMouseFocus}
             onClick={() => setFxTarget(targetKey(r.target) === selected ? null : r.target)}
           >

@@ -13,6 +13,8 @@ import styles from './EncoderBank.module.css';
 const EMPTY_PAGE: (ParamSpec | null)[] = Array.from({ length: ENCODERS_PER_PAGE }, () => null);
 
 type Props = {
+  /** Capa activa, en el título de la columna de página (SONIDO, FX · grupo, PASO…). */
+  layer?: string;
   pages: ParamPage[];
   pageIndex: number;
   values: Record<string, number>;
@@ -28,6 +30,7 @@ type Props = {
 
 /** Los 8 encoders de la página actual + el selector de página. */
 export function EncoderBank({
+  layer = 'Página',
   pages,
   pageIndex,
   values,
@@ -68,7 +71,7 @@ export function EncoderBank({
         ))}
       </div>
       <div className={styles.page}>
-        <span className={styles.title}>Página</span>
+        <span className={styles.title}>{layer}</span>
         <span className={styles.pageName}>{page?.name ?? '—'}</span>
         <span className={styles.pageHint}>{count ? `${pageIndex + 1}/${count}` : '0/0'} · ← →</span>
         <div className={styles.nav}>

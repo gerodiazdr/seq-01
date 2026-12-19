@@ -19,6 +19,8 @@ const ALWAYS_PREVENT = new Set([
   'ArrowLeft',
   'ArrowRight',
   'Backspace',
+  'Backquote',
+  'Backslash',
 ]);
 
 type KeyEventLike = Pick<

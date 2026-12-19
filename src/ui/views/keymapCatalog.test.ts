@@ -26,7 +26,7 @@ describe('catálogo de atajos', () => {
     expect(triggers?.kind === 'family' && triggers.refs.length).toBe(16);
     expect(
       pad.filter((r) => r.kind === 'action').map((r) => r.kind === 'action' && r.ref.actionId),
-    ).toEqual(['hold.mute', 'hold.solo', 'hold.erase', 'hold.repeat']);
+    ).toEqual(['pad.velocity16', 'hold.mute', 'hold.solo', 'hold.erase', 'hold.repeat']);
   });
 
   it('resume las familias con las teclas actuales', () => {

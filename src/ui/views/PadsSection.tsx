@@ -7,14 +7,14 @@ import { KeysView } from './KeysView';
 import { StepPads } from './StepPads';
 import { loadFileIntoPad } from '../samplerDrop';
 import { useSettings } from '../../state/settings';
-import { pressPad, releasePad } from '../performance';
+import { pressPad, releasePad, velocityForPad } from '../performance';
 import { GROUP_IDS } from '../palette';
 import styles from './PadsSection.module.css';
 
 const TITLE = { pad: 'Pads', keys: 'Teclado', step: 'Pasos' } as const;
 const HINTS = {
   pad: [
-    '⇧ + tecla: seleccionar · soltá un archivo sobre un pad',
+    '⇧ + tecla: seleccionar · T: 16 velocidades',
     'mantener M mute · B solo · N repeat · ⌫ borrar',
   ],
   keys: ['acordes en sonidos polifónicos', 'en drums, la tecla transpone'],
@@ -25,6 +25,7 @@ export function PadsSection() {
   const keyOf = useKeyLabel();
   const mode = useUi((s) => s.mode);
   const hold = useUi((s) => s.hold);
+  const velPads = useUi((s) => s.velocityPads);
   const seqPage = useUi((s) => s.seqPage);
   const rate = useSettings((s) => s.repeatRate);
   const { gi, si, group } = useSelection();
@@ -39,12 +40,15 @@ export function PadsSection() {
         <span className={styles.title}>{TITLE[mode]}</span>
         <span className={styles.mode}>{mode}</span>
         {holdText && <span className={styles.hold}>{holdText}</span>}
+        {velPads && mode === 'pad' && <span className={styles.hold}>T · 16 vel</span>}
         <span className={styles.group}>
           {mode === 'step'
             ? `${GROUP_IDS[gi]} · ${String(si + 1).padStart(2, '0')} ${sound.name || 'vacío'} · ${seqPage + 1}`
             : mode === 'keys'
               ? `${GROUP_IDS[gi]} · ${String(si + 1).padStart(2, '0')} ${sound.name || 'vacío'}`
-              : `${GROUP_IDS[gi]} · ${group.name || 'vacío'}`}
+              : velPads
+                ? `${GROUP_IDS[gi]} · ${String(si + 1).padStart(2, '0')} ${sound.name || 'vacío'}`
+                : `${GROUP_IDS[gi]} · ${group.name || 'vacío'}`}
         </span>
       </header>
       {mode === 'step' ? (
@@ -56,16 +60,17 @@ export function PadsSection() {
           {PAD_GRID_CODES.map((row, r) =>
             row.map((_code, c) => {
               const index = padIndexAt(r, c);
-              const sound = group.sounds[index]!;
+              // En el modo 16 velocidades todos los pads tocan el sonido elegido.
+              const sound = group.sounds[velPads ? si : index]!;
               const empty = sound.engine.type === 'empty';
               return (
                 <Pad
                   key={index}
                   index={index}
-                  label={empty ? null : sound.name}
+                  label={empty ? null : velPads ? `vel ${velocityForPad(index)}` : sound.name}
                   keyLabel={keyOf(`pad.trigger.${index + 1}`, 'pad')}
                   color={group.color}
-                  selected={index === si}
+                  selected={!velPads && index === si}
                   badge={sound.mute ? 'M' : sound.solo ? 'S' : null}
                   onPress={(i, opts) => pressPad(i, opts)}
                   onRelease={releasePad}

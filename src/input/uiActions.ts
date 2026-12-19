@@ -1,6 +1,7 @@
 import { soundParamPages } from '../state/soundParams';
 import { currentSelection } from '../state/selection';
 import { INPUT_MODES, useUi } from '../state/ui';
+import { cycleFxScope, stepFxPage, toggleFxLayer } from '../state/fxTarget';
 import type { ActionDef } from './actions';
 
 const ui = () => useUi.getState();
@@ -11,6 +12,7 @@ function rotateMode(dir: 1 | -1) {
 }
 
 function movePage(dir: 1 | -1) {
+  if (stepFxPage(dir)) return;
   const count = soundParamPages(currentSelection().sound).length;
   if (count === 0) return;
   const next = Math.min(count - 1, Math.max(0, ui().paramPage + dir));
@@ -31,6 +33,7 @@ export function uiActions(): ActionDef[] {
         ui().setHold(null);
         ui().selectStep(null);
         ui().setFxTarget(null);
+        ui().setVelocityPads(false);
       },
     },
     {
@@ -45,6 +48,8 @@ export function uiActions(): ActionDef[] {
       repeat: true,
       run: () => ui().selectSound(ui().soundIndex + 1),
     },
+    { id: 'fx.layer', label: 'Encoders: capa SONIDO ↔ FX', run: toggleFxLayer },
+    { id: 'fx.scope', label: 'Alcance de la capa FX', run: cycleFxScope },
     { id: 'page.prev', label: 'Página anterior', run: () => movePage(-1) },
     { id: 'page.next', label: 'Página siguiente', run: () => movePage(1) },
     { id: 'group.prev', label: 'Grupo anterior', run: () => ui().selectGroup(ui().groupIndex - 1) },

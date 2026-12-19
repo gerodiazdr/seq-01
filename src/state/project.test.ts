@@ -12,7 +12,15 @@ import {
   useProject,
 } from './project';
 import { computeGates, createProject, dbToGain, groupIsEmpty } from './projectModel';
-import { CHANNEL_PARAMS, readParam, soundParamPages, soundParams } from './soundParams';
+import {
+  CHANNEL_PARAMS,
+  formatStripFilter,
+  readParam,
+  soundParamPages,
+  soundParams,
+  TIRA_PARAMS,
+  writeParam,
+} from './soundParams';
 
 describe('proyecto de fábrica', () => {
   const p = createDefaultProject();
@@ -89,20 +97,33 @@ describe('parámetros de un sonido', () => {
   const p = createDefaultProject();
   const kick = p.groups[0]!.sounds[0]!;
 
-  it('engine en MAIN + level y pan; choke en MIX', () => {
+  it('capa SONIDO: las páginas del engine y la página SONIDO (choke y nota raíz)', () => {
     const pages = soundParamPages(kick);
-    expect(pages.map((pg) => pg.name)).toEqual(['MAIN', 'MIX']);
+    expect(pages.map((pg) => pg.name)).toEqual(['MAIN', 'SONIDO']);
     expect(pages[0]!.params.map((x) => x?.id ?? null)).toEqual([
       'tune',
       'decay',
       'pitch',
       'click',
       'drive',
-      'level',
-      'pan',
+      null,
+      null,
       null,
     ]);
-    expect(pages[1]!.params[0]?.id).toBe('choke');
+    expect(pages[1]!.params.slice(0, 2).map((x) => x?.id)).toEqual(['choke', 'root']);
+  });
+
+  it('la tira (página TIRA de la capa FX) lee y escribe el sonido', () => {
+    const s = structuredClone(kick);
+    const spec = (id: string) => TIRA_PARAMS.find((x) => x.id === id)!;
+    writeParam(s, spec('filter'), -0.5);
+    writeParam(s, spec('drive'), 30);
+    writeParam(s, spec('sendA'), 25);
+    expect(s.strip).toMatchObject({ filter: -0.5, drive: 30 });
+    expect(readParam(s, spec('sendA'))).toBe(25);
+    expect(formatStripFilter(0)).toBe('off');
+    expect(formatStripFilter(-1)).toBe('LP 80');
+    expect(formatStripFilter(1)).toBe('HP 10k');
   });
 
   it('un sonido vacío no tiene parámetros', () => {

@@ -7,7 +7,16 @@ import { readParam, soundParamPages } from '../../state/soundParams';
 import { readStepProp, stepParams, type StepParam } from '../../state/stepParams';
 import { useTransport } from '../../state/transport';
 import { useUi } from '../../state/ui';
-import { readTargetParam, targetParams, writeTargetParam } from '../../state/fxTarget';
+import {
+  fxPages,
+  pageLabel,
+  readTargetParam,
+  SCOPE_NAME,
+  scopeOf,
+  targetKey,
+  targetParams,
+  writeTargetParam,
+} from '../../state/fxTarget';
 import { EncoderBank } from '../components/Encoder/EncoderBank';
 
 const gestures = {
@@ -16,8 +25,8 @@ const gestures = {
 };
 
 /**
- * Encoders: siguen al sonido seleccionado o, con un paso seleccionado, muestran la
- * página PASO (velocity, probability, ratchet, nudge, note, length).
+ * Encoders. Capa SONIDO: las páginas del engine del sonido seleccionado. Capa FX (`):
+ * las páginas del alcance elegido. Con un paso seleccionado, la página PASO.
  */
 export function EncoderSection() {
   const { gi, si, group, sound } = useSelection();
@@ -31,21 +40,32 @@ export function EncoderSection() {
   const { setParamPage, armEncoder, touchParam } = useUi.getState();
 
   if (fxTarget) {
+    // Capa FX: las páginas del alcance (TIRA, INS 1–3… según sonido, grupo o master).
+    const scope = scopeOf(fxTarget);
+    const targets = fxPages(scope);
+    const at = Math.max(
+      0,
+      targets.findIndex((t) => targetKey(t) === targetKey(fxTarget)),
+    );
+    const pages: ParamPage[] = targets.map((t) => {
+      const specs = targetParams(project, gi, si, t);
+      return {
+        name: specs[0]?.page ?? pageLabel(t),
+        params: Array.from({ length: ENCODERS_PER_PAGE }, (_, i) => specs[i] ?? null),
+      };
+    });
     const specs = targetParams(project, gi, si, fxTarget);
-    const page: ParamPage = {
-      name: specs[0]?.page ?? 'FX',
-      params: Array.from({ length: ENCODERS_PER_PAGE }, (_, i) => specs[i] ?? null),
-    };
     const values = Object.fromEntries(
       specs.map((p) => [p.id, readTargetParam(project, gi, si, fxTarget, p.id)]),
     );
     return (
       <EncoderBank
-        pages={[page]}
-        pageIndex={0}
+        layer={`FX · ${SCOPE_NAME[scope]}`}
+        pages={pages}
+        pageIndex={at}
         values={values}
         armed={armed}
-        onPageChange={() => {}}
+        onPageChange={(i) => targets[i] && useUi.getState().setFxTarget(targets[i])}
         onArm={armEncoder}
         onChange={(id, v) => writeTargetParam(fxTarget, id, v)}
         onTouch={touchParam}
@@ -71,6 +91,7 @@ export function EncoderSection() {
         : {};
     return (
       <EncoderBank
+        layer="PASO"
         pages={[page]}
         pageIndex={0}
         values={values}
@@ -89,6 +110,7 @@ export function EncoderSection() {
   const values = Object.fromEntries(params.map((p) => [p.id, readParam(sound, p)]));
   return (
     <EncoderBank
+      layer="SONIDO"
       pages={pages}
       pageIndex={Math.min(pageIndex, Math.max(0, pages.length - 1))}
       values={values}

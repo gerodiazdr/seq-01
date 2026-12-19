@@ -61,6 +61,7 @@ Z  X  C  V     →  pads  1  2  3  4
 | ---------------------------- | --------------------------------------------------------- | -------------------------------- |
 | tecla                        | Dispara el pad (y lo graba si REC está activo)            | `pad.trigger.1`…`pad.trigger.16` |
 | `Shift` + tecla              | Selecciona el pad sin dispararlo                          | `pad.select.1`…`pad.select.16`   |
+| `T`                          | Modo 16 velocidades (el sonido elegido en los 16 pads)    | `pad.velocity16`                 |
 | mantener `M` + tecla         | Mute del sonido                                           | `hold.mute`                      |
 | mantener `B` + tecla         | Solo del sonido                                           | `hold.solo`                      |
 | mantener `Backspace` + tecla | Borra en vivo los eventos del sonido en el pattern actual | `hold.erase`                     |

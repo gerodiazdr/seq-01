@@ -2,9 +2,17 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { FX_TYPES } from '../audio/fx/defs';
 import { createDefaultProject } from '../presets/defaultProject';
 import {
+  cycleFxScope,
+  fxPages,
+  pageLabel,
   readTargetParam,
+  scopeOf,
   slotSummary,
+  stepFxPage,
+  targetKey,
   targetParams,
+  toggleBypass,
+  toggleFxLayer,
   writeTargetParam,
   type FxTarget,
 } from './fxTarget';
@@ -80,5 +88,64 @@ describe('objetivos de la pestaña FX', () => {
       'comp · 4.0:1',
     ]);
     expect(slotSummary({ type: 'comp', bypass: true, params: {} })).toBe('comp · bypass');
+  });
+
+  it('capa FX: páginas por alcance, ` y ⇧` y ← →', () => {
+    useUi.getState().setFxTarget(null);
+    expect(fxPages('sound').map(pageLabel)).toEqual(['TIRA', 'INS 1', 'INS 2', 'INS 3']);
+    expect(fxPages('group').map(pageLabel)).toEqual(['INS 1', 'INS 2', 'INS 3']);
+    expect(fxPages('master').map(pageLabel)).toEqual([
+      'INS 1',
+      'INS 2',
+      'INS 3',
+      'SEND A',
+      'SEND B',
+      'LIMITER',
+    ]);
+    const cur = () => useUi.getState().fxTarget;
+    toggleFxLayer();
+    expect(cur()).toEqual({ scope: 'strip' });
+    stepFxPage(1);
+    expect(cur()).toEqual({ scope: 'sound', slot: 0 });
+    toggleFxLayer();
+    expect(cur()).toBeNull();
+    toggleFxLayer(); // vuelve a la última página
+    expect(cur()).toEqual({ scope: 'sound', slot: 0 });
+    cycleFxScope();
+    expect(scopeOf(cur()!)).toBe('group');
+    cycleFxScope();
+    expect(targetKey(cur()!)).toBe('master:0');
+    stepFxPage(-1); // tope
+    expect(targetKey(cur()!)).toBe('master:0');
+    cycleFxScope();
+    expect(cur()).toEqual({ scope: 'strip' });
+    useUi.getState().setFxTarget(null);
+    expect(stepFxPage(1)).toBe(false);
+  });
+
+  it('TIRA edita la tira, los envíos, el paneo y el nivel del sonido', () => {
+    const t: FxTarget = { scope: 'strip' };
+    expect(targetParams(project(), 1, 4, t).map((x) => x.id)).toEqual([
+      'filter',
+      'reso',
+      'drive',
+      'sendA',
+      'sendB',
+      'pan',
+      'level',
+    ]);
+    writeTargetParam(t, 'filter', 0.4);
+    writeTargetParam(t, 'level', -3);
+    expect(project().groups[1]!.sounds[4]!.strip.filter).toBe(0.4);
+    expect(read(t, 'level')).toBe(-3);
+  });
+
+  it('⇧ + click en un chip hace bypass del insert', () => {
+    const t: FxTarget = { scope: 'sound', slot: 1 };
+    toggleBypass(t); // vacío: nada
+    expect(project().groups[1]!.sounds[4]!.inserts[1]?.bypass ?? false).toBe(false);
+    writeTargetParam(t, 'fx', 1);
+    toggleBypass(t);
+    expect(project().groups[1]!.sounds[4]!.inserts[1]!.bypass).toBe(true);
   });
 });

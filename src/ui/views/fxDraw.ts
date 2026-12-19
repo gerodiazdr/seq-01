@@ -5,6 +5,7 @@
  */
 import { DELAY_TIMES, delaySeconds, driveShape, type FxType } from '../../audio/fx/defs';
 import { plain, signed } from '../../audio/params';
+import { stripFilter } from '../../audio/strip';
 import { color } from '../palette';
 
 const MONO = "'JetBrains Mono Variable', 'JetBrains Mono', monospace";
@@ -31,6 +32,14 @@ export type FxGraph =
       send?: number;
     }
   | { kind: 'groupMix'; level: number; pan: number }
+  | {
+      kind: 'strip';
+      strip: { filter: number; reso: number; drive: number };
+      sendA: number;
+      sendB: number;
+      pan: number;
+      level: number;
+    }
   | { kind: 'masterMix'; level: number; ceiling: number };
 
 export type FxInfo = {
@@ -722,6 +731,62 @@ function drawComp(
   });
 }
 
+/** Tira fija: la curva del filtro de un knob y, al costado, drive, envíos, paneo y nivel. */
+function drawStrip(
+  ctx: CanvasRenderingContext2D,
+  b: Box,
+  h: number,
+  g: Extract<FxGraph, { kind: 'strip' }>,
+  c: FxInfo['colorOf'],
+) {
+  const f = stripFilter(g.strip.filter, g.strip.reso);
+  const box = { ...b, x1: b.x1 - 132 };
+  const { X } = drawResponse(
+    ctx,
+    box,
+    h,
+    [-36, 24],
+    (hz) => biquadDb('lowpass', hz, f.lp, f.lpQ) + biquadDb('highpass', hz, f.hp, f.hpQ),
+    c('filter'),
+  );
+  ctx.textAlign = 'left';
+  ctx.fillStyle = c('filter');
+  const off = Math.abs(g.strip.filter) < 0.005;
+  ctx.fillText(
+    off ? 'filtro apagado' : g.strip.filter < 0 ? 'lowpass' : 'highpass',
+    box.x0 + 6,
+    box.y0 + 8,
+  );
+  if (!off) {
+    const cut = g.strip.filter < 0 ? f.lp : f.hp;
+    ctx.strokeStyle = c('filter');
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 3]);
+    ctx.beginPath();
+    ctx.moveTo(X(cut), box.y0 + 12);
+    ctx.lineTo(X(cut), box.y1);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = c('reso');
+    ctx.fillText(`reso ${Math.round(g.strip.reso)}%`, box.x0 + 6, box.y0 + 21);
+  }
+  const x = box.x1 + 16;
+  const lines: [string, string][] = [
+    ['drive', g.strip.drive > 0 ? `drive ${Math.round(g.strip.drive)}%` : 'drive off'],
+    ['sendA', `send A ${Math.round(g.sendA)}%`],
+    ['sendB', `send B ${Math.round(g.sendB)}%`],
+    [
+      'pan',
+      `pan ${g.pan === 0 ? 'C' : g.pan < 0 ? `L${-Math.round(g.pan)}` : `R${Math.round(g.pan)}`}`,
+    ],
+    ['level', `level ${plain(g.level)} dB`],
+  ];
+  lines.forEach(([id, text], i) => {
+    ctx.fillStyle = c(id);
+    ctx.fillText(text, x, b.y0 + 8 + i * 16);
+  });
+}
+
 function drawGroupMix(ctx: CanvasRenderingContext2D, b: Box, level: number, pan: number) {
   const X = (db: number) => b.x0 + ((db + 60) / 66) * (b.x1 - b.x0);
   const y = b.y0 + 30;
@@ -799,7 +864,8 @@ export function drawFx(
     const cx = (CHAIN_W + 16 + w) / 2;
     ctx.fillText('slot vacío', cx, h / 2 - 8);
     ctx.fillText('encoder 1 (fx) elige el efecto', cx, h / 2 + 8);
-  } else if (g.kind === 'groupMix') drawGroupMix(ctx, b, g.level, g.pan);
+  } else if (g.kind === 'strip') drawStrip(ctx, b, h, g, info.colorOf);
+  else if (g.kind === 'groupMix') drawGroupMix(ctx, b, g.level, g.pan);
   else if (g.kind === 'masterMix') drawMasterMix(ctx, b, g.level, g.ceiling);
   else {
     if (g.bypass) ctx.globalAlpha = alpha * 0.35;
