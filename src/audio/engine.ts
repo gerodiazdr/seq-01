@@ -12,8 +12,15 @@ export type MasterMeters = {
 
 export type Engine = {
   readonly ctx: BaseAudioContext;
-  /** Suma de todo lo que va al master (grupos y sends, desde la Fase 2). */
+  /** Suma de grupos: acá entran los buses de grupo (de acá salen los throws, Fase 7). */
   readonly input: GainNode;
+  /** Retornos de los sends A/B: entran después de la suma de grupos, así nunca arman un ciclo. */
+  readonly returns: GainNode;
+  /**
+   * Punto de los FX en vivo (spec §6.4): suma de grupos + retornos → perform → inserts del
+   * master. Por ahora `input` va directo a `output`; la Fase 7 pone el worklet en el medio.
+   */
+  readonly perform: { readonly input: GainNode; readonly output: GainNode };
   /** Entrada del metrónomo: después del nivel e inserts del master, antes del limiter (D-026). */
   readonly clickInput: GainNode;
   /** Analizadores del master; `null` si se creó sin medidores (render offline). */
@@ -39,11 +46,15 @@ export const LIMITER_CEILING_DB = -1;
  * Crea el motor sobre cualquier contexto (en vivo u offline): nada depende de un
  * contexto global, así el mismo grafo sirve para exportar WAV (punto de falla 10).
  *
- * input → inserts del master → level → limiter → output → destino
- * clickInput ────────────────────────────────↗        ↘ medidores
+ * input (suma de grupos) ─┐
+ * returns (sends A/B) ─────┴→ perform (FX en vivo) → inserts del master → level → limiter → output
+ * clickInput ─────────────────────────────────────────────────────────────────↗   ↘ medidores
  */
 export function createEngine(ctx: BaseAudioContext, opts: EngineOptions = {}): Engine {
   const input = ctx.createGain();
+  const returns = ctx.createGain();
+  const performIn = ctx.createGain();
+  const performOut = ctx.createGain();
   const level = ctx.createGain();
   const clickInput = ctx.createGain();
   const output = ctx.createGain();
@@ -60,7 +71,10 @@ export function createEngine(ctx: BaseAudioContext, opts: EngineOptions = {}): E
   limiter.channelInterpretation = 'speakers';
 
   const inserts = new InsertChain(ctx);
-  input.connect(inserts.input);
+  input.connect(performIn);
+  returns.connect(performIn);
+  performIn.connect(performOut);
+  performOut.connect(inserts.input);
   inserts.output.connect(level).connect(limiter);
   clickInput.connect(limiter);
   limiter.connect(output).connect(opts.destination ?? ctx.destination);
@@ -85,6 +99,8 @@ export function createEngine(ctx: BaseAudioContext, opts: EngineOptions = {}): E
   return {
     ctx,
     input,
+    returns,
+    perform: { input: performIn, output: performOut },
     clickInput,
     meters,
     setMasterLevel: (gain) => smoothSet(level.gain, gain, ctx),
@@ -92,7 +108,18 @@ export function createEngine(ctx: BaseAudioContext, opts: EngineOptions = {}): E
     setCeiling: (db) => smoothSet(limiter.threshold, db, ctx),
     dispose() {
       inserts.dispose();
-      for (const n of [input, level, clickInput, limiter, output, splitter]) n?.disconnect();
+      for (const n of [
+        input,
+        returns,
+        performIn,
+        performOut,
+        level,
+        clickInput,
+        limiter,
+        output,
+        splitter,
+      ])
+        n?.disconnect();
       if (meters) for (const a of Object.values(meters)) a.disconnect();
     },
   };

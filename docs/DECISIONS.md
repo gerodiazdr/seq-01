@@ -189,3 +189,11 @@ El usuario pasó un spec v2 (SEQ-01, fases 0–10) que suma tira fija, ducking, 
   - en el proyecto, `keys` (escala off, arpegiador off).
 - **D-125 · Validación al cargar.** `migrateProject` ya no completa el JSON en el lugar: `sanitize` arma un proyecto nuevo campo por campo (tipos, rangos, enums y tamaños). Los ids raros se reemplazan, los modelos, efectos y samples desconocidos quedan vacíos, y los eventos fuera del largo del pattern se descartan. El color de cada grupo sale de su letra. Lo mismo se usa para archivos y para el link para compartir (punto de falla 36).
 - **D-126 · Modelos sin números de marca.** Los labels quedan `kick sub`, `kick punch`, `snare sub`, `snare punch`, `hat closed` y `hat open`; en el código y los docs tampoco se mencionan los números de las cajas de ritmos. El hat se separó en dos modelos con la misma receta y otro decay por defecto. Al migrar, un hat guardado con decay < 150 ms pasa a cerrado y uno más largo, a abierto.
+
+## Spec v2 · Fase 1 (delta)
+
+- **D-127 · Grafo completo.** Cada canal de sonido es: tira → inserts → `duck` (ganancia propia del ducking, separada del `level`; punto de falla 29) → level/pan → bus de grupo, con los envíos post-fader. Cada grupo: inserts → `duck` → level/pan → suma de grupos.
+  - De la suma salen dos `throws` (en 0) hacia los envíos A/B; los FX en vivo los abren.
+  - Los retornos de los envíos entran después de la suma, así un throw nunca arma un ciclo (punto de falla 31).
+  - Suma + retornos pasan por el punto `perform` (por ahora directo; la Fase 7 pone ahí el worklet) y siguen a los inserts del master y al limiter.
+- **D-128 · Tira fija.** El filtro de un knob usa un lowpass y un highpass en serie y solo mueve sus cutoffs, en recorrido exponencial: de −1 a 0 el lowpass va de 80 Hz a 20 kHz, y de 0 a +1 el highpass va de 20 Hz a 10 kHz. La resonancia (Q de 0,71 a 11,7) va solo al filtro activo. El drive usa la curva de los drums con oversampling 2x. El WaveShaper se crea al pasar de 0 y entra y sale con un crossfade de 10 ms; al volver a 0 se desconecta a los ~90 ms. Las colas de los biquads de la tira quedan por debajo de −200 dB: los tests de silencio usan un umbral.

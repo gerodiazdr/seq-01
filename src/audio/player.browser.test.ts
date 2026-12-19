@@ -33,7 +33,8 @@ describe('player', () => {
       p.trigger(BOOM, CLOSED, 0.2, 1);
     });
     expect(rms(free, 0.3, 0.4)).toBeGreaterThan(1e-6);
-    expect(rms(choked, 0.3, 0.4)).toBe(0);
+    // Los biquads de la tira dejan una cola infinitesimal (< −200 dB): silencio.
+    expect(rms(choked, 0.3, 0.4)).toBeLessThan(1e-9);
   });
 
   it('un pad vacío no dispara nada', async () => {
