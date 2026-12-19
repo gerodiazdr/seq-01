@@ -64,14 +64,15 @@ describe('combinaciones reservadas', () => {
 
 describe('export e import', () => {
   it('ida y vuelta conserva los cambios y las acciones sin tecla', () => {
-    const overrides = { 'global:bpm.tap': { code: 'KeyI' }, 'pad:hold.erase': null };
+    // Mod+I está libre en todos los contextos (I sola es un FX en vivo en PAD).
+    const overrides = { 'global:bpm.tap': { code: 'KeyI', mod: true }, 'pad:hold.erase': null };
     const keymap = applyOverrides(overrides);
     expect(keymap.length).toBe(DEFAULT_KEYMAP.length - 1);
     const back = parseKeymap(serializeKeymap(keymap), true, label);
     expect(back).toEqual({
       ok: true,
       overrides: {
-        'global:bpm.tap': { code: 'KeyI', shift: false, mod: false },
+        'global:bpm.tap': { code: 'KeyI', shift: false, mod: true },
         'pad:hold.erase': null,
       },
       ignored: 0,

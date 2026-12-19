@@ -1,3 +1,6 @@
+import { LIVE_FX_IDS } from '../audio/live/liveCore';
+import { LIVE_FX_LABEL } from '../audio/live/liveFx';
+import { getRuntime } from '../audio/runtime';
 import { cycle, REPEAT_RATES, useSettings } from '../state/settings';
 import { useUi, type PadHold } from '../state/ui';
 import { pressPad, releasePad, stopRepeats } from '../ui/performance';
@@ -5,7 +8,8 @@ import type { ActionDef } from './actions';
 
 /**
  * Modo PAD: la tecla dispara (sin seleccionar, D-021), Shift + tecla selecciona y
- * M / B / ⌫ / N mantenidas cambian mute, solo, borran o repiten.
+ * M / B / ⌫ / N mantenidas cambian mute, solo, borran o repiten. La mano derecha
+ * dispara los FX en vivo mientras se mantiene la tecla; con ⇧ quedan en latch.
  */
 export function padActions(): ActionDef[] {
   const hold = (
@@ -44,6 +48,17 @@ export function padActions(): ActionDef[] {
     hold('hold.erase', 'Borrar en vivo (mantener)', 'erase'),
     hold('hold.repeat', 'Note repeat (mantener)', 'repeat', stopRepeats),
     hold('hold.fill', 'Fill (mantener)', 'fill'),
+    ...LIVE_FX_IDS.map((id): ActionDef => ({
+      id: `live.${id}`,
+      label: `FX en vivo: ${LIVE_FX_LABEL[id]}`,
+      run: () => getRuntime()?.live.press(id, false),
+      release: () => getRuntime()?.live.release(id),
+    })),
+    ...LIVE_FX_IDS.map((id): ActionDef => ({
+      id: `live.${id}.latch`,
+      label: `FX en vivo: ${LIVE_FX_LABEL[id]} (latch)`,
+      run: () => getRuntime()?.live.press(id, true),
+    })),
   ];
 }
 

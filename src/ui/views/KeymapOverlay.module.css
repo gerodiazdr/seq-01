@@ -178,6 +178,12 @@
   color: var(--c-panel);
 }
 
+:is(.key, .swatch)[data-cat='live'] {
+  background: color-mix(in srgb, var(--c-violet) 22%, var(--c-panel));
+  border-color: var(--c-violet);
+  color: var(--c-ink);
+}
+
 :is(.key, .swatch)[data-cat='nav'] {
   background: var(--c-cell-beat);
   border-color: var(--c-gray);

@@ -9,12 +9,14 @@ import { loadFileIntoPad } from '../samplerDrop';
 import { useSettings } from '../../state/settings';
 import { pressPad, releasePad, velocityForPad } from '../performance';
 import { GROUP_IDS } from '../palette';
+import { LIVE_FX_LABEL } from '../../audio/live/liveFx';
+import { liveColor } from './liveDraw';
 import styles from './PadsSection.module.css';
 
 const TITLE = { pad: 'Pads', keys: 'Teclado', step: 'Pasos' } as const;
 const HINTS = {
   pad: [
-    '⇧ + tecla: seleccionar · T: 16 velocidades',
+    "⇧ + tecla: elegir · T: 16 vel · Y–' FX en vivo",
     'mantener M mute · B solo · N repeat · G fill · ⌫ borrar',
   ],
   keys: ['acordes en sonidos polifónicos', 'en drums, la tecla transpone'],
@@ -26,6 +28,7 @@ export function PadsSection() {
   const mode = useUi((s) => s.mode);
   const hold = useUi((s) => s.hold);
   const velPads = useUi((s) => s.velocityPads);
+  const liveFx = useUi((s) => s.liveFx);
   const seqPage = useUi((s) => s.seqPage);
   const rate = useSettings((s) => s.repeatRate);
   const { gi, si, group } = useSelection();
@@ -47,6 +50,17 @@ export function PadsSection() {
         <span className={styles.mode}>{mode}</span>
         {holdText && <span className={styles.hold}>{holdText}</span>}
         {velPads && mode === 'pad' && <span className={styles.hold}>T · 16 vel</span>}
+        {liveFx.length > 0 && (
+          <span
+            className={styles.hold}
+            style={{ background: liveColor(liveFx[liveFx.length - 1]!.id) }}
+            title={liveFx.map((x) => LIVE_FX_LABEL[x.id]).join(' · ')}
+          >
+            FX {LIVE_FX_LABEL[liveFx[liveFx.length - 1]!.id]}
+            {liveFx.length > 1 ? ` +${liveFx.length - 1}` : ''}
+            {liveFx.some((x) => x.latched) ? ' · latch' : ''}
+          </span>
+        )}
         <span className={styles.group}>
           {mode === 'step'
             ? `${GROUP_IDS[gi]} · ${String(si + 1).padStart(2, '0')} ${sound.name || 'vacío'} · ${seqPage + 1}`

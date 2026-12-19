@@ -49,6 +49,8 @@ import {
 } from '../../state/fxTarget';
 import { audibleTime, readClock } from '../../audio/clock';
 import { onPlayhead } from '../playhead';
+import { LIVE_FX_LABEL } from '../../audio/live/liveFx';
+import { drawLive, drawResample, liveColor } from './liveDraw';
 import { PPQ, TICKS_PER_16TH, TICKS_PER_BAR } from '../../audio/scheduler/timing';
 import type { Project } from '../../state/projectModel';
 import { drawFx, type ChainRow, type FxGraph, type FxInfo } from './fxDraw';
@@ -154,6 +156,14 @@ function baseView(now: number): View {
     return {
       key: `notice:${notice.at}`,
       render: (c, w, h, alpha) => drawNotice(c, w, h, notice.title, notice.body, alpha * a),
+    };
+  }
+  if (ui.resample.phase !== 'idle')
+    return { key: 'resample', render: (c, w, h, a) => drawResample(c, w, h, resampleInfo(), a) };
+  if (ui.liveFx.length) {
+    return {
+      key: `live:${ui.liveFx.map((x) => x.id).join(',')}`,
+      render: (c, w, h, a) => drawLive(c, w, h, liveInfo(), a),
     };
   }
   if (useTransport.getState().rec !== 'off')
@@ -539,6 +549,38 @@ function liveDuckDb(of: 'sound' | 'group', gi: number, si: number): number | nul
   return 20 * Math.log10(env.valueAt(audibleTime(readClock(rt.ctx))));
 }
 
+/** Tiempo que se está escuchando (o el del contexto, si todavía no hay audio). */
+function heardNow(): number {
+  const rt = getRuntime();
+  return rt ? audibleTime(readClock(rt.ctx)) : 0;
+}
+
+function liveInfo() {
+  const rt = getRuntime();
+  return {
+    states: useUi.getState().liveFx,
+    now: heardNow(),
+    peaks: rt?.live.peaks ?? new Float32Array(1),
+  };
+}
+
+function resampleInfo() {
+  const ui = useUi.getState();
+  const s = ui.resample;
+  const p = useProject.getState().project;
+  return {
+    status: s,
+    // Lo que se graba es lo que sale por el contexto: se compara con `currentTime`.
+    now: getRuntime()?.ctx.currentTime ?? 0,
+    sampleRate: getRuntime()?.ctx.sampleRate ?? 48000,
+    source:
+      s.source === 'master'
+        ? 'master'
+        : `grupo ${GROUP_IDS[s.source]} ${p.groups[s.source]?.name ?? ''}`.trim(),
+    live: ui.liveFx,
+  };
+}
+
 // Paso que suena en el grupo visible (para el cursor del ducking).
 let playTick: number | null = null;
 onPlayhead((tick) => {
@@ -696,12 +738,49 @@ export function DisplaySection() {
   const songPos = useTransport((s) => s.songPos);
   const project = useProject((s) => s.project);
   const rec = useTransport((s) => s.rec);
+  const liveFx = useUi((s) => s.liveFx);
+  const resamplePhase = useUi((s) => s.resample.phase);
   const pages = soundParamPages(sound);
   const page = pages[Math.min(pageIndex, pages.length - 1)];
   const num = String(si + 1).padStart(2, '0');
   const engine = engineLabel(sound);
 
   const context = `${GROUP_IDS[gi]} ${group.name || 'vacío'} › ${num} ${sound.name || 'vacío'}`;
+  if (resamplePhase !== 'idle') {
+    return (
+      <Display
+        context="RESAMPLEO"
+        info={
+          <span style={{ color: resamplePhase === 'recording' ? color.rec : undefined }}>
+            {resamplePhase === 'waiting'
+              ? 'esperando play'
+              : resamplePhase === 'saving'
+                ? 'guardando…'
+                : 'arranca y corta en el compás'}
+          </span>
+        }
+        legend={[
+          { color: color.displayInk2, text: 'Mod ↵ corta en el próximo compás' },
+          { color: color.displayInk2, text: '⇧ ↵ abre el panel' },
+          { color: color.displayInk2, text: 'los FX en vivo se graban' },
+        ]}
+        draw={draw}
+      />
+    );
+  }
+  if (liveFx.length) {
+    return (
+      <Display
+        context="FX EN VIVO"
+        info="⇧ + tecla = latch · entran y salen en la semicorchea"
+        legend={liveFx.map((x) => ({
+          color: liveColor(x.id),
+          text: `${LIVE_FX_LABEL[x.id]}${x.latched ? ' · latch' : ''}`,
+        }))}
+        draw={draw}
+      />
+    );
+  }
   if (generate && rec === 'off') {
     return (
       <Display

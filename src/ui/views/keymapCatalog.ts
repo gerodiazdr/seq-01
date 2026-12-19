@@ -15,17 +15,27 @@ export const CONTEXTS: readonly { id: ActionContext; title: string; hint: string
 ];
 
 /** Acciones numeradas que el editor agrupa en una fila desplegable. */
-const FAMILIES: readonly { prefix: string; label: string }[] = [
+const FAMILIES: readonly { prefix: string; label: string; match?: (id: string) => boolean }[] = [
   { prefix: 'pad.trigger.', label: 'Disparar pads 1–16' },
   { prefix: 'pad.select.', label: 'Seleccionar sin disparar' },
   { prefix: 'keys.note.', label: 'Notas (de C a F de la octava siguiente)' },
   { prefix: 'step.toggle.', label: 'Prender o apagar pasos 1–16' },
   { prefix: 'step.select.', label: 'Elegir paso para editarlo' },
   { prefix: 'encoder.arm.', label: 'Armar encoders 1–8' },
+  {
+    prefix: 'live.hold',
+    label: 'FX en vivo (mientras se mantiene la tecla)',
+    match: (id) => id.startsWith('live.') && !id.endsWith('.latch'),
+  },
+  {
+    prefix: 'live.latch',
+    label: 'FX en vivo en latch',
+    match: (id) => id.startsWith('live.') && id.endsWith('.latch'),
+  },
 ];
 
 export function familyOf(actionId: string): { prefix: string; label: string } | undefined {
-  return FAMILIES.find((f) => actionId.startsWith(f.prefix));
+  return FAMILIES.find((f) => (f.match ? f.match(actionId) : actionId.startsWith(f.prefix)));
 }
 
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -83,6 +93,19 @@ const SHORT: Record<string, string> = {
   'keys.velDown': 'vel −',
   'keys.velUp': 'vel +',
   'step.clearSound': 'borrar sonido',
+  'view.next': 'vista',
+  'resample.open': 'resampleo',
+  'live.tape': 'tape stop',
+  'live.crusher': 'crusher',
+  'live.delayThrow': 'delay throw',
+  'live.reverbThrow': 'reverb throw',
+  'live.reverse': 'reverse',
+  'live.stutter4': 'stutter 1/4',
+  'live.stutter8': 'stutter 1/8',
+  'live.stutter16': 'stutter 1/16',
+  'live.stutter32': 'stutter 1/32',
+  'live.lp': 'filtro LP',
+  'live.hp': 'filtro HP',
 };
 
 /** Texto corto para la cara de una tecla en el mapa. */
@@ -96,11 +119,24 @@ export function shortLabel(actionId: string): string {
 }
 
 export type KeyCategory =
-  'pad' | 'hold' | 'e0' | 'e1' | 'e2' | 'e3' | 'turn' | 'rec' | 'play' | 'nav' | 'mod' | 'off';
+  | 'pad'
+  | 'hold'
+  | 'live'
+  | 'e0'
+  | 'e1'
+  | 'e2'
+  | 'e3'
+  | 'turn'
+  | 'rec'
+  | 'play'
+  | 'nav'
+  | 'mod'
+  | 'off';
 
 export function categoryOf(actionId: string): KeyCategory {
   if (/^(pad\.trigger|step\.toggle|keys\.note)\./.test(actionId)) return 'pad';
   if (actionId.startsWith('hold.')) return 'hold';
+  if (actionId.startsWith('live.')) return 'live';
   if (actionId.startsWith('encoder.arm.'))
     return `e${(Number(actionId.split('.').pop()) - 1) % 4}` as KeyCategory;
   if (actionId.startsWith('encoder.')) return 'turn';

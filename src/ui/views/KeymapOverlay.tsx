@@ -204,6 +204,11 @@ function legendFor(
           title: 'MANTENER',
           text: `${k('hold.mute')} mute · ${k('hold.solo')} solo · ${k('hold.repeat')} note repeat · ${k('hold.erase')} borrar en vivo.`,
         },
+        {
+          cat: 'live',
+          title: 'FX EN VIVO',
+          text: `${k('live.tape')}–${k('live.reverse')} y ${k('live.stutter4')}–${k('live.hp')} mientras se mantienen; con ⇧ quedan prendidos (latch). Entran y salen en la semicorchea.`,
+        },
         encoders,
         transport,
         nav,

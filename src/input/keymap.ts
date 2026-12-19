@@ -3,6 +3,8 @@
  * posición física (`event.code`). Ningún componente hardcodea teclas: todo pasa por
  * acá y por el registro de acciones.
  */
+import { LIVE_FX_IDS } from '../audio/live/liveCore';
+import { LIVE_FX_CODES } from '../audio/live/liveFx';
 import { PAD_GRID_CODES, padCode } from './padLayout';
 
 export type ModeContext = 'pad' | 'keys' | 'step';
@@ -113,6 +115,8 @@ export const DEFAULT_KEYMAP: readonly KeyBinding[] = [
   pad('hold.erase', 'Backspace'),
   pad('hold.repeat', 'KeyN'),
   pad('hold.fill', 'KeyG'),
+  ...LIVE_FX_IDS.map((id, i) => pad(`live.${id}`, LIVE_FX_CODES[i]!)),
+  ...LIVE_FX_IDS.map((id, i) => pad(`live.${id}.latch`, LIVE_FX_CODES[i]!, SHIFT)),
 
   ...KEYS_NOTE_CODES.map((code, i) => keys(`keys.note.${i}`, code)),
   keys('keys.page', 'KeyQ'),
