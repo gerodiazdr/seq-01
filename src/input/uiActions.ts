@@ -2,6 +2,7 @@ import { soundParamPages } from '../state/soundParams';
 import { currentSelection } from '../state/selection';
 import { INPUT_MODES, SEQ_VIEWS, useUi } from '../state/ui';
 import { cycleFxScope, stepFxPage, toggleFxLayer } from '../state/fxTarget';
+import { toggleResamplePanel } from '../state/resampleActions';
 import type { ActionDef } from './actions';
 
 const ui = () => useUi.getState();
@@ -68,6 +69,7 @@ export function uiActions(): ActionDef[] {
     },
     { id: 'settings.open', label: 'Ajustes y atajos', run: () => ui().setModal('settings') },
     { id: 'export.open', label: 'Exportar WAV', run: () => ui().setModal('export') },
+    { id: 'resample.open', label: 'Panel de resampleo', run: toggleResamplePanel },
     { id: 'projects.open', label: 'Proyectos', run: () => ui().setModal('projects') },
     {
       id: 'group.next',

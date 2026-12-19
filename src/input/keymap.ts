@@ -65,6 +65,7 @@ export const DEFAULT_KEYMAP: readonly KeyBinding[] = [
   g('transport.toggle', 'Space'),
   g('transport.restart', 'Space', SHIFT),
   g('transport.rec', 'Enter'),
+  g('resample.open', 'Enter', SHIFT),
   g('transport.metronome', 'KeyM', SHIFT),
   g('mode.next', 'Tab'),
   g('mode.prev', 'Tab', SHIFT),

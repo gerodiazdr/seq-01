@@ -18,6 +18,7 @@ import { useUi } from '../state/ui';
 import { pageCount } from '../sequencer/ops';
 import { saveNow } from '../persistence/projects';
 import { jumpSong } from '../state/songActions';
+import { applyResample } from '../state/resampleActions';
 import { applyGenerate, toggleGenerate } from '../state/generateActions';
 import { applyChop } from '../state/chopActions';
 import type { ActionDef } from './actions';
@@ -86,7 +87,7 @@ export function sequencerActions(): ActionDef[] {
     {
       id: 'edit.apply',
       label: 'Aplicar (generar, chop, resampleo)',
-      run: () => void (applyGenerate() || applyChop()),
+      run: () => void (applyGenerate() || applyChop() || applyResample()),
     },
     {
       id: 'step.lengthDown',

@@ -1,0 +1,72 @@
+/* Panel de resampleo: mismo lenguaje que el de exportar, más chico. */
+.dialog {
+  composes: dialog from './ExportDialog.module.css';
+  top: 190px;
+  height: 470px;
+}
+
+.head {
+  composes: head from './ExportDialog.module.css';
+}
+
+.title {
+  composes: title from './ExportDialog.module.css';
+}
+
+.esc {
+  composes: esc from './ExportDialog.module.css';
+}
+
+.field {
+  composes: field from './ExportDialog.module.css';
+}
+
+.label {
+  composes: label from './ExportDialog.module.css';
+}
+
+.segs {
+  composes: segs from './ExportDialog.module.css';
+  flex-wrap: wrap;
+}
+
+.seg {
+  composes: seg from './ExportDialog.module.css';
+  min-width: 44px;
+}
+
+.mono {
+  composes: mono from './ExportDialog.module.css';
+}
+
+.notes {
+  composes: notes from './ExportDialog.module.css';
+}
+
+.note {
+  composes: note from './ExportDialog.module.css';
+}
+
+.dot {
+  composes: dot from './ExportDialog.module.css';
+}
+
+.foot {
+  composes: foot from './ExportDialog.module.css';
+  align-items: center;
+}
+
+.button {
+  composes: button from './ExportDialog.module.css';
+}
+
+.primary {
+  composes: primary from './ExportDialog.module.css';
+}
+
+.hint {
+  margin-right: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  color: var(--c-ink-2);
+}

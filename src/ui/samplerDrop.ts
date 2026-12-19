@@ -20,10 +20,14 @@ export async function loadFileIntoPad(gi: number, si: number, file: File): Promi
   }
   try {
     await storeSample(file.name, file.type, bytes);
-  } catch {
+  } catch (e) {
+    // Punto de falla 32: sin espacio en IndexedDB hay que decirlo claro.
+    const full = e instanceof DOMException && e.name === 'QuotaExceededError';
     ui.showNotice(
       `${file.name} se cargó`,
-      'Pero no se pudo guardar en este navegador: se va a perder al recargar.',
+      full
+        ? 'Pero el navegador no tiene más espacio para guardarlo: borrá proyectos o samples que no uses. Así se pierde al recargar.'
+        : 'Pero no se pudo guardar en este navegador: se va a perder al recargar.',
     );
   }
   const name = file.name.replace(/\.[^.]+$/, '').slice(0, 24) || 'sample';

@@ -24,6 +24,9 @@ const ExportDialog = lazy(() =>
 const ProjectsDialog = lazy(() =>
   import('./ui/views/ProjectsDialog').then((m) => ({ default: m.ProjectsDialog })),
 );
+const ResampleDialog = lazy(() =>
+  import('./ui/views/ResampleDialog').then((m) => ({ default: m.ResampleDialog })),
+);
 import { useVisualLoop } from './ui/visualLoop';
 
 export function App() {
@@ -60,6 +63,7 @@ function Modals() {
       {modal === 'settings' && <SettingsDialog />}
       {modal === 'export' && <ExportDialog />}
       {modal === 'projects' && <ProjectsDialog />}
+      {modal === 'resample' && <ResampleDialog />}
     </Suspense>
   );
 }
