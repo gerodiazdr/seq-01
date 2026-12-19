@@ -13,40 +13,41 @@ Las teclas se reconocen por **posición física** (`event.code`), así que el ma
 
 ## Global
 
-| Atajo                   | Acción                                                          | actionId                              |
-| ----------------------- | --------------------------------------------------------------- | ------------------------------------- |
-| `Space`                 | Play / Stop                                                     | `transport.toggle`                    |
-| `Shift+Space`           | Volver al compás 1 y reproducir                                 | `transport.restart`                   |
-| `Enter`                 | REC on/off (con count-in, si está activado)                     | `transport.rec`                       |
-| `Shift+M`               | Metrónomo on/off                                                | `transport.metronome`                 |
-| `Tab` / `Shift+Tab`     | Modo siguiente / anterior                                       | `mode.next` / `mode.prev`             |
-| `Esc`                   | Volver a PAD, cerrar paneles, deseleccionar (paso, FX)          | `ui.escape`                           |
-| `↑` / `↓`               | Sonido anterior / siguiente del grupo                           | `sound.prev` / `sound.next`           |
-| `←` / `→`               | Página de parámetros anterior / siguiente                       | `page.prev` / `page.next`             |
-| `` ` ``                 | Encoders: capa SONIDO ↔ FX                                      | `fx.layer`                            |
-| `` Shift+` ``           | Alcance de la capa FX: sonido → grupo → master                  | `fx.scope`                            |
-| `\`                     | Vista del secuenciador: GRID → PIANO ROLL → SONG → MIX          | `view.next`                           |
-| `[` / `]`               | Grupo anterior / siguiente (A–H)                                | `group.prev` / `group.next`           |
-| `,` / `.`               | Pattern anterior / siguiente (cuantizado si está sonando)       | `pattern.prev` / `pattern.next`       |
-| `Shift+,` / `Shift+.`   | Escena anterior / siguiente (en modo song: entrada de la lista) | `scene.prev` / `scene.next`           |
-| `-` / `=`               | BPM −1 / +1                                                     | `bpm.dec` / `bpm.inc`                 |
-| `Shift+-` / `Shift+=`   | BPM −10 / +10                                                   | `bpm.dec10` / `bpm.inc10`             |
-| `/`                     | Tap tempo                                                       | `bpm.tap`                             |
-| `5` `6` `7` `8`         | Armar el encoder 1–4                                            | `encoder.arm.1`…`encoder.arm.4`       |
-| `Shift+5` … `Shift+8`   | Armar el encoder 5–8                                            | `encoder.arm.5`…`encoder.arm.8`       |
-| `9` / `0`               | Bajar / subir el encoder armado                                 | `encoder.dec` / `encoder.inc`         |
-| `Shift+9` / `Shift+0`   | Bajar / subir el encoder armado (fino)                          | `encoder.decFine` / `encoder.incFine` |
-| `Shift+N`               | Cambiar el rate de note repeat                                  | `noteRepeat.nextRate`                 |
-| `Shift+Backspace`       | Limpiar el pattern entero (se puede deshacer)                   | `pattern.clear`                       |
-| `Mod+Z` / `Mod+Shift+Z` | Undo / Redo                                                     | `edit.undo` / `edit.redo`             |
-| `Mod+S`                 | Guardar el proyecto                                             | `project.save`                        |
-| `Mod+Enter`             | Aplicar (generar; más adelante chop y resampleo)                | `edit.apply`                          |
-| `Mod+D`                 | Duplicar el pattern                                             | `pattern.duplicate`                   |
-| `Mod+C` / `Mod+V`       | Copiar / pegar el pattern (en STEP: los pasos seleccionados)    | `edit.copy` / `edit.paste`            |
-| `?` (`Shift+/`)         | Mapa de teclado (abre y cierra)                                 | `help.keymap`                         |
-| `Mod+,`                 | Ajustes y editor de atajos                                      | `settings.open`                       |
-| `Mod+O`                 | Proyectos                                                       | `projects.open`                       |
-| `Mod+Shift+E`           | Exportar WAV                                                    | `export.open`                         |
+| Atajo                   | Acción                                                               | actionId                              |
+| ----------------------- | -------------------------------------------------------------------- | ------------------------------------- |
+| `Space`                 | Play / Stop                                                          | `transport.toggle`                    |
+| `Shift+Space`           | Volver al compás 1 y reproducir                                      | `transport.restart`                   |
+| `Enter`                 | REC on/off (con count-in, si está activado)                          | `transport.rec`                       |
+| `Shift+Enter`           | Panel de resampleo                                                   | `resample.open`                       |
+| `Shift+M`               | Metrónomo on/off                                                     | `transport.metronome`                 |
+| `Tab` / `Shift+Tab`     | Modo siguiente / anterior                                            | `mode.next` / `mode.prev`             |
+| `Esc`                   | Volver a PAD, cerrar paneles, deseleccionar (paso, FX)               | `ui.escape`                           |
+| `↑` / `↓`               | Sonido anterior / siguiente del grupo                                | `sound.prev` / `sound.next`           |
+| `←` / `→`               | Página de parámetros anterior / siguiente                            | `page.prev` / `page.next`             |
+| `` ` ``                 | Encoders: capa SONIDO ↔ FX                                           | `fx.layer`                            |
+| `` Shift+` ``           | Alcance de la capa FX: sonido → grupo → master                       | `fx.scope`                            |
+| `\`                     | Vista del secuenciador: GRID → PIANO ROLL → SONG → MIX               | `view.next`                           |
+| `[` / `]`               | Grupo anterior / siguiente (A–H)                                     | `group.prev` / `group.next`           |
+| `,` / `.`               | Pattern anterior / siguiente (cuantizado si está sonando)            | `pattern.prev` / `pattern.next`       |
+| `Shift+,` / `Shift+.`   | Escena anterior / siguiente (en modo song: entrada de la lista)      | `scene.prev` / `scene.next`           |
+| `-` / `=`               | BPM −1 / +1                                                          | `bpm.dec` / `bpm.inc`                 |
+| `Shift+-` / `Shift+=`   | BPM −10 / +10                                                        | `bpm.dec10` / `bpm.inc10`             |
+| `/`                     | Tap tempo                                                            | `bpm.tap`                             |
+| `5` `6` `7` `8`         | Armar el encoder 1–4                                                 | `encoder.arm.1`…`encoder.arm.4`       |
+| `Shift+5` … `Shift+8`   | Armar el encoder 5–8                                                 | `encoder.arm.5`…`encoder.arm.8`       |
+| `9` / `0`               | Bajar / subir el encoder armado                                      | `encoder.dec` / `encoder.inc`         |
+| `Shift+9` / `Shift+0`   | Bajar / subir el encoder armado (fino)                               | `encoder.decFine` / `encoder.incFine` |
+| `Shift+N`               | Cambiar el rate de note repeat                                       | `noteRepeat.nextRate`                 |
+| `Shift+Backspace`       | Limpiar el pattern entero (se puede deshacer)                        | `pattern.clear`                       |
+| `Mod+Z` / `Mod+Shift+Z` | Undo / Redo                                                          | `edit.undo` / `edit.redo`             |
+| `Mod+S`                 | Guardar el proyecto                                                  | `project.save`                        |
+| `Mod+Enter`             | Aplicar: generar, chop, armar el resampleo (o cortarlo en el compás) | `edit.apply`                          |
+| `Mod+D`                 | Duplicar el pattern                                                  | `pattern.duplicate`                   |
+| `Mod+C` / `Mod+V`       | Copiar / pegar el pattern (en STEP: los pasos seleccionados)         | `edit.copy` / `edit.paste`            |
+| `?` (`Shift+/`)         | Mapa de teclado (abre y cierra)                                      | `help.keymap`                         |
+| `Mod+,`                 | Ajustes y editor de atajos                                           | `settings.open`                       |
+| `Mod+O`                 | Proyectos                                                            | `projects.open`                       |
+| `Mod+Shift+E`           | Exportar WAV                                                         | `export.open`                         |
 
 Se permite la autorrepetición (`event.repeat`) en BPM y encoders; en pads y notas se ignora.
 
@@ -73,6 +74,28 @@ Z  X  C  V     →  pads  1  2  3  4
 | mantener `G`                 | Fill: suenan los pasos `fill` y se callan los `notFill`   | `hold.fill`                      |
 
 Mientras `M` o `B` están apretadas, los pads muestran el estado de mute/solo.
+
+### FX en vivo (mano derecha)
+
+Suenan sobre todo lo que sale (suma de grupos y retornos) mientras se mantiene la tecla. Entran y salen en la próxima semicorchea; con el transporte parado, enseguida. `Shift` + tecla los deja prendidos (latch) hasta volver a apretar la tecla. No se graban en el pattern ni salen en el export WAV: para capturarlos, resampleá el master (`Shift+Enter`).
+
+```
+ Y  U  I  O  P        tape stop · crusher · delay throw · reverb throw · reverse
+ H  J  K  L  ;  '     stutter 1/4 · 1/8 · 1/16 · 1/32 · filtro LP · filtro HP
+```
+
+| Atajo                    | Acción                                                                      | actionId                          |
+| ------------------------ | --------------------------------------------------------------------------- | --------------------------------- |
+| mantener `Y`             | Tape stop: la cinta frena en ~0,6 s y al soltar vuelve rápido               | `live.tape`                       |
+| mantener `U`             | Crusher: 6 bits a ~8 kHz sobre la mezcla                                    | `live.crusher`                    |
+| mantener `I`             | Delay throw: la suma de grupos al send B; al soltar queda la cola           | `live.delayThrow`                 |
+| mantener `O`             | Reverb throw: la suma de grupos al send A; al soltar queda la cola          | `live.reverbThrow`                |
+| mantener `P`             | Reverse: el último tiempo, al revés                                         | `live.reverse`                    |
+| mantener `H` `J` `K` `L` | Stutter de 1/4, 1/8, 1/16 y 1/32: repite el fragmento que empieza al entrar | `live.stutter4`…`live.stutter32`  |
+| mantener `;` / `'`       | Filtro LP / HP: barre durante un compás y al soltar vuelve suave            | `live.lp` / `live.hp`             |
+| `Shift` + tecla de FX    | El mismo efecto en latch (otra vez la tecla lo apaga)                       | `live.tape.latch`…`live.hp.latch` |
+
+Si la pestaña pierde el foco, se apagan los que no están en latch.
 
 ## KEYS
 

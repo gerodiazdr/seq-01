@@ -41,7 +41,7 @@ Registro de decisiones donde el spec deja margen o donde elegí algo distinto. U
 - **D-023 · Registro de acciones adelantado.** El registro, el keymap completo (como datos) y el listener existen desde la Fase 1, pero solo están registradas las acciones de transporte y tempo. Así el tap tempo (sin botón en el layout) se puede usar y Space no queda hardcodeado.
 - **D-024 · Cambio de tempo en el borde de lo programado.** Un cambio de BPM se ancla en el último tick ya programado: lo que está en el lookahead (≤ 100 ms) no se mueve y el tempo nuevo arranca desde ahí. Nada se re-programa y no hay saltos.
 - **D-025 · Lookahead adaptativo.** 100 ms con la pestaña visible y 250 ms oculta (el reloj puede atrasarse y nadie toca el BPM con la pestaña oculta). Si igual se atrasa más de 50 ms, se saltan los eventos perdidos en vez de dispararlos todos juntos.
-- **D-026 · Ruta del metrónomo.** Entra al master después del nivel y de los inserts, antes del limiter: no pasa por los efectos y nunca entra en un export.
+- **D-026 · Ruta del metrónomo.** Entra al master después del nivel y de los inserts, antes del limiter: no pasa por los efectos y nunca entra en un export. (Desde D-153 entra después del limiter.)
 - **D-027 · Play desde el compás 1.** No hay pausa: Play siempre arranca en el compás 1. Se revisa con los patterns en la Fase 3.
 - **D-028 · Tiempo audible.** La UI se sincroniza con `getOutputTimestamp()` cuando es confiable; si no, usa `currentTime − baseLatency − outputLatency`.
 - **D-029 · Medidor del master.** Pico L/R en 24 segmentos de 2 dB (−48 a 0 dBFS), caída de 24 dB/s y lectura numérica 10 veces por segundo.
@@ -272,3 +272,36 @@ El usuario pasó un spec v2 (SEQ-01, fases 0–10) que suma tira fija, ducking, 
   - **Medidores:** AnalyserNodes de 1024 muestras (~21 ms: no pierden picos entre frames). Se crean solo mientras la vista está abierta y solo para canales que ya existen (no se crean canales para medir), y se sueltan al salir. Se actualizan por refs desde el loop visual (punto de falla 3).
 - **D-149 · Lookahead del limiter.** El DynamicsCompressorNode del master retrasa toda la salida 6 ms; Chrome, Firefox y Safari heredan la misma implementación. Como corre todo por igual, no cambia el groove. Esos 6 ms se suman a la latencia que compensan la grabación en vivo (punto de falla 26) y al tiempo audible que sincroniza lo visual. Los tests de render lo tienen en cuenta.
 - **D-150 · Demo con ducking.** El bajo FM (C4) baja −9 dB con el kick de PUNCH (B1) con 180 ms de release, y el acid (D1) baja −6 dB con el kick de BOOM (A1) con 140 ms.
+
+## Spec v2 · Fase 7 (delta)
+
+- **D-151 · Núcleo de los FX en vivo.** El DSP vive en `audio/live/liveCore.ts`, sin el AudioWorklet alrededor, así se prueba en Node. El worklet `seq-01-live` va en el punto `perform` (suma de grupos + retornos, antes de los inserts del master) y comparte módulo con los sintes.
+  - **Buffer circular:** estéreo de 12 s, reservado una sola vez. Se escribe siempre, aunque no haya efectos: el stutter necesita lo anterior a la entrada y el reverse, el último tiempo.
+  - **Crossfades:** 4 ms en cada borde (entrada, salida, vuelta de un fragmento). Al terminar, la salida vuelve a ser la entrada bit a bit; está probado para cada efecto.
+  - **Stutter:** la primera pasada es la entrada misma, así entrar no salta. Al final de cada vuelta se funde con lo que venía justo antes del fragmento, que desemboca en su primera muestra: la vuelta no tiene salto ni baja de volumen.
+  - **Reverse:** lee el último tiempo hacia atrás, en loop, con el mismo crossfade.
+  - **Tape stop:** la velocidad baja lineal a 0 en 0,6 s, con interpolación lineal, y el volumen baja con la raíz de la velocidad (sin DC al quedar quieta). Al soltar vuelve en 120 ms mientras la salida vuelve a la entrada.
+  - **Crusher:** 6 bits con sample & hold a ~8 kHz.
+  - **Filtros:** un SVF (TPT) que barre en un compás. El LP va de 18 kHz a 250 Hz y el HP, de 20 Hz a 2,5 kHz, exponencial, con la resonancia subiendo. Al soltar vuelven al punto abierto en 250 ms.
+  - **Varios a la vez:** dos voces de tiempo alcanzan para pasar de un stutter a un reverse con crossfade. El orden es tiempo → crusher → LP → HP.
+- **D-152 · Cuantización, latch y throws.** La entrada va a la próxima semicorchea después de lo que se está escuchando (tiempo audible); con el transporte parado, enseguida. Si ese momento ya pasó en el contexto, entra en el próximo bloque. Igual el stutter usa el frame exacto de la semicorchea para saber dónde empieza el fragmento.
+  - **Salida:** también va a la grilla, y nunca antes de que haya sonado una semicorchea.
+  - **Latch:** `⇧`+tecla lo deja prendido. La misma tecla, con o sin `⇧`, lo apaga, y `⇧` mientras se mantiene la tecla lo pasa a latch. Al perder el foco se apagan los que no están en latch (punto de falla 16).
+  - **Throws:** no pasan por el worklet: rampan en 5 ms el GainNode de la suma de grupos al envío (A reverb, B delay), así al soltar queda la cola. Nunca toman el master ni los retornos (punto de falla 31).
+  - **Qué no tocan:** nada de esto pasa por el proyecto. No entra al undo, al autosave ni al export, que no tiene el worklet.
+- **D-153 · Metrónomo después del limiter.** El click ahora entra después del limiter (como en los equipos), así el resampleo del master y los medidores no lo graban. Reemplaza la ruta de D-026. El click es corto y suave (pico 0,4), así que no hace falta otro limiter.
+- **D-154 · Resampleo.** `⇧↵` abre el panel: fuente (master, o el bus de un grupo sin envíos), largo (1, 2, 4, 8 compases o libre) y destino (el primer pad vacío desde el grupo actual). `Mod ↵` arma.
+  - **Cuándo graba:** arranca en el próximo compás. Con el transporte parado espera el play y graba desde el compás 1.
+  - **Cortar y descartar:** `Mod ↵` lo corta en el próximo compás, una libre o una fija antes de tiempo. "Descartar", en el panel, lo tira.
+  - **Topes:** una libre corta sola a los 64 s, y siempre se corta en `to` aunque nadie la frene (punto de falla 32).
+  - **Transferencia:** el worklet `seq-01-capture` copia a buffers de 0,5 s y los pasa como Transferable. El hilo principal los copia y los devuelve a un pool de 6, así `process()` no reserva memoria. Si el pool se vacía, cuenta lo perdido.
+  - **Guardado:** se guarda como WAV de 24 bits por el mismo camino que un archivo arrastrado, con el nombre `resample N`. Un `QuotaExceededError` de IndexedDB se avisa con un mensaje claro. Después selecciona el pad.
+- **D-155 · Display en vivo.** Con FX en vivo prendidos, el display muestra el último en grande con su color, si está en latch o si todavía no entró, y una gráfica propia:
+  - **stutter:** el fragmento (64 picos que manda el worklet al terminar la primera pasada) con el cursor de la vuelta;
+  - **reverse:** una flecha que recorre el tiempo al revés;
+  - **tape:** la curva de velocidad;
+  - **crusher:** los escalones;
+  - **filtros:** la respuesta con el corte actual;
+  - **throws:** la suma de grupos yendo al bus y la cola.
+
+  Mientras resamplea, el display muestra la espera o la forma de onda en rojo con el progreso. Es el rojo de REC, como pide §9. El header de los pads muestra el FX activo con su color.
