@@ -125,4 +125,4 @@ El navegador o el sistema no dejan capturarlas y el editor no las acepta: `Mod+W
 
 ## Ghosting
 
-Muchos teclados no registran ciertos acordes de 3 o más teclas a la vez. Es una limitación del hardware, no un error de SEQ-O1.
+Muchos teclados no registran ciertos acordes de 3 o más teclas a la vez. Es una limitación del hardware, no un error de SEQ-01.

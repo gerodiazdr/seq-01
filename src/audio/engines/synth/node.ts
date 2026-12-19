@@ -36,7 +36,7 @@ export class SynthNode {
   private pingId = 0;
 
   constructor(ctx: BaseAudioContext, kind: SynthKind, destination: AudioNode) {
-    this.node = new AudioWorkletNode(ctx, `seq-o1-${kind}`, {
+    this.node = new AudioWorkletNode(ctx, `seq-01-${kind}`, {
       numberOfInputs: 0,
       numberOfOutputs: 1,
       outputChannelCount: [1],

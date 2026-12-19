@@ -87,7 +87,7 @@ function sampleIds(p: Project): string[] {
 }
 
 function warnDev(msg: string) {
-  if (import.meta.env.DEV) console.warn(`[seq-o1] ${msg}`);
+  if (import.meta.env.DEV) console.warn(`[seq-01] ${msg}`);
 }
 
 function createRuntime(): Runtime {

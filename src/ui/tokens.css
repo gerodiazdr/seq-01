@@ -1,5 +1,5 @@
 /*
- * Tokens de diseño de SEQ-O1. Los hex se repiten en src/ui/palette.ts para el
+ * Tokens de diseño de SEQ-01. Los hex se repiten en src/ui/palette.ts para el
  * canvas del display; palette.test.ts verifica que no se desincronicen.
  */
 :root {

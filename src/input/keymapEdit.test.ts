@@ -84,7 +84,7 @@ describe('export e import', () => {
       ok: false,
     });
     const file = (b: object[]) =>
-      JSON.stringify({ format: 'seq-o1-keymap', version: 1, bindings: b });
+      JSON.stringify({ format: 'seq-01-keymap', version: 1, bindings: b });
     const reserved = parseKeymap(
       file([{ actionId: 'project.save', context: 'global', code: 'KeyW', mod: true }]),
       true,
@@ -102,7 +102,7 @@ describe('export e import', () => {
   it('ignora acciones desconocidas y lo que falta vuelve al defecto', () => {
     const r = parseKeymap(
       JSON.stringify({
-        format: 'seq-o1-keymap',
+        format: 'seq-01-keymap',
         version: 1,
         bindings: [{ actionId: 'no.existe', context: 'global', code: 'KeyK' }],
       }),

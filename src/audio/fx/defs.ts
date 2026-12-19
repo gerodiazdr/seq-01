@@ -125,7 +125,7 @@ export const crusherFx: FxDef = {
     let node: AudioNode;
     let setP: (q: FxParams) => void;
     if (c.worklets) {
-      const w = new AudioWorkletNode(ctx, 'seq-o1-crusher', { outputChannelCount: [2] });
+      const w = new AudioWorkletNode(ctx, 'seq-01-crusher', { outputChannelCount: [2] });
       node = w;
       setP = (q) => {
         smooth(w.parameters.get('bits')!, q.bits!, ctx);

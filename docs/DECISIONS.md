@@ -4,7 +4,7 @@ Registro de decisiones donde el spec deja margen o donde elegí algo distinto. U
 
 ## Generales
 
-- **D-001 · Nombre.** El spec dice **SEQ-O1** (con la letra O) y el canvas de diseño y la carpeta local dicen "SEQ-01" (con cero). Sigo el spec: "SEQ-O1" en la UI, slug `seq-o1`, extensión `.seqo1`. El nombre visible sale de una sola constante (`src/brand.ts`), así que cambiarlo es una línea.
+- **D-001 · Nombre** _(reemplazada por D-123)_. El spec v1 decía **SEQ-O1** (con la letra O) y el canvas de diseño y la carpeta local dicen "SEQ-01" (con cero). Sigo el spec: "SEQ-O1" en la UI, slug `seq-o1`, extensión `.seqo1`. El nombre visible sale de una sola constante (`src/brand.ts`), así que cambiarlo es una línea.
 - **D-002 · Referencia visual.** El canvas "Pantallas de SEQ-01" es la fuente de verdad visual; está copiado en `docs/design/`. Donde contradice al spec en algo funcional, manda el spec.
 - **D-003 · Idioma.** Textos de la UI en español rioplatense (como el canvas: "PÁGINA", "apretá cualquier tecla"); nombres de parámetros en inglés y en minúscula (`tune`, `decay`), como pide el spec.
 
@@ -63,7 +63,7 @@ Registro de decisiones donde el spec deja margen o donde elegí algo distinto. U
 - **D-042 · Normalización.** Cada modelo, con sus defaults y velocity 127, pica en −6 dBFS (calibrado con render offline, `levels.ts`). El balance de cada kit se hace con el level del sonido; un beat de BOOM queda entre −12 y −3 dBFS.
 - **D-043 · Velocity.** Ganancia = (v/127)^1,5: 100 ≈ −3 dB, 64 ≈ −9 dB.
 - **D-044 · Decay.** El decay de los modelos es el tiempo hasta −60 dB relativos; de ahí baja a 0 en 5 ms en línea recta (sin escalón).
-- **D-045 · Nombres sin marcas.** Los modelos estilo 808/909 se llaman `kick boom`, `snare punch`, etc., también en los ids que se guardan (`kickBoom`).
+- **D-045 · Nombres sin marcas.** Los modelos se llaman `kick sub`, `snare punch`, etc. (D-126); los ids que se guardan tampoco usan marcas (`kickBoom`).
 - **D-046 · Clap con tone.** El clap expone `tone`, `decay` y `spread` como dice su fila de la tabla, en lugar de `tune`.
 - **D-047 · Bit perc.** La reducción de bits del bit perc es un WaveShaper en escalera; el crusher en worklet (con reducción de sample rate) llega en la Fase 6.
 - **D-048 · Mute y solo en el canal.** Mute y solo silencian el canal del sonido (también los golpes en vivo), no solo lo que dispara el secuenciador.
@@ -131,7 +131,7 @@ Registro de decisiones donde el spec deja margen o donde elegí algo distinto. U
 - **D-095 · Conflictos.** Dos atajos chocan si usan la misma combinación en el mismo contexto, o si uno es global y el otro de un modo (el modo taparía al global). Los modos entre sí no chocan. Al asignar una combinación ocupada, el editor avisa y ofrece intercambiar: la otra acción se queda con la tecla anterior. Solo se ofrece si el intercambio no genera otro conflicto.
 - **D-096 · Captura.** En la captura, Esc cancela y ⌫ deja la acción sin tecla, como en el diseño. Por eso Esc y ⌫ solos no se pueden asignar desde el editor; los defaults que los usan (Esc, borrar en vivo, borrar pasos) se recuperan con «restablecer». Las teclas modificadoras solas se ignoran: se espera la combinación completa.
 - **D-097 · Combinaciones reservadas.** Se bloquean con un mensaje: Mod+W/T/N/Q/L/R/Tab, Mod+1…9 y sus variantes con ⇧, F5, F11 y F12, más Mod+H/M/Space y Mod+⇧3/4/5 en Mac. También se bloquean Alt, Ctrl en Mac y la tecla Windows.
-- **D-098 · Export e import.** El JSON (`format: seq-o1-keymap`) lista todas las acciones, con `code: null` para las que no tienen tecla. Al importar, las acciones desconocidas se ignoran y las que faltan vuelven a su default. Un archivo con combinaciones reservadas o con conflictos se rechaza entero.
+- **D-098 · Export e import.** El JSON (`format: seq-01-keymap`; se sigue aceptando `seq-o1-keymap`) lista todas las acciones, con `code: null` para las que no tienen tecla. Al importar, las acciones desconocidas se ignoran y las que faltan vuelven a su default. Un archivo con combinaciones reservadas o con conflictos se rechaza entero.
 - **D-099 · Etiquetas del layout real.** Con `navigator.keyboard.getLayoutMap()` (Chrome y Edge), las etiquetas de los pads, los pasos, las notas, el editor y el mapa siguen el teclado del sistema y se actualizan si cambia. El nombre del layout se deduce de algunas teclas (por ejemplo, Ñ y `{` = español latino). Sin la API quedan las etiquetas US. `?` se muestra como tal solo si la tecla es `/`; en latino se lee `⇧ -`.
 - **D-100 · Ventanas.** El mapa (`?`) y los ajustes (`Mod+,`, nueva acción `settings.open`) se abren dentro del lienzo escalado, así que siguen la escala del dispositivo. Con una ventana abierta, el dispositivo queda `inert` y el teclado no corre atajos: la ventana maneja sus teclas, Esc cierra y el foco vuelve a donde estaba.
 - **D-101 · Familias en el editor.** Los 16 pads, sus selecciones, las 18 notas, los 16 pasos y los 8 encoders se muestran como una fila desplegable con el resumen de sus teclas. Cada acción se puede remapear por separado. La búsqueda encuentra por nombre o por tecla.
@@ -154,7 +154,7 @@ Registro de decisiones donde el spec deja margen o donde elegí algo distinto. U
 
 - **D-110 · WAV.** PCM entero estéreo de 16 o 24 bits, a 44,1 o 48 kHz. El de 16 bits lleva dither TPDF con seed fija, así que también sale idéntico.
 - **D-111 · Proyectos.** La lista sale de IndexedDB, por fecha. El proyecto abierto no se puede borrar. Al borrar uno, se borran los samples que ningún otro proyecto usa, y la confirmación dice cuántos son. Importar siempre crea un proyecto nuevo, con id propio, para no pisar nada. La primera vez, el demo se guarda enseguida para que aparezca en la lista.
-- **D-112 · Archivos de proyecto.** `.seqo1.json` es `{format: "seq-o1-project", version, project}`. El `.seqo1.zip` lleva `project.json`, `samples.json` (id, nombre, tipo, archivo) y `samples/<sha256>.<ext>` con los bytes originales. El ícono de exportar baja un `.zip` si el proyecto usa samples y un `.json` si no. Al importar un zip, cada sample se guarda por el hash de sus bytes; si no coincide con el id del archivo, se corrigen las referencias. Si el formato no es válido, aparece un mensaje claro y no se toca nada.
+- **D-112 · Archivos de proyecto.** `.seq01.json` es `{format: "seq-01-project", version, project}` (se sigue aceptando `seq-o1-project`). El `.seq01.zip` lleva `project.json`, `samples.json` (id, nombre, tipo, archivo) y `samples/<sha256>.<ext>` con los bytes originales. El ícono de exportar baja un `.zip` si el proyecto usa samples y un `.json` si no. Al importar un zip, cada sample se guarda por el hash de sus bytes; si no coincide con el id del archivo, se corrigen las referencias. Si el formato no es válido, aparece un mensaje claro y no se toca nada.
 - **D-113 · fflate.** Se fijó `fflate@0.8.3` exacta: la 0.8.4 tenía menos de dos semanas.
 - **D-114 · Atajos nuevos.** `Mod+O` abre proyectos y `Mod+⇧E` abre el export. El nombre del proyecto en la barra también abre proyectos.
 
@@ -174,4 +174,18 @@ Registro de decisiones donde el spec deja margen o donde elegí algo distinto. U
   - **nginx:** gzip, fallback al index, `/healthz` y cabeceras de seguridad. La CSP permite solo el mismo origen, `data:` en fuentes (Vite incrusta algunas chicas) y `blob:` en workers, imágenes y media.
   - **HTTPS:** lo pone Dokploy (Traefik + Let's Encrypt). Sin HTTPS, los AudioWorklet no andan (punto de falla 9).
 - **D-121 · Proyecto abierto exportable.** En la ventana de proyectos, la fila del abierto tiene el botón de exportar (abrir y borrar no aplican).
-- **D-122 · Vercel en lugar de Dokploy.** El usuario decidió subirlo a Vercel, no a Dokploy. `vercel.json` replica la caché y las cabeceras del nginx. El repo es público en GitHub con el nombre SEQ-O1 (con O), que confirma D-001.
+- **D-122 · Vercel en lugar de Dokploy.** El usuario decidió subirlo a Vercel, no a Dokploy. `vercel.json` replica la caché y las cabeceras del nginx. El repo es público en GitHub (todavía como `seq-o1`, ver D-123).
+
+## Spec v2 · Fase 0 (delta)
+
+El usuario pasó un spec v2 (SEQ-01, fases 0–10) que suma tira fija, ducking, FX en vivo, resampleo, chop, condiciones, polimetría, generador euclídeo, escalas y arpegiador, vista MIX, stems y link para compartir. Lo que ya estaba hecho del v1 se conserva; cada fase implementa solo lo que falta.
+
+- **D-123 · Nombre SEQ-01.** El spec v2 pide **SEQ-01** (con cero), slug `seq-01` y extensión `.seq01`; reemplaza a D-001 y D-122. La primera vez que abre con el nombre nuevo, la app copia lo guardado con el anterior: la base `seq-o1` (proyectos, samples y meta) y las claves `seq-o1:*` de localStorage. No borra nada. Los archivos `.seqo1` y los keymaps viejos se siguen importando. Renombrar el repo de GitHub (`seq-o1` → `seq-01`) queda para cuando el usuario lo apruebe.
+- **D-124 · Schema v2.** El spec pide que todo el modelo exista desde el schema v1, pero ya había proyectos guardados con el v1 anterior, así que el modelo completo es el schema **v2** y la migración 1 → 2 agrega lo que falta:
+  - en cada sonido, `strip` (filtro, reso y drive en 0, 10 y 0) y `duck: null`;
+  - en cada grupo, `duck: null`;
+  - en cada pattern, `soundLength` con 16 `null`;
+  - en cada evento, `cond: 'always'`;
+  - en el proyecto, `keys` (escala off, arpegiador off).
+- **D-125 · Validación al cargar.** `migrateProject` ya no completa el JSON en el lugar: `sanitize` arma un proyecto nuevo campo por campo (tipos, rangos, enums y tamaños). Los ids raros se reemplazan, los modelos, efectos y samples desconocidos quedan vacíos, y los eventos fuera del largo del pattern se descartan. El color de cada grupo sale de su letra. Lo mismo se usa para archivos y para el link para compartir (punto de falla 36).
+- **D-126 · Modelos sin números de marca.** Los labels quedan `kick sub`, `kick punch`, `snare sub`, `snare punch`, `hat closed` y `hat open`; en el código y los docs tampoco se mencionan los números de las cajas de ritmos. El hat se separó en dos modelos con la misma receta y otro decay por defecto. Al migrar, un hat guardado con decay < 150 ms pasa a cerrado y uno más largo, a abierto.

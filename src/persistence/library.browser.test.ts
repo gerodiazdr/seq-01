@@ -57,7 +57,7 @@ describe('biblioteca de proyectos', () => {
   it('exporta .zip con samples y lo importa como proyecto nuevo', async () => {
     const { p, id } = await withSample('con sample', 1);
     const out = await exportProject(p.id);
-    expect(out.fileName).toBe('con sample.seqo1.zip');
+    expect(out.fileName).toBe('con sample.seq01.zip');
     expect(out.missing).toBe(0);
     const file = new File([out.blob], out.fileName);
     const r = await importProject(file);
@@ -74,7 +74,7 @@ describe('biblioteca de proyectos', () => {
 
   it('sin samples exporta .json; un archivo ajeno da un error claro', async () => {
     const out = await exportProject(useProject.getState().project.id);
-    expect(out.fileName).toBe('abierto.seqo1.json');
+    expect(out.fileName).toBe('abierto.seq01.json');
     const r = await importProject(new File([out.blob], out.fileName));
     expect(r.name).toBe('abierto');
     await expect(importProject(new File(['{"hola":1}'], 'x.json'))).rejects.toThrow(

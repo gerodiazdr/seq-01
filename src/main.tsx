@@ -6,6 +6,7 @@ import './ui/tokens.css';
 import './ui/global.css';
 import { App } from './App';
 import { PRODUCT_NAME } from './brand';
+import { importLegacyData } from './persistence/legacy';
 import { loadLastProject, saveNow, startAutosave } from './persistence/projects';
 import { loadKeyboardLayout } from './input/layout';
 import { useProject } from './state/project';
@@ -29,15 +30,17 @@ const root = document.getElementById('root');
 if (!root) throw new Error('No se encontró #root');
 
 // Abre el último proyecto guardado (o el demo) antes de mostrar nada.
-void loadLastProject().then((project) => {
-  if (project) useProject.getState().replace(project);
-  // La primera vez el demo se guarda enseguida: así aparece en la lista de proyectos.
-  else void saveNow();
-  startAutosave();
-  void loadKeyboardLayout();
-  createRoot(root).render(
-    <StrictMode>
-      <App />
-    </StrictMode>,
-  );
-});
+void importLegacyData()
+  .then(() => loadLastProject())
+  .then((project) => {
+    if (project) useProject.getState().replace(project);
+    // La primera vez el demo se guarda enseguida: así aparece en la lista de proyectos.
+    else void saveNow();
+    startAutosave();
+    void loadKeyboardLayout();
+    createRoot(root).render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    );
+  });

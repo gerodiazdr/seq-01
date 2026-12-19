@@ -2,7 +2,7 @@
 
 Documento para retomar el trabajo en una sesión nueva sin contexto. Se actualiza al cierre de cada fase.
 
-- **Spec:** el prompt original de SEQ-O1 (fases en su sección 11, puntos de falla en la 12).
+- **Spec:** el prompt de SEQ-01 v2 (fases 0–10 en su sección 11, puntos de falla en la 12). Reemplaza al spec v1 (SEQ-O1, fases 0–9), que ya estaba implementado entero.
 - **Diseño:** `docs/design/` (copia del canvas "Pantallas de SEQ-01"; ver su README).
 - **Decisiones:** `docs/DECISIONS.md` · **Teclado:** `docs/KEYMAP.md`.
 - **Modo de trabajo:** el usuario pidió seguir de fase en fase sin frenar hasta que todo funcione. Solo se pide confirmación para acciones hacia afuera. El repo se publicó en GitHub con su OK; el deploy (Vercel) lo hace el usuario.
@@ -40,8 +40,8 @@ Todavía no hay remote de GitHub: el repo es local (`~/dev/SEQ-01`). En desarrol
 Con Docker:
 
 ```bash
-docker build -t seq-o1 .
-docker run --rm -p 8080:80 seq-o1   # http://localhost:8080 (localhost cuenta como contexto seguro)
+docker build -t seq-01 .
+docker run --rm -p 8080:80 seq-01   # http://localhost:8080 (localhost cuenta como contexto seguro)
 ```
 
 ## Deploy en Vercel
@@ -102,7 +102,7 @@ src/
     transport.ts, ui.ts  transporte (playing, BPM, swing, metrónomo) y UI (modo, selección, VEL, holds)
   presets/               kits BOOM / PUNCH / EXTRAS y proyecto de fábrica
   sequencer/song.ts      vuelta de escena y línea de tiempo de la song
-  persistence/           IndexedDB, autosave, migraciones; library.ts: proyectos y archivos .seqo1.json/.zip
+  persistence/           IndexedDB, autosave, migraciones; library.ts: proyectos y archivos .seq01.json/.zip; legacy.ts: datos del nombre anterior
   input/                 keymap por defecto (datos), registro de acciones, KeyboardController (keyup,
                          holds, blur), acciones; keymapEdit (diferencias, conflictos, JSON),
                          reserved (combos bloqueados), layout (etiquetas con getLayoutMap)
@@ -154,7 +154,7 @@ Flujo de un golpe en vivo: tecla o click → `pressPad` → `player.trigger(…,
 3. Armar una canción de 3 escenas (agregar, cambiar vueltas con − y +, mover y quitar entradas). `Mod+Z` deshace.
 4. `Mod+⇧E`: exportar SONG a 24 bits / 48 kHz. El WAV dura lo que dice la ventana más la cola de los efectos y suena igual que en vivo, incluida la probabilidad (exportar dos veces da el mismo archivo). Probar también PATTERN, ESCENA y 16 bits / 44,1 kHz, y cancelar a mitad de camino.
 5. `Mod+O`: proyectos. Nuevo proyecto, volver a abrir el demo, duplicar, renombrar (doble click o el lápiz) y borrar (pide confirmación y dice cuántos samples se van).
-6. Exportar un proyecto con un sample (arrastrar un WAV a un pad) → baja un `.seqo1.zip`. Borrar el proyecto, importar el zip (botón o arrastrando sobre la zona punteada): vuelve con el sample. Un proyecto sin samples baja un `.seqo1.json`.
+6. Exportar un proyecto con un sample (arrastrar un WAV a un pad) → baja un `.seq01.zip`. Borrar el proyecto, importar el zip (botón o arrastrando sobre la zona punteada): vuelve con el sample. Un proyecto sin samples baja un `.seq01.json`.
 7. Importar un archivo cualquiera: mensaje claro y no cambia nada.
 
 ## QA manual de la Fase 9

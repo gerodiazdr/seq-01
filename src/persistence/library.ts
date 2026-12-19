@@ -1,10 +1,10 @@
 /**
  * Biblioteca de proyectos (Projects.dc.html): abrir, crear, duplicar, renombrar y
- * borrar, más el import/export de `.seqo1.json` (sin samples) y `.seqo1.zip` (con
+ * borrar, más el import/export de `.seq01.json` (sin samples) y `.seq01.zip` (con
  * samples).
  */
 import type { Zippable } from 'fflate';
-import { PRODUCT_SLUG, PROJECT_EXTENSION } from '../brand';
+import { LEGACY_SLUG, PRODUCT_SLUG, PROJECT_EXTENSION } from '../brand';
 import { createDefaultProject } from '../presets/defaultProject';
 import { useProject } from '../state/project';
 import { newId, type Project } from '../state/projectModel';
@@ -16,6 +16,8 @@ import { saveNow, saveProject, type ProjectRecord } from './projects';
 import { getSampleRecord, storeSample, type SampleRecord } from './samples';
 
 export const PROJECT_FORMAT = `${PRODUCT_SLUG}-project`;
+/** Formato con el nombre anterior de la app: se sigue aceptando al importar. */
+const LEGACY_PROJECT_FORMAT = `${LEGACY_SLUG}-project`;
 
 export function sampleIdsOf(p: Project): string[] {
   const ids = new Set<string>();
@@ -175,7 +177,7 @@ const extOf = (name: string, type: string) =>
   name.match(/\.[a-z0-9]{2,5}$/i)?.[0].toLowerCase() ?? (type.includes('mpeg') ? '.mp3' : '.wav');
 
 /**
- * Exporta un proyecto: `.seqo1.zip` si usa samples (van adentro), si no `.seqo1.json`.
+ * Exporta un proyecto: `.seq01.zip` si usa samples (van adentro), si no `.seq01.json`.
  * Los samples que falten en este navegador se omiten (y se avisa).
  */
 export async function exportProject(
@@ -229,13 +231,14 @@ function readProjectJson(text: string): Project {
     throw new ProjectFormatError('El archivo no es JSON válido.');
   }
   const f = data as Partial<ProjectFile> & { groups?: unknown };
-  if (f && f.format === PROJECT_FORMAT) return migrateProject(f.project);
+  if (f && (f.format === PROJECT_FORMAT || f.format === LEGACY_PROJECT_FORMAT))
+    return migrateProject(f.project);
   if (f && Array.isArray(f.groups)) return migrateProject(f);
   throw new ProjectFormatError('No es un proyecto de este programa.');
 }
 
 /**
- * Importa un `.seqo1.json` o `.seqo1.zip` como proyecto nuevo (con id propio, así
+ * Importa un `.seq01.json` o `.seq01.zip` como proyecto nuevo (con id propio, así
  * nunca pisa uno existente). Devuelve su id; no lo abre.
  */
 export async function importProject(

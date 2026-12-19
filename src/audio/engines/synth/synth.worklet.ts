@@ -131,11 +131,11 @@ function makeProcessor(create: (sr: number) => Core) {
 }
 
 registerProcessor(
-  'seq-o1-fm4',
+  'seq-01-fm4',
   makeProcessor((sr) => new Fm4Synth(sr)),
 );
 registerProcessor(
-  'seq-o1-subtract',
+  'seq-01-subtract',
   makeProcessor((sr) => new SubtractSynth(sr)),
 );
 
@@ -187,4 +187,4 @@ class CrusherProcessor extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor('seq-o1-crusher', CrusherProcessor);
+registerProcessor('seq-01-crusher', CrusherProcessor);

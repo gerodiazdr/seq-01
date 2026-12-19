@@ -1,4 +1,4 @@
-# SEQ-O1
+# SEQ-01
 
 Groovebox que corre 100 % en el navegador: pads, secuenciador por patterns, instrumentos sintetizados y control total desde el teclado.
 
@@ -8,7 +8,7 @@ npm run dev      # http://localhost:5173
 npm run build    # build estático en dist/
 npm run check    # typecheck, lint, formato y tests (unitarios y de audio en Chrome)
 
-docker build -t seq-o1 . && docker run --rm -p 8080:80 seq-o1   # build de producción con nginx
+docker build -t seq-01 . && docker run --rm -p 8080:80 seq-01   # build de producción con nginx
 ```
 
 Necesita HTTPS en producción (los AudioWorklet lo exigen). Se publica en Vercel con `vercel.json`; los pasos están en [`docs/HANDOFF.md`](docs/HANDOFF.md#deploy-en-vercel).

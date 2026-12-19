@@ -2,6 +2,7 @@
  * Edición del keymap (Fase 7): los cambios del usuario se guardan como diferencias
  * sobre el mapa por defecto, por contexto y acción (`hold.repeat` está en PAD y en KEYS).
  */
+import { LEGACY_SLUG, PRODUCT_SLUG } from '../brand';
 import { DEFAULT_KEYMAP, type ActionContext, type KeyBinding } from './keymap';
 import { reservedReason } from './reserved';
 
@@ -73,7 +74,9 @@ export function diffFromDefaults(
   return out;
 }
 
-const FORMAT = 'seq-o1-keymap';
+const FORMAT = `${PRODUCT_SLUG}-keymap`;
+/** Formato con el nombre anterior de la app: se sigue aceptando al importar. */
+const LEGACY_FORMAT = `${LEGACY_SLUG}-keymap`;
 
 /** Exporta todas las acciones; las que quedaron sin tecla van con `code: null`. */
 export function serializeKeymap(
@@ -114,7 +117,7 @@ export function parseKeymap(
     return { ok: false, error: 'El archivo no es JSON válido.' };
   }
   const d = data as { format?: unknown; bindings?: unknown };
-  if (!d || d.format !== FORMAT || !Array.isArray(d.bindings))
+  if (!d || (d.format !== FORMAT && d.format !== LEGACY_FORMAT) || !Array.isArray(d.bindings))
     return { ok: false, error: 'No es un keymap de este programa.' };
   const known = new Map(defaults.map((b) => [bindingId(b), b] as const));
   const seen = new Map<string, KeyBinding | null>();
