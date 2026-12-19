@@ -240,3 +240,35 @@ El usuario pasó un spec v2 (SEQ-01, fases 0–10) que suma tira fija, ducking, 
   - **Preview:** el display la dibuja sobre la forma de onda (con caché, porque se pide en cada frame).
   - **Aplicar:** `Mod ↵` crea sonidos sampler que apuntan al mismo sample con otro `start`/`end` (one-shot), en una sola entrada de undo. Si va a pisar pads con sonido, el primer `Mod ↵` avisa y el segundo, dentro de 5 s, confirma. Un grupo destino vacío pasa a llamarse CHOP.
 - **D-144 · Carril de velocity.** Ya distinguía los acentos (≥ 110) en tinta, en el carril y sobre la nota; queda igual.
+
+## Spec v2 · Fase 6 (delta)
+
+- **D-145 · Ducking por disparos.** Cada nota que suena de verdad (pads, KEYS, arpegiador, note repeat, pasos del secuenciador y el export offline) avisa al mixer, y cada destino que tiene ese sonido de fuente baja.
+  - **Envolvente:** baja a `amount` con una rampa lineal de 3 ms y vuelve a 0 dB con una rampa exponencial (lineal en dB) que dura `release`. Va en el GainNode `duck` del canal, separado del `level` (punto de falla 29).
+  - **Golpes encimados:** la envolvente también se lleva de forma analítica, así un golpe nuevo reprograma desde el valor actual sin `cancelAndHoldAtTime`, que no está en Firefox (punto de falla 5).
+  - **Stop:** descarta los duckings programados a futuro y vuelve a 0 dB en 10 ms.
+  - **Fuente muteada:** una fuente que no se escucha (mute, o solo de otro canal) no baja nada.
+  - **Canal destino:** si el canal de un sonido destino todavía no existe, se crea con el primer golpe de la fuente, así el ducking ya está puesto si empieza a sonar en medio de la bajada.
+- **D-146 · Página DUCK.** La capa FX suma DUCK al sonido (TIRA, DUCK, INS 1–3) y al grupo (DUCK, INS 1–3), con `duck` (off/on), `group` y `sound` (la fuente), `amount` (0 a −24 dB, por defecto −8) y `release` (20–600 ms, por defecto 160).
+  - **Prender:** cualquier encoder de la página lo prende.
+  - **Fuente por defecto:** el primer kick del proyecto que no sea el destino. Para un grupo, uno de otro grupo, porque si no el kick se bajaría a sí mismo. Entre esos, mejor uno que esté sonando.
+  - **Apagar y prender:** vuelve con los últimos ajustes. Se recuerdan en memoria y no se guardan con el proyecto.
+- **D-147 · Display del ducking.** Dibuja la curva de ganancia a lo largo de un compás del pattern actual de la fuente, con los golpes marcados abajo en el color de su grupo.
+  - **Qué compás:** se dibuja el primero. Si la fila de la fuente es más corta, se repite adentro (polimetría). Los golpes del final del compás anterior siguen bajando el principio, y los ratchets no se dibujan.
+  - **Marcas:** el `amount` va como línea punteada y el `release`, como un tramo desde el primer golpe.
+  - **Con el transporte andando:** una barra y el texto "ahora" muestran la reducción que se escucha, y un cursor marca la semicorchea que suena.
+  - **Cadena:** suma una fila DUCK. Las filas bajan a 15 px para que entren 8 en el canvas de 136 px.
+- **D-148 · Vista MIX.** `\` rota GRID → PIANO ROLL → SONG → MIX. Muestra los 16 canales del grupo visible, el bus del grupo y el master.
+  - **Canal de sonido:**
+    - Arriba, el nombre (un click lo selecciona) y los chips de los inserts: un click abre su página en la capa FX y `⇧`+click hace bypass. El chip D abre la página DUCK y se pinta naranja si el ducking está prendido.
+    - Debajo, barras de send A, send B y pan.
+    - El fader va de −60 a +6 dB, lineal en dB: un arrastre de 150 px recorre todo el rango, `⇧` da ajuste fino y doble click vuelve a 0 dB.
+    - Al lado del fader, un medidor de pico post-fader (−48 a 0 dB). La reducción del ducking cuelga en naranja desde arriba del medidor.
+    - Abajo, el nivel en dB y M/S.
+  - **Canales atenuados:** un canal que no se escucha por mute o solo se ve atenuado.
+  - **Undo:** cada arrastre es una sola entrada de undo. Barras y fader responden a drag vertical, rueda y doble click, como los encoders.
+  - **Bus del grupo:** inserts, ducking, pan, fader, medidor y M/S.
+  - **Master:** inserts, accesos a SEND A/B, fader, medidor L/R y techo del limiter.
+  - **Medidores:** AnalyserNodes de 1024 muestras (~21 ms: no pierden picos entre frames). Se crean solo mientras la vista está abierta y solo para canales que ya existen (no se crean canales para medir), y se sueltan al salir. Se actualizan por refs desde el loop visual (punto de falla 3).
+- **D-149 · Lookahead del limiter.** El DynamicsCompressorNode del master retrasa toda la salida 6 ms; Chrome, Firefox y Safari heredan la misma implementación. Como corre todo por igual, no cambia el groove. Esos 6 ms se suman a la latencia que compensan la grabación en vivo (punto de falla 26) y al tiempo audible que sincroniza lo visual. Los tests de render lo tienen en cuenta.
+- **D-150 · Demo con ducking.** El bajo FM (C4) baja −9 dB con el kick de PUNCH (B1) con 180 ms de release, y el acid (D1) baja −6 dB con el kick de BOOM (A1) con 140 ms.
