@@ -9,6 +9,7 @@ import {
   newProject,
   openProject,
   orphansOf,
+  projectForShare,
   renameProject,
   type ProjectSummary,
   type StorageSummary,
@@ -16,6 +17,7 @@ import {
 import { saveNow, usePersistence } from '../../persistence/projects';
 import { useProject } from '../../state/project';
 import { useUi } from '../../state/ui';
+import { encodeShare, shareUrl } from '../../state/shareActions';
 import { downloadBlob } from '../files';
 import { formatBytes, relativeDate } from '../format';
 import { Modal } from './Modal';
@@ -48,6 +50,7 @@ const ICONS = {
   export: 'M8 2.5 V9.6 M4.8 6.5 L8 9.7 L11.2 6.5 M3 13 H13',
   delete: 'M3 4.5 H13 M6.2 4.5 V2.8 H9.8 V4.5 M4.6 4.5 L5.2 13.3 H10.8 L11.4 4.5',
   upload: 'M8 13 V5.5 M4.8 8.5 L8 5.3 L11.2 8.5 M3 2.8 H13',
+  link: 'M6.8 9.2 L9.2 6.8 M7.4 4.6 L8.6 3.4 A2.5 2.5 0 0 1 12.6 7.4 L11.4 8.6 M8.6 11.4 L7.4 12.6 A2.5 2.5 0 0 1 3.4 8.6 L4.6 7.4',
 };
 
 /** Proyectos (Projects.dc.html): los de este navegador, import y export. */
@@ -60,6 +63,8 @@ export function ProjectsDialog() {
   const [status, setStatus] = useState<{ text: string; error?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  /** Link para copiar a mano (si el portapapeles no dejó). */
+  const [manual, setManual] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const close = () => useUi.getState().setModal(null);
 
@@ -164,10 +169,33 @@ export function ProjectsDialog() {
           return `Exportado: ${out.fileName}${out.missing ? ` (faltan ${out.missing} samples en este navegador)` : ''}.`;
         }),
     );
+    const linkIcon = icon(
+      'Copiar link para compartir',
+      ICONS.link,
+      () =>
+        void run(async () => {
+          const link = await encodeShare(await projectForShare(p.id));
+          const kb = (link.chars / 1024).toFixed(1).replace('.', ',');
+          if (!link.ok)
+            return `El link pasaría de 8 KB (${kb} KB): compartí el ${PROJECT_EXTENSION}.json (exportar).`;
+          const url = shareUrl(link.hash);
+          try {
+            await navigator.clipboard.writeText(url);
+          } catch {
+            setManual(url);
+            return 'No se pudo copiar solo: copiá el link de abajo.';
+          }
+          const empty = link.emptied
+            ? ` Los ${link.emptied} pads con samples llegan vacíos (el link no lleva audio).`
+            : '';
+          return `Link copiado (${kb} KB).${empty}`;
+        }),
+    );
     // El abierto se guarda solo: se puede exportar, pero no abrir ni borrar.
     if (p.id === currentId)
       return (
         <span className={styles.icons}>
+          {linkIcon}
           {exportIcon}
           <span className={styles.muted}>guardado solo</span>
         </span>
@@ -181,6 +209,7 @@ export function ProjectsDialog() {
           () => void run(() => duplicateProject(p.id).then(() => `Se duplicó «${p.name}».`)),
         )}
         {icon('Renombrar', ICONS.rename, () => setRow({ id: p.id, kind: 'rename' }))}
+        {linkIcon}
         {exportIcon}
         {icon('Borrar', ICONS.delete, () => void askDelete(p))}
       </span>
@@ -338,7 +367,22 @@ export function ProjectsDialog() {
             ? `samples ${formatBytes(storage.sampleBytes)} · proyectos ${formatBytes(storage.projectBytes)}`
             : ''}
         </span>
-        <span className={styles.status} data-error={status?.error || undefined} role="status">
+        {manual && (
+          <input
+            className={styles.manual}
+            readOnly
+            value={manual}
+            aria-label="Link del proyecto"
+            autoFocus
+            onFocus={(e) => e.currentTarget.select()}
+          />
+        )}
+        <span
+          className={styles.status}
+          data-error={status?.error || undefined}
+          role="status"
+          title={status?.text}
+        >
           {status?.text ?? 'Para llevar los samples a otra máquina, exportá el .zip.'}
         </span>
       </div>

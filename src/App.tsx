@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { BootScreen } from './ui/views/BootScreen';
 import { BrowserSection } from './ui/views/BrowserSection';
 import { Device } from './ui/views/Device';
@@ -10,6 +10,7 @@ import { SequencerSection } from './ui/views/SequencerSection';
 import { TopBar } from './ui/views/TopBar';
 import { useKeyboard } from './ui/useKeyboard';
 import { useUi } from './state/ui';
+import { checkSharedLink } from './state/shareActions';
 
 // Las ventanas se cargan recién cuando se abren (el bundle inicial queda más chico).
 const KeymapOverlay = lazy(() =>
@@ -27,6 +28,9 @@ const ProjectsDialog = lazy(() =>
 const ResampleDialog = lazy(() =>
   import('./ui/views/ResampleDialog').then((m) => ({ default: m.ResampleDialog })),
 );
+const ShareDialog = lazy(() =>
+  import('./ui/views/ShareDialog').then((m) => ({ default: m.ShareDialog })),
+);
 import { useVisualLoop } from './ui/visualLoop';
 
 export function App() {
@@ -38,6 +42,13 @@ export function App() {
 function MainScreen() {
   useKeyboard();
   useVisualLoop();
+  // Un link `#p=…` (al entrar o pegado en la misma pestaña) abre la preview del proyecto.
+  useEffect(() => {
+    void checkSharedLink();
+    const onHash = () => void checkSharedLink();
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
   const modal = useUi((s) => s.modal);
   return (
     <Device
@@ -64,6 +75,7 @@ function Modals() {
       {modal === 'export' && <ExportDialog />}
       {modal === 'projects' && <ProjectsDialog />}
       {modal === 'resample' && <ResampleDialog />}
+      {modal === 'share' && <ShareDialog />}
     </Suspense>
   );
 }

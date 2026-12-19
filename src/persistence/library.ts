@@ -237,6 +237,24 @@ function readProjectJson(text: string): Project {
   throw new ProjectFormatError('No es un proyecto de este programa.');
 }
 
+/** Guarda un proyecto que llegó por link como uno nuevo (nunca pisa el abierto) y lo abre. */
+export async function openSharedProject(p: Project): Promise<void> {
+  const copy: Project = { ...p, id: newId() };
+  await dbPut('projects', {
+    id: copy.id,
+    name: copy.name,
+    updatedAt: Date.now(),
+    data: copy,
+  } satisfies ProjectRecord);
+  await openProject(copy.id);
+}
+
+/** Proyecto guardado (el abierto, al día) para armar su link. */
+export async function projectForShare(id: string): Promise<Project> {
+  if (id === useProject.getState().project.id) return useProject.getState().project;
+  return migrateProject((await loadRecord(id)).data);
+}
+
 /**
  * Importa un `.seq01.json` o `.seq01.zip` como proyecto nuevo (con id propio, así
  * nunca pisa uno existente). Devuelve su id; no lo abre.

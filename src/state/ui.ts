@@ -3,6 +3,7 @@ import type { FxTarget } from './fxTarget';
 import type { GenerateParams } from '../sequencer/generate';
 import type { LiveFxState } from '../audio/live/liveFx';
 import type { ResampleBars, ResampleSource, ResampleStatus } from '../audio/resample';
+import type { SharedProject } from '../persistence/share';
 
 export type InputMode = 'pad' | 'keys' | 'step';
 export type SeqView = 'grid' | 'roll' | 'song' | 'mix';
@@ -70,6 +71,8 @@ type UiState = {
   /** Estado del resampleo y lo elegido en su panel. */
   resample: ResampleStatus;
   resampleOpts: { source: ResampleSource; bars: ResampleBars };
+  /** Proyecto que llegó por un link (`#p=…`), esperando que se confirme abrirlo. */
+  shared: SharedProject | null;
   setMode: (mode: InputMode) => void;
   selectGroup: (index: number) => void;
   selectSound: (index: number) => void;
@@ -97,9 +100,10 @@ type UiState = {
   setLiveFx: (states: LiveFxState[]) => void;
   setResample: (s: ResampleStatus) => void;
   setResampleOpts: (o: Partial<{ source: ResampleSource; bars: ResampleBars }>) => void;
+  setShared: (s: SharedProject | null) => void;
 };
 
-export type Modal = 'keymap' | 'settings' | 'export' | 'projects' | 'resample';
+export type Modal = 'keymap' | 'settings' | 'export' | 'projects' | 'resample' | 'share';
 
 const clampIndex = (i: number, n: number) => Math.min(n - 1, Math.max(0, i));
 
@@ -133,6 +137,7 @@ export const useUi = create<UiState>()((set) => ({
   liveFx: [],
   resample: { phase: 'idle', source: 'master', bars: 4, from: 0, to: 0, peaks: [] },
   resampleOpts: { source: 'master', bars: 4 },
+  shared: null,
   setMode: (mode) => set({ mode }),
   selectGroup: (index) =>
     set({
@@ -180,4 +185,5 @@ export const useUi = create<UiState>()((set) => ({
   setLiveFx: (liveFx) => set({ liveFx, lastInteraction: now() }),
   setResample: (resample) => set({ resample }),
   setResampleOpts: (o) => set((s) => ({ resampleOpts: { ...s.resampleOpts, ...o } })),
+  setShared: (shared) => set({ shared, modal: shared ? 'share' : null }),
 }));
