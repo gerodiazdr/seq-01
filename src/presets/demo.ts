@@ -1,7 +1,8 @@
 /**
  * Proyecto demo (124 BPM): escena 1 house (PUNCH + bajo FM + stabs de bell), escena 2
  * electro (BOOM + acid bass de SUBTRACT), escena 3 breakdown. Muestra probabilidad y
- * ratchets en los hats, polimetría (shaker de 12 pasos), una condición 1:2 y un fill con G.
+ * ratchets en los hats, polimetría (shaker de 12 pasos), una condición 1:2, un fill con G
+ * y ducking de los bajos con los kicks.
  */
 import {
   createEvent,
@@ -252,5 +253,8 @@ export function createDemoProject(): Project {
   send(2, 15, 35); // break pad
   send(3, 0, 0, 12); // acid bass
   send(4, 2, 30); // riser
+  // Ducking por disparos: el kick de PUNCH baja el bajo FM y el de BOOM, el acid.
+  p.groups[2]!.sounds[3]!.duck = { source: { group: 1, sound: 0 }, amount: -9, release: 180 };
+  p.groups[3]!.sounds[0]!.duck = { source: { group: 0, sound: 0 }, amount: -6, release: 140 };
   return p;
 }

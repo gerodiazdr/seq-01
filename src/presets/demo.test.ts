@@ -44,4 +44,16 @@ describe('demo', () => {
     expect(c.filter((e) => e.sound === 1).length).toBe(16);
     expect(c.every((e) => e.lengthTicks > 0)).toBe(true);
   });
+
+  it('los kicks hacen ducking de los bajos (PUNCH → bajo FM, BOOM → acid)', () => {
+    const p = createDemoProject();
+    expect(p.groups[2]!.sounds[3]!.duck).toEqual({
+      source: { group: 1, sound: 0 },
+      amount: -9,
+      release: 180,
+    });
+    expect(p.groups[3]!.sounds[0]!.duck?.source).toEqual({ group: 0, sound: 0 });
+    expect(p.groups[1]!.sounds[0]!.name).toContain('kick');
+    expect(p.groups[0]!.sounds[0]!.name).toContain('kick');
+  });
 });
