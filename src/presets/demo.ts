@@ -4,6 +4,7 @@
  */
 import {
   createEvent,
+  createPattern,
   type NoteEvent,
   type Pattern,
   type Project,
@@ -36,7 +37,7 @@ export function patternFrom(name: string, rows: Record<number, string>, bars = 1
         events.push(createEvent({ sound: Number(sound), tick: i * 24, ...mark }));
     });
   }
-  return { id: newId(), name, lengthTicks: bars * 384, events };
+  return { ...createPattern(name, bars), events };
 }
 
 // PUNCH (grupo B): 0 kick · 2 snare · 4 clap · 5 clap room · 6 closed hat · 7 open hat ·
@@ -102,9 +103,7 @@ function notesFrom(
   bars: number,
 ): Pattern {
   return {
-    id: newId(),
-    name,
-    lengthTicks: bars * 384,
+    ...createPattern(name, bars),
     events: notes.map(([step, note, len, velocity]) =>
       createEvent({ sound, tick: step * 24, note, lengthTicks: len * 24, velocity }),
     ),

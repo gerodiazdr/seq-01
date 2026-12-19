@@ -9,7 +9,9 @@ export const NORM: Readonly<Record<string, number>> = {
   snareBoom: 0.4613,
   snarePunch: 0.2789,
   clap: 1.6255,
-  hat: 4.5973,
+  hatClosed: 4.5973,
+  // Mismo hat con decay largo: suma más energía y necesita 3,25 dB menos.
+  hatOpen: 3.163,
   cymbal: 0.9583,
   tambourine: 0.6879,
   tom: 0.5087,

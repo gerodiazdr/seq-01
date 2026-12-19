@@ -13,7 +13,7 @@ export type KitSound = {
 
 export type Kit = { id: string; name: string; kind: 'drums' | 'fx'; sounds: KitSound[] };
 
-/** BOOM: estilo 808, redondo y largo. */
+/** BOOM: kit redondo y largo (kick sub, snare sub). */
 export const KIT_BOOM: Kit = {
   id: 'boom',
   name: 'BOOM',
@@ -35,7 +35,7 @@ export const KIT_BOOM: Kit = {
     { name: 'clap', model: 'clap', params: { tone: 1100, decay: 260, spread: 10 }, level: -5 },
     {
       name: 'closed hat',
-      model: 'hat',
+      model: 'hatClosed',
       params: { decay: 55, tone: 7000 },
       level: -11,
       pan: 8,
@@ -43,9 +43,9 @@ export const KIT_BOOM: Kit = {
     },
     {
       name: 'open hat',
-      model: 'hat',
+      model: 'hatOpen',
       params: { decay: 480, tone: 7000 },
-      level: -12,
+      level: -9,
       pan: 8,
       choke: 1,
     },
@@ -103,7 +103,7 @@ export const KIT_BOOM: Kit = {
   ],
 };
 
-/** PUNCH: estilo 909, seco y brillante. */
+/** PUNCH: kit seco y brillante (kick punch, snare punch). */
 export const KIT_PUNCH: Kit = {
   id: 'punch',
   name: 'PUNCH',
@@ -132,7 +132,7 @@ export const KIT_PUNCH: Kit = {
     { name: 'clap room', model: 'clap', params: { tone: 950, decay: 650, spread: 13 }, level: -7 },
     {
       name: 'closed hat',
-      model: 'hat',
+      model: 'hatClosed',
       params: { tune: 1.5, decay: 45, tone: 8000 },
       level: -11,
       pan: 6,
@@ -140,9 +140,9 @@ export const KIT_PUNCH: Kit = {
     },
     {
       name: 'open hat',
-      model: 'hat',
+      model: 'hatOpen',
       params: { tune: 1.5, decay: 380, tone: 8000 },
-      level: -12,
+      level: -9,
       pan: 6,
       choke: 1,
     },

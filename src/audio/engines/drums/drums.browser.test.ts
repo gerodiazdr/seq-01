@@ -41,8 +41,8 @@ describe('carácter de las recetas', () => {
   });
 
   it('hat cerrado corto, abierto largo, ambos agudos', async () => {
-    const closed = await renderDrums([{ model: 'hat', params: { decay: 60 } }]);
-    const open = await renderDrums([{ model: 'hat', params: { decay: 450 } }]);
+    const closed = await renderDrums([{ model: 'hatClosed', params: { decay: 60 } }]);
+    const open = await renderDrums([{ model: 'hatOpen', params: { decay: 450 } }]);
     expect(rms(closed, 0.1, 0.2)).toBeLessThan(1e-4);
     expect(rms(open, 0.1, 0.2)).toBeGreaterThan(1e-3);
     expect(zcrHz(open, 0.005, 0.1)).toBeGreaterThan(5000);

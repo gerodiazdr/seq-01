@@ -5,10 +5,10 @@ import { outputStage } from '../stages';
 import { semi, type DrumModel } from '../types';
 import { adEnv, sweep, velocityGain } from '../voice';
 
-/** Kick largo y redondo (estilo 808): seno con caída de pitch de ~50 ms y "boom" largo. */
+/** Kick sub: largo y redondo, seno con caída de pitch de ~50 ms y una cola grave larga. */
 export const kickBoom: DrumModel = {
   id: 'kickBoom',
-  label: 'kick boom',
+  label: 'kick sub',
   params: [
     param('tune', 35, 80, 49, 'Hz', EXP),
     param('decay', 100, 2500, 700, 'ms', EXP),
@@ -54,7 +54,7 @@ export const kickBoom: DrumModel = {
   },
 };
 
-/** Kick seco con barrido rápido y click (estilo 909). */
+/** Kick punch: seco, con barrido rápido y click. */
 export const kickPunch: DrumModel = {
   id: 'kickPunch',
   label: 'kick punch',

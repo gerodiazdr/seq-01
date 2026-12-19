@@ -50,19 +50,22 @@ const metalGraph = (
   decay: { ms: p.decay!, param: 'decay' },
 });
 
-/** Hi-hat (cerrado/abierto según el decay): metálico → bandpass 10 kHz → highpass `tone`. */
-export const hat: DrumModel = {
-  id: 'hat',
-  label: 'hat',
+/**
+ * Hi-hat: metálico → bandpass 10 kHz → highpass `tone`. Cerrado y abierto son la misma
+ * receta con otro decay por defecto (y el mismo choke group en los kits).
+ */
+const makeHat = (id: 'hatClosed' | 'hatOpen', label: string, decay: number): DrumModel => ({
+  id,
+  label,
   params: [
     tuneSemis(),
-    param('decay', 20, 1500, 60, 'ms', EXP),
+    param('decay', 20, 1500, decay, 'ms', EXP),
     param('tone', 3000, 12000, 7000, 'Hz', EXP),
   ],
   play(v, p, vel, semis) {
     const g = velocityGain(vel);
     const t = v.time;
-    const out = outputStage(v, norm('hat'));
+    const out = outputStage(v, norm(id));
     const env = v.gain(0);
     const end = adEnv(env.gain, t, g, 0.0005, p.decay! / 1000);
     const src = metallic(v, semi(p.tune! + semis), t, end);
@@ -71,7 +74,10 @@ export const hat: DrumModel = {
     src.connect(bp).connect(hp).connect(env).connect(out);
   },
   graph: (p) => metalGraph(p, semi(p.tune!), p.tone!, 16000),
-};
+});
+
+export const hatClosed = makeHat('hatClosed', 'hat closed', 60);
+export const hatOpen = makeHat('hatOpen', 'hat open', 450);
 
 /** Platillo, crash o ride: fuente metálica + ruido; el ride es más tonal, el crash más ruidoso. */
 export const cymbal: DrumModel = {

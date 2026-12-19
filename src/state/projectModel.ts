@@ -7,7 +7,7 @@ import { TICKS_PER_BAR } from '../audio/scheduler/timing';
 import { defaultFxParams } from '../audio/fx/defs';
 import { GROUP_IDS, groupColor } from '../ui/palette';
 
-export const PROJECT_SCHEMA_VERSION = 1;
+export const PROJECT_SCHEMA_VERSION = 2;
 export const GROUP_COUNT = 8;
 export const SOUNDS_PER_GROUP = 16;
 export const PATTERN_SLOTS = 16;
@@ -16,6 +16,68 @@ export const MAX_INSERTS = 3;
 export const MAX_PATTERN_BARS = 8;
 
 export type FxSlot = { type: string; bypass: boolean; params: Record<string, number> };
+
+/** Tira fija de cada sonido (spec §6.1). `filter` −1…+1: 0 = apagado, <0 lowpass, >0 highpass. */
+export type Strip = { filter: number; reso: number; drive: number };
+export const DEFAULT_STRIP: Readonly<Strip> = { filter: 0, reso: 10, drive: 0 };
+
+/** Sidechain por disparos (spec §6.3): `amount` en dB (0 a −24), `release` en ms (20–600). */
+export type Duck = { source: { group: number; sound: number }; amount: number; release: number };
+
+/** Condición de un paso: siempre, con o sin fill, primera vuelta, o A:B (vuelta A de cada B). */
+export const CONDITIONS = [
+  'always',
+  'fill',
+  'notFill',
+  'first',
+  'notFirst',
+  '1:2',
+  '2:2',
+  '1:3',
+  '2:3',
+  '3:3',
+  '1:4',
+  '2:4',
+  '3:4',
+  '4:4',
+] as const;
+export type Condition = (typeof CONDITIONS)[number];
+
+export const RATES = ['1/4', '1/8', '1/8T', '1/16', '1/16T', '1/32', '1/32T'] as const;
+export type Rate = (typeof RATES)[number];
+
+export const SCALES = [
+  'off',
+  'major',
+  'minor',
+  'dorian',
+  'phrygian',
+  'mixolydian',
+  'pentMajor',
+  'pentMinor',
+  'blues',
+] as const;
+export type ScaleId = (typeof SCALES)[number];
+export const ARP_MODES = ['off', 'up', 'down', 'upDown', 'random', 'asPlayed'] as const;
+export type ArpMode = (typeof ARP_MODES)[number];
+
+/** Escala, acordes y arpegiador del modo KEYS (se guardan con el proyecto). */
+export type KeysSettings = {
+  scale: ScaleId;
+  /** Tónica, 0–11 (C…B). */
+  root: number;
+  chord: 'off' | 'triad' | 'seventh';
+  arp: { mode: ArpMode; rate: Rate; octaves: 1 | 2 | 3; gate: number; latch: boolean };
+};
+
+export function defaultKeys(): KeysSettings {
+  return {
+    scale: 'off',
+    root: 0,
+    chord: 'off',
+    arp: { mode: 'off', rate: '1/16', octaves: 1, gate: 50, latch: false },
+  };
+}
 
 export type EngineRef =
   | { type: 'empty' }
@@ -39,7 +101,9 @@ export type Sound = {
   /** Envíos a los buses A (reverb) y B (delay), 0–100 %. */
   sendA: number;
   sendB: number;
+  strip: Strip;
   inserts: FxSlot[];
+  duck: Duck | null;
   /** Nota MIDI en la que suena sin transponer (modo KEYS). */
   rootNote: number;
 };
@@ -57,9 +121,17 @@ export type NoteEvent = {
   /** 0–100. */
   probability: number;
   ratchet: 1 | 2 | 3 | 4;
+  cond: Condition;
 };
 
-export type Pattern = { id: string; name: string; lengthTicks: number; events: NoteEvent[] };
+export type Pattern = {
+  id: string;
+  name: string;
+  lengthTicks: number;
+  events: NoteEvent[];
+  /** Largo propio de cada sonido en pasos de 1/16 (1–128); null = el del pattern (polimetría). */
+  soundLength: (number | null)[];
+};
 
 export type Group = {
   id: string;
@@ -72,6 +144,7 @@ export type Group = {
   sounds: Sound[];
   patterns: (Pattern | null)[];
   inserts: FxSlot[];
+  duck: Duck | null;
 };
 
 export type Scene = { id: string; name: string; patternByGroup: (number | null)[] };
@@ -86,6 +159,7 @@ export type Project = {
   scenes: Scene[];
   song: { sceneId: string; repeats: number }[];
   master: { level: number; inserts: FxSlot[]; sendA: FxSlot; sendB: FxSlot; ceiling?: number };
+  keys: KeysSettings;
   /** Slot de pattern (0–15) que toca cada grupo, o null si el grupo está en silencio (D-053). */
   currentPatterns: (number | null)[];
 };
@@ -113,7 +187,9 @@ export function createSound(partial: Partial<Omit<Sound, 'id'>> = {}): Sound {
     chokeGroup: null,
     sendA: 0,
     sendB: 0,
+    strip: { ...DEFAULT_STRIP },
     inserts: [],
+    duck: null,
     rootNote: 60,
     ...partial,
   };
@@ -134,6 +210,7 @@ export function createGroup(index: number, name = '', sounds: Sound[] = []): Gro
     sounds: full,
     patterns: Array.from({ length: PATTERN_SLOTS }, () => null),
     inserts: [],
+    duck: null,
   };
 }
 
@@ -155,12 +232,19 @@ export function createProject(name = 'sin título', groups: Group[] = []): Proje
       sendB: defaultSend('delay'),
       ceiling: -1,
     },
+    keys: defaultKeys(),
     currentPatterns: Array.from({ length: GROUP_COUNT }, () => null),
   };
 }
 
 export function createPattern(name = 'pattern', bars = 1): Pattern {
-  return { id: newId(), name, lengthTicks: bars * TICKS_PER_BAR, events: [] };
+  return {
+    id: newId(),
+    name,
+    lengthTicks: bars * TICKS_PER_BAR,
+    events: [],
+    soundLength: Array.from({ length: SOUNDS_PER_GROUP }, () => null),
+  };
 }
 
 export function createEvent(
@@ -173,6 +257,7 @@ export function createEvent(
     velocity: 100,
     probability: 100,
     ratchet: 1,
+    cond: 'always',
     ...partial,
   };
 }

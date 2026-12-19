@@ -59,10 +59,10 @@ function snareBody(
   }
 }
 
-/** Snare estilo 808: dos triángulos (~180/330 Hz) + ruido por highpass. */
+/** Snare sub: dos triángulos (~180/330 Hz) + ruido por highpass. */
 export const snareBoom: DrumModel = {
   id: 'snareBoom',
-  label: 'snare boom',
+  label: 'snare sub',
   params: snareParams(180, 45, 60, 140),
   play(v, p, vel, semis) {
     const g = velocityGain(vel);
@@ -82,7 +82,7 @@ export const snareBoom: DrumModel = {
   graph: (p) => snareGraph(p, 0.08, 0.22),
 };
 
-/** Snare estilo 909: más brillante, con caída de pitch y ruido más largo y presente. */
+/** Snare punch: más brillante, con caída de pitch y ruido más largo y presente. */
 export const snarePunch: DrumModel = {
   id: 'snarePunch',
   label: 'snare punch',

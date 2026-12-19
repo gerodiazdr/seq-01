@@ -11,7 +11,7 @@ import {
   zap,
 } from './models/fx';
 import { kickBoom, kickPunch } from './models/kicks';
-import { cymbal, hat, tambourine } from './models/metal';
+import { cymbal, hatClosed, hatOpen, tambourine } from './models/metal';
 import { clave, cowbell, rim, shaker } from './models/perc';
 import { clap, snareBoom, snarePunch } from './models/snares';
 import { conga, tom } from './models/toms';
@@ -23,7 +23,8 @@ export const DRUM_MODELS = {
   snareBoom,
   snarePunch,
   clap,
-  hat,
+  hatClosed,
+  hatOpen,
   cymbal,
   tambourine,
   tom,
