@@ -106,6 +106,11 @@ class Strip {
     this.chain.apply(slots, c);
   }
 
+  /** Salida post-fader (sin los envíos): de acá graba el resampleo de un grupo. */
+  get output(): AudioNode {
+    return this.panner;
+  }
+
   /** Medidor post-fader: se crea recién cuando la vista MIX lo pide. */
   meter(): AnalyserNode {
     if (!this.analyser) {
@@ -236,6 +241,11 @@ export class Mixer {
         ? this.groups[dest.group]
         : this.sounds.get(`${dest.group}:${dest.sound}`);
     return strip?.meter() ?? null;
+  }
+
+  /** Salida del bus de un grupo, sin envíos (resampleo). */
+  groupOutput(group: number): AudioNode | null {
+    return this.groups[group]?.output ?? null;
   }
 
   releaseMeters(): void {

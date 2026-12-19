@@ -23,6 +23,8 @@ import { createClock } from './scheduler/clock';
 import { TICKS_PER_BAR } from './scheduler/timing';
 import { LOOKAHEAD, Transport } from './scheduler/transport';
 import { VisualQueue } from './scheduler/visualQueue';
+import { LiveFx } from './live/liveFx';
+import { Resampler } from './resample';
 
 export type Runtime = {
   ctx: AudioContext;
@@ -38,6 +40,9 @@ export type Runtime = {
   song: SongConductor;
   noteRepeat: NoteRepeat;
   arp: Arpeggiator;
+  /** FX en vivo de la mano derecha (spec §6.4). */
+  live: LiveFx;
+  resampler: Resampler;
   visual: VisualQueue;
   dispose: () => void;
 };
@@ -78,7 +83,8 @@ export async function bootAudio(): Promise<boolean> {
   if (ctx.state !== 'running') return false;
   rt.synthsReady = await loadSynthWorklet(ctx);
   rt.mixer.setContext({ worklets: rt.synthsReady });
-  if (!rt.synthsReady) warnDev('no se pudo cargar el AudioWorklet de los sintes');
+  if (rt.synthsReady) rt.live.attach();
+  else warnDev('no se pudo cargar el AudioWorklet de los sintes');
   return true;
 }
 
@@ -197,6 +203,23 @@ function createRuntime(): Runtime {
     onFreeRunning: (running) => setFree('arp', running),
   });
 
+  const live = new LiveFx({
+    ctx,
+    engine,
+    mixer,
+    transport,
+    bpm: () => useProject.getState().project.bpm,
+    onChange: (states) => useUi.getState().setLiveFx(states),
+  });
+  const resampler = new Resampler({
+    ctx,
+    engine,
+    mixer,
+    transport,
+    bpm: () => useProject.getState().project.bpm,
+    onStatus: (s) => useUi.getState().setResample(s),
+  });
+
   // Orden: la song antes que el secuenciador (le pide el cambio de escena de esta ventana) y
   // el secuenciador antes que el note repeat (lo grabado en esta ventana no se duplica).
   transport.addListener(song);
@@ -277,6 +300,8 @@ function createRuntime(): Runtime {
     song,
     noteRepeat,
     arp,
+    live,
+    resampler,
     visual,
     dispose() {
       unsubscribe();
@@ -287,6 +312,8 @@ function createRuntime(): Runtime {
       window.removeEventListener('pointerdown', resume, true);
       window.removeEventListener('keydown', resume, true);
       transport.stop();
+      resampler.cancel();
+      live.dispose();
       noteRepeat.releaseAll();
       clock.dispose();
       metronome.dispose();

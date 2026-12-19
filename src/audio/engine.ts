@@ -18,11 +18,13 @@ export type Engine = {
   readonly returns: GainNode;
   /**
    * Punto de los FX en vivo (spec §6.4): suma de grupos + retornos → perform → inserts del
-   * master. Por ahora `input` va directo a `output`; la Fase 7 pone el worklet en el medio.
+   * master. Sin el worklet (offline, o sin AudioWorklet) `input` va directo a `output`.
    */
   readonly perform: { readonly input: GainNode; readonly output: GainNode };
-  /** Entrada del metrónomo: después del nivel e inserts del master, antes del limiter (D-026). */
+  /** Entrada del metrónomo: después del limiter, fuera de la mezcla (D-026, D-153). */
   readonly clickInput: GainNode;
+  /** Salida del master sin el metrónomo (después del limiter): la graba el resampleo. */
+  readonly master: AudioNode;
   /** Analizadores del master; `null` si se creó sin medidores (render offline). */
   readonly meters: MasterMeters | null;
   setMasterLevel: (gain: number) => void;
@@ -47,8 +49,9 @@ export const LIMITER_CEILING_DB = -1;
  * contexto global, así el mismo grafo sirve para exportar WAV (punto de falla 10).
  *
  * input (suma de grupos) ─┐
- * returns (sends A/B) ─────┴→ perform (FX en vivo) → inserts del master → level → limiter → output
- * clickInput ─────────────────────────────────────────────────────────────────↗   ↘ medidores
+ * returns (sends A/B) ─────┴→ perform (FX en vivo) → inserts del master → level → limiter ─→ output
+ *                                                        medidores y resampleo (master) ↙      ↗
+ * clickInput ───────────────────────────────────────────────────────────────────────────────┘
  */
 export function createEngine(ctx: BaseAudioContext, opts: EngineOptions = {}): Engine {
   const input = ctx.createGain();
@@ -76,7 +79,8 @@ export function createEngine(ctx: BaseAudioContext, opts: EngineOptions = {}): E
   performIn.connect(performOut);
   performOut.connect(inserts.input);
   inserts.output.connect(level).connect(limiter);
-  clickInput.connect(limiter);
+  // El metrónomo entra después del limiter: no lo graban los medidores ni el resampleo (D-153).
+  clickInput.connect(output);
   limiter.connect(output).connect(opts.destination ?? ctx.destination);
 
   let meters: MasterMeters | null = null;
@@ -102,6 +106,7 @@ export function createEngine(ctx: BaseAudioContext, opts: EngineOptions = {}): E
     returns,
     perform: { input: performIn, output: performOut },
     clickInput,
+    master: limiter,
     meters,
     setMasterLevel: (gain) => smoothSet(level.gain, gain, ctx),
     setMasterInserts: (slots, c) => inserts.apply(slots, c),

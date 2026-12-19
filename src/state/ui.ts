@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import type { FxTarget } from './fxTarget';
 import type { GenerateParams } from '../sequencer/generate';
+import type { LiveFxState } from '../audio/live/liveFx';
+import type { ResampleBars, ResampleSource, ResampleStatus } from '../audio/resample';
 
 export type InputMode = 'pad' | 'keys' | 'step';
 export type SeqView = 'grid' | 'roll' | 'song' | 'mix';
@@ -63,6 +65,11 @@ type UiState = {
   chopConfirm: number | null;
   /** Aviso que el display muestra unos segundos (por ejemplo, un archivo que no se pudo leer). */
   notice: { title: string; body: string; at: number } | null;
+  /** FX en vivo prendidos o por entrar (el display y los pads los muestran). */
+  liveFx: LiveFxState[];
+  /** Estado del resampleo y lo elegido en su panel. */
+  resample: ResampleStatus;
+  resampleOpts: { source: ResampleSource; bars: ResampleBars };
   setMode: (mode: InputMode) => void;
   selectGroup: (index: number) => void;
   selectSound: (index: number) => void;
@@ -87,9 +94,12 @@ type UiState = {
   setKeysPage: (on: boolean) => void;
   setChopParam: (id: string, value: number) => void;
   setChopConfirm: (t: number | null) => void;
+  setLiveFx: (states: LiveFxState[]) => void;
+  setResample: (s: ResampleStatus) => void;
+  setResampleOpts: (o: Partial<{ source: ResampleSource; bars: ResampleBars }>) => void;
 };
 
-export type Modal = 'keymap' | 'settings' | 'export' | 'projects';
+export type Modal = 'keymap' | 'settings' | 'export' | 'projects' | 'resample';
 
 const clampIndex = (i: number, n: number) => Math.min(n - 1, Math.max(0, i));
 
@@ -120,6 +130,9 @@ export const useUi = create<UiState>()((set) => ({
   keysPage: false,
   chop: { slices: 1, mode: 0, sens: 50, dest: 0 },
   chopConfirm: null,
+  liveFx: [],
+  resample: { phase: 'idle', source: 'master', bars: 4, from: 0, to: 0, peaks: [] },
+  resampleOpts: { source: 'master', bars: 4 },
   setMode: (mode) => set({ mode }),
   selectGroup: (index) =>
     set({
@@ -164,4 +177,7 @@ export const useUi = create<UiState>()((set) => ({
       lastInteraction: now(),
     })),
   setChopConfirm: (chopConfirm) => set({ chopConfirm }),
+  setLiveFx: (liveFx) => set({ liveFx, lastInteraction: now() }),
+  setResample: (resample) => set({ resample }),
+  setResampleOpts: (o) => set((s) => ({ resampleOpts: { ...s.resampleOpts, ...o } })),
 }));
