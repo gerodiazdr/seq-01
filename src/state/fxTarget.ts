@@ -1,7 +1,7 @@
 /**
  * Capa FX de los encoders (spec §6.5): qué parte de la cadena editan. Cada alcance
- * tiene sus páginas: sonido (TIRA, INS 1–3), grupo (INS 1–3) y master (INS 1–3,
- * SEND A, SEND B, LIMITER). La pestaña FX del browser elige las mismas páginas.
+ * tiene sus páginas: sonido (TIRA, DUCK, INS 1–3), grupo (DUCK, INS 1–3) y master
+ * (INS 1–3, SEND A, SEND B, LIMITER). La pestaña FX del browser elige las mismas páginas.
  */
 import type { Draft } from 'immer';
 import {
@@ -13,8 +13,16 @@ import {
   type FxType,
 } from '../audio/fx/defs';
 import type { ParamSpec } from '../audio/params';
+import { GROUP_IDS } from '../ui/palette';
 import { update, useProject } from './project';
-import { EMPTY_FX, type FxSlot, type Project } from './projectModel';
+import {
+  EMPTY_FX,
+  GROUP_COUNT,
+  SOUNDS_PER_GROUP,
+  type Duck,
+  type FxSlot,
+  type Project,
+} from './projectModel';
 import { currentSelection } from './selection';
 import { readParam, TIRA_PARAMS, writeParam } from './soundParams';
 import { useUi } from './ui';
@@ -22,6 +30,8 @@ import { useUi } from './ui';
 export type FxTarget =
   | { scope: 'sound' | 'group' | 'master'; slot: number }
   | { scope: 'strip' }
+  /** Ducking del sonido elegido o de su grupo (spec §6.3). */
+  | { scope: 'duck'; of: 'sound' | 'group' }
   | { scope: 'sendA' }
   | { scope: 'sendB' }
   | { scope: 'groupMix' }
@@ -41,24 +51,27 @@ const ins = (scope: FxScope): FxTarget[] => [0, 1, 2].map((slot) => ({ scope, sl
 
 /** Páginas de la capa FX de cada alcance, en orden. */
 export function fxPages(scope: FxScope): FxTarget[] {
-  if (scope === 'sound') return [{ scope: 'strip' }, ...ins('sound')];
-  if (scope === 'group') return ins('group');
+  if (scope === 'sound')
+    return [{ scope: 'strip' }, { scope: 'duck', of: 'sound' }, ...ins('sound')];
+  if (scope === 'group') return [{ scope: 'duck', of: 'group' }, ...ins('group')];
   return [...ins('master'), { scope: 'sendA' }, { scope: 'sendB' }, { scope: 'masterMix' }];
 }
 
 /** A qué alcance pertenece una página (el nivel del grupo, de la pestaña FX, va con el grupo). */
 export function scopeOf(t: FxTarget): FxScope {
   if ('slot' in t) return t.scope;
+  if (t.scope === 'duck') return t.of;
   if (t.scope === 'strip') return 'sound';
   if (t.scope === 'groupMix') return 'group';
   return 'master';
 }
 
-/** Nombre corto de la página: TIRA, INS 2, SEND A, LIMITER… */
+/** Nombre corto de la página: TIRA, DUCK, INS 2, SEND A, LIMITER… */
 export function pageLabel(t: FxTarget): string {
   if ('slot' in t) return `INS ${t.slot + 1}`;
   return {
     strip: 'TIRA',
+    duck: 'DUCK',
     sendA: 'SEND A',
     sendB: 'SEND B',
     groupMix: 'NIVEL',
@@ -67,7 +80,164 @@ export function pageLabel(t: FxTarget): string {
 }
 
 export function targetKey(t: FxTarget): string {
-  return 'slot' in t ? `${t.scope}:${t.slot}` : t.scope;
+  if ('slot' in t) return `${t.scope}:${t.slot}`;
+  return t.scope === 'duck' ? `duck:${t.of}` : t.scope;
+}
+
+// ── Ducking ──────────────────────────────────────────────────────────────────
+
+export const DUCK_DEFAULTS = { amount: -8, release: 160 } as const;
+
+const isKick = (p: Project, g: number, s: number) => {
+  const e = p.groups[g]?.sounds[s]?.engine;
+  return e?.type === 'drum' && e.model.startsWith('kick');
+};
+
+/**
+ * Fuente de un ducking nuevo: el primer kick del proyecto que no sea el destino (para un
+ * grupo, uno de otro grupo: si no, el kick se bajaría a sí mismo), mejor si está sonando.
+ */
+export function defaultDuckSource(
+  p: Project,
+  gi: number,
+  si: number | null,
+): { group: number; sound: number } {
+  const all: { group: number; sound: number }[] = [];
+  for (let g = 0; g < GROUP_COUNT; g++)
+    for (let s = 0; s < SOUNDS_PER_GROUP; s++)
+      if (isKick(p, g, s)) all.push({ group: g, sound: s });
+  const own = (k: { group: number; sound: number }) =>
+    si === null ? k.group === gi : k.group === gi && k.sound === si;
+  // Mejor uno que esté sonando (el grupo tiene un pattern puesto).
+  const playing = (k: { group: number }) => p.currentPatterns[k.group] != null;
+  return (
+    all.find((k) => !own(k) && playing(k)) ??
+    all.find((k) => !own(k)) ??
+    all[0] ?? { group: gi === 0 ? 1 : 0, sound: 0 }
+  );
+}
+
+/** El ducking de un destino (sonido elegido o su grupo). */
+export function duckOf(p: Project, gi: number, si: number, of: 'sound' | 'group'): Duck | null {
+  return (of === 'sound' ? p.groups[gi]?.sounds[si]?.duck : p.groups[gi]?.duck) ?? null;
+}
+
+/** Nombre de la fuente: `A 01 kick boom`. */
+export function duckSourceLabel(p: Project, src: { group: number; sound: number }): string {
+  const name = p.groups[src.group]?.sounds[src.sound]?.name || 'vacío';
+  return `${GROUP_IDS[src.group] ?? '?'} ${String(src.sound + 1).padStart(2, '0')} ${name}`;
+}
+
+function duckParams(p: Project, gi: number, si: number, of: 'sound' | 'group'): ParamSpec[] {
+  const src = duckOf(p, gi, si, of)?.source ?? defaultDuckSource(p, gi, of === 'sound' ? si : null);
+  const page = 'DUCK';
+  const base = { curve: 'lin', unit: '', page } as const;
+  return [
+    {
+      ...base,
+      id: 'on',
+      label: 'duck',
+      min: 0,
+      max: 1,
+      default: 0,
+      step: 1,
+      options: ['off', 'on'],
+    },
+    {
+      ...base,
+      id: 'group',
+      label: 'group',
+      min: 0,
+      max: GROUP_COUNT - 1,
+      default: 0,
+      step: 1,
+      options: GROUP_IDS,
+    },
+    {
+      ...base,
+      id: 'sound',
+      label: 'sound',
+      min: 0,
+      max: SOUNDS_PER_GROUP - 1,
+      default: 0,
+      step: 1,
+      format: (v) => {
+        const name = p.groups[src.group]?.sounds[Math.round(v)]?.name || 'vacío';
+        return `${Math.round(v) + 1} ${name.slice(0, 9)}`;
+      },
+    },
+    {
+      ...base,
+      id: 'amount',
+      label: 'amount',
+      min: -24,
+      max: 0,
+      default: DUCK_DEFAULTS.amount,
+      unit: 'dB',
+    },
+    {
+      ...base,
+      id: 'release',
+      label: 'release',
+      min: 20,
+      max: 600,
+      default: DUCK_DEFAULTS.release,
+      curve: 'exp',
+      unit: 'ms',
+    },
+  ];
+}
+
+function readDuckParam(p: Project, gi: number, si: number, of: 'sound' | 'group', id: string) {
+  const duck = duckOf(p, gi, si, of);
+  const src = duck?.source ?? defaultDuckSource(p, gi, of === 'sound' ? si : null);
+  switch (id) {
+    case 'on':
+      return duck ? 1 : 0;
+    case 'group':
+      return src.group;
+    case 'sound':
+      return src.sound;
+    case 'amount':
+      return duck?.amount ?? DUCK_DEFAULTS.amount;
+    case 'release':
+      return duck?.release ?? DUCK_DEFAULTS.release;
+    default:
+      return 0;
+  }
+}
+
+/** Lo último que tuvo un ducking apagado: al prenderlo de nuevo vuelve igual (no se guarda). */
+const lastDuck = new Map<string, Duck>();
+
+function writeDuckParam(
+  d: Draft<Project>,
+  gi: number,
+  si: number,
+  of: 'sound' | 'group',
+  id: string,
+  value: number,
+): void {
+  const owner = of === 'sound' ? d.groups[gi]?.sounds[si] : d.groups[gi];
+  if (!owner) return;
+  const key = `${of}:${owner.id}`;
+  if (id === 'on' && value < 0.5) {
+    if (owner.duck) lastDuck.set(key, { ...owner.duck, source: { ...owner.duck.source } });
+    owner.duck = null;
+    return;
+  }
+  // Cualquier otro encoder prende el ducking (con la fuente por defecto o la última).
+  owner.duck ??= lastDuck.get(key) ?? {
+    source: defaultDuckSource(d as Project, gi, of === 'sound' ? si : null),
+    amount: DUCK_DEFAULTS.amount,
+    release: DUCK_DEFAULTS.release,
+  };
+  const duck = owner.duck;
+  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+  if (id === 'group') duck.source.group = clamp(Math.round(value), 0, GROUP_COUNT - 1);
+  else if (id === 'sound') duck.source.sound = clamp(Math.round(value), 0, SOUNDS_PER_GROUP - 1);
+  else if (id === 'amount') duck.amount = clamp(Math.round(value * 10) / 10, -24, 0);
+  else if (id === 'release') duck.release = clamp(Math.round(value), 20, 600);
 }
 
 export function targetSlot(p: Project, gi: number, si: number, t: FxTarget): FxSlot | undefined {
@@ -110,6 +280,7 @@ const mixParam = (
 /** Parámetros de un objetivo: fx y bypass (en inserts) y el schema del efecto. */
 export function targetParams(p: Project, gi: number, si: number, t: FxTarget): ParamSpec[] {
   if (t.scope === 'strip') return [...TIRA_PARAMS];
+  if (t.scope === 'duck') return duckParams(p, gi, si, t.of);
   if (t.scope === 'groupMix') {
     return [
       mixParam('level', 'level', -60, 6, 0, 'dB', 'GRUPO'),
@@ -171,6 +342,7 @@ export function readTargetParam(
     const spec = TIRA_PARAMS.find((x) => x.id === id);
     return sound && spec ? readParam(sound, spec) : 0;
   }
+  if (t.scope === 'duck') return readDuckParam(p, gi, si, t.of, id);
   if (t.scope === 'groupMix')
     return id === 'pan' ? (p.groups[gi]?.pan ?? 0) : (p.groups[gi]?.level ?? 0);
   if (t.scope === 'masterMix') return id === 'ceiling' ? (p.master.ceiling ?? -1) : p.master.level;
@@ -206,6 +378,10 @@ export function writeTargetParam(t: FxTarget, id: string, value: number): void {
       const sound = d.groups[gi]?.sounds[si];
       const spec = TIRA_PARAMS.find((x) => x.id === id);
       if (sound && spec) writeParam(sound, spec, value);
+      return;
+    }
+    if (t.scope === 'duck') {
+      writeDuckParam(d, gi, si, t.of, id, value);
       return;
     }
     if (t.scope === 'groupMix') {

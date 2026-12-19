@@ -36,6 +36,10 @@ import { engineLabel } from './engineLabel';
 import { chordName } from '../../sequencer/chords';
 import { FX_DEFS, isFxType, resolveFxParams } from '../../audio/fx/defs';
 import {
+  defaultDuckSource,
+  DUCK_DEFAULTS,
+  duckOf,
+  duckSourceLabel,
   readTargetParam,
   slotSummary,
   targetKey,
@@ -43,6 +47,9 @@ import {
   targetSlot,
   type FxTarget,
 } from '../../state/fxTarget';
+import { audibleTime, readClock } from '../../audio/clock';
+import { onPlayhead } from '../playhead';
+import { PPQ, TICKS_PER_16TH, TICKS_PER_BAR } from '../../audio/scheduler/timing';
 import type { Project } from '../../state/projectModel';
 import { drawFx, type ChainRow, type FxGraph, type FxInfo } from './fxDraw';
 import { drawSong, type SongInfo } from './songDraw';
@@ -53,7 +60,6 @@ import { CONDITION_OPTIONS } from '../../sequencer/conditions';
 import { NOTE_NAMES, playScale, SCALE_LABEL, scalePitchClasses } from '../../sequencer/scales';
 import { drawPatternSummary, patternCells, type PatternSummary } from './patternDraw';
 import { songLengthTicks, songTimeline } from '../../sequencer/song';
-import { PPQ } from '../../audio/scheduler/timing';
 
 let scopeBuf: Float32Array<ArrayBuffer> | null = null;
 
@@ -401,6 +407,15 @@ function fxChain(p: Project, gi: number, si: number, t: FxTarget): ChainRow[] {
   // Grupo y master ocupan una fila cada uno: el slot elegido o el resumen de la cadena.
   const summary = (scope: 'group' | 'master', mix: 'groupMix' | 'masterMix', section: string) => {
     if (t.scope === scope) return slotRow(section, scope, t.slot);
+    if (scope === 'group' && t.scope === 'duck' && t.of === 'group') {
+      const d = group.duck;
+      return row(
+        section,
+        d ? `duck ← ${duckSourceLabel(p, d.source)} · ${plain(d.amount, 0)}` : 'duck · sin ducking',
+        d ? 'on' : 'empty',
+        true,
+      );
+    }
     const types = typesOf(scope === 'group' ? group.inserts : p.master.inserts);
     const tail =
       scope === 'master'
@@ -431,11 +446,18 @@ function fxChain(p: Project, gi: number, si: number, t: FxTarget): ChainRow[] {
       : t.scope === 'sendA'
         ? `A reverb · ${Math.round(sound.sendA)}`
         : `A ${Math.round(sound.sendA)} · B ${Math.round(sound.sendB)}`;
+  const duck = sound.duck;
   return [
     row('TIRA', tira || 'plana', tira ? 'on' : 'empty', t.scope === 'strip'),
     slotRow('SONIDO', 'sound', 0),
     slotRow('', 'sound', 1),
     slotRow('', 'sound', 2),
+    row(
+      'DUCK',
+      duck ? `← ${duckSourceLabel(p, duck.source)} · ${plain(duck.amount, 0)}` : 'sin ducking',
+      duck ? 'on' : 'empty',
+      t.scope === 'duck' && t.of === 'sound',
+    ),
     row(
       'SENDS',
       sendText,
@@ -458,6 +480,22 @@ function fxGraph(p: Project, gi: number, si: number, t: FxTarget): FxGraph {
       pan: sound.pan,
       level: sound.level,
     };
+  if (t.scope === 'duck') {
+    const duck = duckOf(p, gi, si, t.of);
+    const src = duck?.source ?? defaultDuckSource(p, gi, t.of === 'sound' ? si : null);
+    return {
+      kind: 'duck',
+      on: !!duck,
+      amount: duck?.amount ?? DUCK_DEFAULTS.amount,
+      release: duck?.release ?? DUCK_DEFAULTS.release,
+      hits: sourceHits(p, src).map((tick) => tick / TICKS_PER_BAR),
+      bar: ((TICKS_PER_BAR / PPQ) * 60) / p.bpm,
+      source: duckSourceLabel(p, src),
+      sourceColor: p.groups[src.group]?.color ?? color.displayInk2,
+      live: liveDuckDb(t.of, gi, si),
+      cursor: playTick === null ? null : (playTick % TICKS_PER_BAR) / TICKS_PER_BAR,
+    };
+  }
   if (t.scope === 'groupMix')
     return { kind: 'groupMix', level: p.groups[gi]!.level, pan: p.groups[gi]!.pan };
   if (t.scope === 'masterMix')
@@ -474,6 +512,38 @@ function fxGraph(p: Project, gi: number, si: number, t: FxTarget): FxGraph {
   const params = resolveFxParams(FX_DEFS[slot.type], slot.params);
   return { kind: 'fx', type: slot.type, params, bypass: slot.bypass, bpm };
 }
+
+/** Golpes de la fuente de un ducking en el primer compás de su pattern actual (ticks). */
+function sourceHits(p: Project, src: { group: number; sound: number }): number[] {
+  const slot = p.currentPatterns[src.group];
+  const pattern = slot === null || slot === undefined ? null : p.groups[src.group]?.patterns[slot];
+  if (!pattern) return [];
+  const own = pattern.soundLength[src.sound];
+  const row = own ? own * TICKS_PER_16TH : pattern.lengthTicks;
+  const base = pattern.events.filter((e) => e.sound === src.sound && e.tick < row);
+  const out: number[] = [];
+  // Una fila más corta que el compás se repite adentro (polimetría).
+  for (let k = 0; k * row < TICKS_PER_BAR; k++)
+    for (const e of base) if (k * row + e.tick < TICKS_PER_BAR) out.push(k * row + e.tick);
+  return out.sort((a, b) => a - b);
+}
+
+/** Reducción del ducking que se escucha ahora, en dB (null con el transporte parado). */
+function liveDuckDb(of: 'sound' | 'group', gi: number, si: number): number | null {
+  const rt = getRuntime();
+  if (!rt || !useTransport.getState().playing) return null;
+  const env = rt.mixer.duckEnvelope(
+    of === 'sound' ? { kind: 'sound', group: gi, sound: si } : { kind: 'group', group: gi },
+  );
+  if (!env) return null;
+  return 20 * Math.log10(env.valueAt(audibleTime(readClock(rt.ctx))));
+}
+
+// Paso que suena en el grupo visible (para el cursor del ducking).
+let playTick: number | null = null;
+onPlayhead((tick) => {
+  playTick = tick;
+});
 
 function fxInfo(t: FxTarget): FxInfo {
   const p = useProject.getState().project;
@@ -495,6 +565,8 @@ function fxTargetLabel(t: FxTarget): string {
   switch (t.scope) {
     case 'strip':
       return 'tira';
+    case 'duck':
+      return t.of === 'sound' ? 'ducking' : 'grupo · ducking';
     case 'sound':
       return `insert ${t.slot + 1}`;
     case 'group':
@@ -514,6 +586,10 @@ function fxTargetLabel(t: FxTarget): string {
 
 function fxHeaderInfo(p: Project, gi: number, si: number, t: FxTarget): string {
   if (t.scope === 'strip') return 'filtro · drive · envíos · pan · nivel';
+  if (t.scope === 'duck') {
+    const duck = duckOf(p, gi, si, t.of);
+    return duck ? `baja con ${duckSourceLabel(p, duck.source)}` : 'sidechain por disparos';
+  }
   if (t.scope === 'sendA') return 'reverb · bus compartido';
   if (t.scope === 'sendB') return 'delay · bus compartido';
   if (t.scope === 'groupMix') return 'nivel y pan del bus del grupo';

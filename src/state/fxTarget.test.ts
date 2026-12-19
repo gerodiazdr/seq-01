@@ -3,6 +3,7 @@ import { FX_TYPES } from '../audio/fx/defs';
 import { createDefaultProject } from '../presets/defaultProject';
 import {
   cycleFxScope,
+  defaultDuckSource,
   fxPages,
   pageLabel,
   readTargetParam,
@@ -92,8 +93,8 @@ describe('objetivos de la pestaña FX', () => {
 
   it('capa FX: páginas por alcance, ` y ⇧` y ← →', () => {
     useUi.getState().setFxTarget(null);
-    expect(fxPages('sound').map(pageLabel)).toEqual(['TIRA', 'INS 1', 'INS 2', 'INS 3']);
-    expect(fxPages('group').map(pageLabel)).toEqual(['INS 1', 'INS 2', 'INS 3']);
+    expect(fxPages('sound').map(pageLabel)).toEqual(['TIRA', 'DUCK', 'INS 1', 'INS 2', 'INS 3']);
+    expect(fxPages('group').map(pageLabel)).toEqual(['DUCK', 'INS 1', 'INS 2', 'INS 3']);
     expect(fxPages('master').map(pageLabel)).toEqual([
       'INS 1',
       'INS 2',
@@ -105,6 +106,8 @@ describe('objetivos de la pestaña FX', () => {
     const cur = () => useUi.getState().fxTarget;
     toggleFxLayer();
     expect(cur()).toEqual({ scope: 'strip' });
+    stepFxPage(1);
+    expect(cur()).toEqual({ scope: 'duck', of: 'sound' });
     stepFxPage(1);
     expect(cur()).toEqual({ scope: 'sound', slot: 0 });
     toggleFxLayer();
@@ -138,6 +141,40 @@ describe('objetivos de la pestaña FX', () => {
     writeTargetParam(t, 'level', -3);
     expect(project().groups[1]!.sounds[4]!.strip.filter).toBe(0.4);
     expect(read(t, 'level')).toBe(-3);
+  });
+
+  it('DUCK: cualquier encoder lo prende con el primer kick; apagar y prender lo deja igual', () => {
+    const t: FxTarget = { scope: 'duck', of: 'sound' };
+    const duck = () => project().groups[1]!.sounds[4]!.duck;
+    expect(targetParams(project(), 1, 4, t).map((x) => x.id)).toEqual([
+      'on',
+      'group',
+      'sound',
+      'amount',
+      'release',
+    ]);
+    expect(read(t, 'on')).toBe(0);
+    const src = defaultDuckSource(project(), 1, 4);
+    const engine = project().groups[src.group]!.sounds[src.sound]!.engine;
+    expect(engine.type === 'drum' && engine.model.startsWith('kick')).toBe(true);
+    writeTargetParam(t, 'amount', -12.04);
+    expect(duck()).toEqual({ source: src, amount: -12, release: 160 });
+    writeTargetParam(t, 'release', 300);
+    writeTargetParam(t, 'on', 0);
+    expect(duck()).toBeNull();
+    writeTargetParam(t, 'on', 1);
+    expect(duck()).toEqual({ source: src, amount: -12, release: 300 });
+    useProject.getState().undo();
+    expect(duck()).toBeNull();
+
+    // El de un grupo toma un kick de otro grupo (si no, el kick se bajaría a sí mismo).
+    const g: FxTarget = { scope: 'duck', of: 'group' };
+    writeTargetParam(g, 'on', 1);
+    expect(project().groups[1]!.duck!.source.group).not.toBe(1);
+    writeTargetParam(g, 'group', 5);
+    writeTargetParam(g, 'sound', 3);
+    expect(project().groups[1]!.duck!.source).toEqual({ group: 5, sound: 3 });
+    expect(readTargetParam(project(), 1, 4, g, 'sound')).toBe(3);
   });
 
   it('⇧ + click en un chip hace bypass del insert', () => {

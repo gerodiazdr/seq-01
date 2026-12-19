@@ -6,6 +6,7 @@
 import { DELAY_TIMES, delaySeconds, driveShape, type FxType } from '../../audio/fx/defs';
 import { plain, signed } from '../../audio/params';
 import { stripFilter } from '../../audio/strip';
+import { duckGainAt } from '../../audio/duck';
 import { color } from '../palette';
 
 const MONO = "'JetBrains Mono Variable', 'JetBrains Mono', monospace";
@@ -40,7 +41,23 @@ export type FxGraph =
       pan: number;
       level: number;
     }
-  | { kind: 'masterMix'; level: number; ceiling: number };
+  | { kind: 'masterMix'; level: number; ceiling: number }
+  | {
+      kind: 'duck';
+      on: boolean;
+      amount: number;
+      release: number;
+      /** Golpes de la fuente en un compás (0–1). */
+      hits: number[];
+      /** Largo del compás en segundos. */
+      bar: number;
+      source: string;
+      sourceColor: string;
+      /** Reducción que se escucha ahora (dB), con el transporte andando. */
+      live: number | null;
+      /** Posición dentro del compás (0–1), con el transporte andando. */
+      cursor: number | null;
+    };
 
 export type FxInfo = {
   title: string;
@@ -188,7 +205,7 @@ export function crushAt(signal: (t: number) => number, t: number, bits: number, 
 // ── Dibujo ───────────────────────────────────────────────────────────────────
 
 const CHAIN_W = 208;
-const ROW_H = 17;
+const ROW_H = 15;
 
 function drawChain(ctx: CanvasRenderingContext2D, info: FxInfo) {
   ctx.textBaseline = 'middle';
@@ -787,6 +804,139 @@ function drawStrip(
   });
 }
 
+/** Ganancia del ducking (dB) a lo largo de un compás que se repite. */
+export function duckCurve(
+  hits: readonly number[],
+  bar: number,
+  amount: number,
+  release: number,
+  n: number,
+): number[] {
+  // Los golpes del final del compás anterior siguen bajando el principio de este.
+  const secs = [...hits.map((h) => (h - 1) * bar), ...hits.map((h) => h * bar)];
+  return Array.from({ length: n }, (_, i) => {
+    const g = duckGainAt(secs, amount, release, (i / (n - 1)) * bar);
+    return 20 * Math.log10(g);
+  });
+}
+
+/** Ducking: la curva de ganancia en un compás, los golpes de la fuente y la reducción en vivo. */
+function drawDuck(
+  ctx: CanvasRenderingContext2D,
+  b: Box,
+  g: Extract<FxGraph, { kind: 'duck' }>,
+  c: FxInfo['colorOf'],
+) {
+  const box = { x0: b.x0, x1: b.x1 - 132, y0: b.y0 + 14, y1: b.y1 - 14 };
+  const X = (f: number) => box.x0 + f * (box.x1 - box.x0);
+  const Y = (db: number) => box.y0 + (Math.min(24, Math.max(0, -db)) / 24) * (box.y1 - box.y0);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = color.displayLine;
+  ctx.beginPath();
+  for (const db of [0, -12, -24]) {
+    ctx.moveTo(box.x0, Math.round(Y(db)) + 0.5);
+    ctx.lineTo(box.x1, Math.round(Y(db)) + 0.5);
+  }
+  ctx.stroke();
+  ctx.setLineDash([1, 3]);
+  ctx.beginPath();
+  for (let beat = 1; beat < 4; beat++) {
+    ctx.moveTo(Math.round(X(beat / 4)) + 0.5, box.y0);
+    ctx.lineTo(Math.round(X(beat / 4)) + 0.5, box.y1);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+  for (const db of [0, -12, -24]) axisLabel(ctx, plain(db, 0), box.x0 - 4, Y(db) + 3, 'right');
+  for (let beat = 0; beat < 4; beat++)
+    axisLabel(ctx, String(beat + 1), X(beat / 4) + 3, box.y1 + 11, 'left');
+
+  // Golpes de la fuente, abajo, con el color de su grupo.
+  ctx.fillStyle = g.sourceColor;
+  for (const h of g.hits) ctx.fillRect(Math.round(X(h)) - 1, box.y1 - 7, 2, 7);
+
+  const curve = duckCurve(g.hits, g.bar, g.amount, g.release, 241);
+  ctx.globalAlpha *= g.on ? 1 : 0.4;
+  ctx.strokeStyle = c('amount');
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  curve.forEach((db, i) => {
+    const x = X(i / (curve.length - 1));
+    if (i === 0) ctx.moveTo(x, Y(db));
+    else ctx.lineTo(x, Y(db));
+  });
+  ctx.stroke();
+  ctx.lineWidth = 1;
+  ctx.setLineDash([2, 3]);
+  ctx.beginPath();
+  ctx.moveTo(box.x0, Y(g.amount));
+  ctx.lineTo(box.x1, Y(g.amount));
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // El release, desde el primer golpe.
+  const first = g.hits[0];
+  if (first !== undefined) {
+    const x0 = X(first);
+    const x1 = X(Math.min(1, first + g.release / 1000 / g.bar));
+    const y = Math.min(box.y1 - 12, Y(g.amount) + 8);
+    ctx.strokeStyle = c('release');
+    ctx.beginPath();
+    ctx.moveTo(x0, y + 0.5);
+    ctx.lineTo(x1, y + 0.5);
+    ctx.moveTo(x1 + 0.5, y - 3);
+    ctx.lineTo(x1 + 0.5, y + 4);
+    ctx.stroke();
+  }
+  ctx.globalAlpha /= g.on ? 1 : 0.4;
+
+  if (g.cursor !== null) {
+    ctx.strokeStyle = color.displayInk;
+    ctx.globalAlpha *= 0.5;
+    ctx.beginPath();
+    ctx.moveTo(Math.round(X(g.cursor)) + 0.5, box.y0);
+    ctx.lineTo(Math.round(X(g.cursor)) + 0.5, box.y1);
+    ctx.stroke();
+    ctx.globalAlpha *= 2;
+  }
+  ctx.textAlign = 'center';
+  ctx.fillStyle = color.displayInk2;
+  // Entre −12 y −24 dB, lejos de la curva y de la línea de amount (que no baja de −24).
+  const msgY = Y(g.amount < -15 ? -6 : -19);
+  if (!g.hits.length)
+    ctx.fillText('la fuente no suena en este pattern', (box.x0 + box.x1) / 2, msgY);
+  else if (!g.on)
+    ctx.fillText('apagado · cualquier encoder lo prende', (box.x0 + box.x1) / 2, msgY);
+
+  const x = box.x1 + 16;
+  ctx.textAlign = 'left';
+  const lines: [string, string][] = [
+    ['on', g.on ? 'duck on' : 'duck off'],
+    ['sound', `← ${g.source}`],
+    ['amount', `amount ${plain(g.amount)} dB`],
+    ['release', `release ${Math.round(g.release)} ms`],
+  ];
+  lines.forEach(([id, text], i) => {
+    ctx.fillStyle = c(id);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, b.y0, b.x1 - x, b.y1 - b.y0);
+    ctx.clip();
+    ctx.fillText(text, x, b.y0 + 8 + i * 16);
+    ctx.restore();
+  });
+  // Reducción en vivo: una barra que baja desde 0 dB.
+  if (g.live !== null) {
+    const top = b.y0 + 76;
+    const hBar = b.y1 - top;
+    const fill = (Math.min(24, -g.live) / 24) * hBar;
+    ctx.strokeStyle = color.displayLine;
+    ctx.strokeRect(x + 0.5, top + 0.5, 8, hBar);
+    ctx.fillStyle = c('amount');
+    ctx.fillRect(x + 1, top + 1, 7, Math.max(0, fill - 1));
+    ctx.fillStyle = color.displayInk;
+    ctx.fillText(`ahora ${plain(g.live)} dB`, x + 16, top + 8);
+  }
+}
+
 function drawGroupMix(ctx: CanvasRenderingContext2D, b: Box, level: number, pan: number) {
   const X = (db: number) => b.x0 + ((db + 60) / 66) * (b.x1 - b.x0);
   const y = b.y0 + 30;
@@ -865,6 +1015,7 @@ export function drawFx(
     ctx.fillText('slot vacío', cx, h / 2 - 8);
     ctx.fillText('encoder 1 (fx) elige el efecto', cx, h / 2 + 8);
   } else if (g.kind === 'strip') drawStrip(ctx, b, h, g, info.colorOf);
+  else if (g.kind === 'duck') drawDuck(ctx, b, g, info.colorOf);
   else if (g.kind === 'groupMix') drawGroupMix(ctx, b, g.level, g.pan);
   else if (g.kind === 'masterMix') drawMasterMix(ctx, b, g.level, g.ceiling);
   else {
