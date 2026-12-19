@@ -305,3 +305,24 @@ El usuario pasó un spec v2 (SEQ-01, fases 0–10) que suma tira fija, ducking, 
   - **throws:** la suma de grupos yendo al bus y la cola.
 
   Mientras resamplea, el display muestra la espera o la forma de onda en rojo con el progreso. Es el rojo de REC, como pide §9. El header de los pads muestra el FX activo con su color.
+
+## Spec v2 · Fase 9 (delta)
+
+- **D-156 · Stems.** "Salida: STEMS" en el export arma un `.zip` con un WAV por grupo que suena en lo que se exporta: tiene que tener un pattern con eventos y ser audible (respeta mute y solo).
+  - **Qué lleva cada stem:** el grupo solo, con sus envíos (reverb y delay), los inserts y el nivel del master, y sin el limiter. Los inserts del master quedan para que un EQ o un filtro en el master se mantengan. Un compresor o drive en el master hace que la suma no sea exacta; con el master plano los stems suman la mezcla sin limiter.
+  - **Máscara de salida:** el solo no sale de cambiar el mute del proyecto sino de una máscara del mixer. Los demás grupos siguen sonando por dentro, así el ducking entre grupos se conserva (el bajo de C sigue bajando con el kick de B en su stem).
+  - **Memoria y progreso:** se renderizan de a uno, cada uno se codifica y se suelta antes del próximo, y el progreso dice qué stem va (punto de falla 37). El zip va sin comprimir porque el WAV casi no comprime.
+  - **Test:** en la escena house del demo, la suma de los stems difiere de la mezcla en menos de −60 dB.
+- **D-157 · Formato compacto del link.** El JSON tal cual del demo comprimido pesaba 19 KB en base64, más que los 8 KB del spec, así que el link usa un formato propio (`seq-01-share`, v1):
+  - **Fuera:** los ids (se regeneran; la song apunta a las escenas por índice) y los campos que valen lo de fábrica.
+  - **Eventos:** van como tuplas `[sonido, tick, largo, nota, vel, prob, ratchet, cond]` sin la cola de valores por defecto.
+  - **Parámetros:** se escriben solo cuando difieren del preset o del kit del mismo nombre (o de los defaults del modelo).
+  - **Números:** se redondean a 4 decimales.
+
+  Así, el demo queda en 2,8 KB y un proyecto nuevo en 1,5 KB. Si cambian los presets de fábrica, un link viejo abre con los nuevos valores de base.
+
+- **D-158 · Abrir un link.** Lo que viene en la URL no es confiable (punto de falla 36). Se rechaza un payload que no sea base64url o que pase de 16 K caracteres. Se descomprime en streaming con un tope de 1 MB, que corta las bombas de descompresión. El JSON se expande al formato normal y pasa por `migrateProject`, que reconstruye campo por campo con rangos y tipos.
+  - **Preview:** muestra nombre, tempo, patterns, escenas, song y grupos, con "abrir como proyecto nuevo": se guarda con un id propio y el abierto queda como estaba.
+  - **Samples:** los pads que tenían samples llegan vacíos y la preview lo avisa (el link no lleva audio).
+  - **El hash:** se borra de la URL apenas se lee, así recargar no vuelve a preguntar. Un link pegado en la misma pestaña (`hashchange`) también abre la preview.
+  - **Copiar:** el link se copia desde Proyectos, con el ícono de cadena de cada proyecto. Si pasa de 8 KB, se ofrece el `.seq01.json`; si el portapapeles no deja, aparece el link para copiarlo a mano.
