@@ -5,7 +5,7 @@
  * poder informar el progreso.
  */
 import { songLengthTicks, songTimeline, sceneLengthTicks } from '../../sequencer/song';
-import type { Project } from '../../state/projectModel';
+import { computeGates, type Project } from '../../state/projectModel';
 import { createEngine } from '../engine';
 import { delaySeconds, FX_DEFS, resolveFxParams } from '../fx/defs';
 import { loadSynthWorklet } from '../engines/synth/node';
@@ -97,7 +97,34 @@ export type RenderOptions = {
   signal?: AbortSignal;
   /** Samples ya decodificados (los del runtime en vivo); si no, se cargan de IndexedDB. */
   samples?: SampleBank;
+  /** Stem: solo suena este grupo (con sus envíos). */
+  stem?: number;
+  /** Con o sin el limiter del master (los stems van sin él). */
+  limiter?: boolean;
 };
+
+/**
+ * Grupos que suenan en lo que se exporta (los que tienen stem): con un pattern con
+ * eventos en algún momento y audibles (sin mute, o con el solo).
+ */
+export function stemGroups(p: Project, t: ExportTarget): number[] {
+  const gates = computeGates(p).groups;
+  const slots = new Set<string>();
+  const add = (g: number, slot: number | null | undefined) => {
+    if (slot !== null && slot !== undefined) slots.add(`${g}:${slot}`);
+  };
+  if (t.kind === 'pattern') add(t.group, t.slot);
+  else if (t.kind === 'scene') p.scenes[t.scene]?.patternByGroup.forEach((s, g) => add(g, s));
+  else
+    for (const s of songTimeline(p))
+      p.scenes[s.scene]?.patternByGroup.forEach((slot, g) => add(g, slot));
+  const out = new Set<number>();
+  for (const key of slots) {
+    const [g, slot] = key.split(':').map(Number) as [number, number];
+    if (gates[g] && p.groups[g]?.patterns[slot]?.events.length) out.add(g);
+  }
+  return [...out].sort((a, b) => a - b);
+}
 
 export class ExportAborted extends Error {
   constructor() {
@@ -137,10 +164,11 @@ export async function renderProject(
   const total = plan.seconds + tailSeconds(p);
   const ctx = new OfflineAudioContext(2, Math.ceil(total * sr), sr);
   const worklets = await loadSynthWorklet(ctx);
-  const engine = createEngine(ctx, { meters: false });
+  const engine = createEngine(ctx, { meters: false, limiter: opts.limiter ?? true });
   const mixer = new Mixer(engine);
   mixer.setContext({ bpm: p.bpm, worklets });
   mixer.sync(p, true);
+  if (opts.stem !== undefined) mixer.setStem(opts.stem);
   const samples = opts.samples ?? new SampleBank();
   const ids = p.groups.flatMap((g) =>
     g.sounds.flatMap((s) => (s.engine.type === 'sampler' ? [s.engine.sampleId] : [])),

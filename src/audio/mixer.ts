@@ -177,6 +177,8 @@ export class Mixer {
   /** Ducking: fuente `g:s` → destinos (sonido o grupo) con su cantidad y release. */
   private duckRoutes = new Map<string, DuckRoute[]>();
   private gates: ReturnType<typeof computeGates> | null = null;
+  /** Stem del export: solo suena este grupo (con sus envíos); el ducking sigue igual. */
+  private stem: number | null = null;
   private project: Project | null = null;
   private fx: FxContext = { bpm: 120, worklets: false };
 
@@ -259,6 +261,15 @@ export class Mixer {
     for (const s of this.sounds.values()) s.duckEnv.cancelAfter(time);
   }
 
+  /**
+   * Stem (spec §10): solo se escucha el grupo `group`, con sus envíos. Es una máscara de
+   * salida: los demás grupos siguen sonando para el ducking aunque no salgan.
+   */
+  setStem(group: number | null): void {
+    this.stem = group;
+    if (this.project) this.sync(this.project, true);
+  }
+
   /** Tempo (delays sincronizados) y si hay worklets (crusher). */
   setContext(c: Partial<FxContext>): void {
     this.fx = { ...this.fx, ...c };
@@ -282,7 +293,7 @@ export class Mixer {
     }
     project.groups.forEach((g, gi) => {
       const strip = this.groups[gi]!;
-      strip.set(g.level, g.pan, gates.groups[gi]!);
+      strip.set(g.level, g.pan, gates.groups[gi]! && this.inStem(gi));
       if (!prev || prev.groups[gi]?.inserts !== g.inserts) strip.setInserts(g.inserts, this.fx);
     });
     for (const key of this.sounds.keys()) {
@@ -299,6 +310,10 @@ export class Mixer {
     this.sounds.clear();
   }
 
+  private inStem(gi: number): boolean {
+    return this.stem === null || this.stem === gi;
+  }
+
   private applySound(
     p: Project,
     gates: ReturnType<typeof computeGates>,
@@ -310,7 +325,7 @@ export class Mixer {
     const strip = this.sounds.get(`${gi}:${si}`);
     if (!s || !strip) return;
     // El gate del grupo también va acá: si no, un grupo muteado seguiría sonando por los envíos.
-    strip.set(s.level, s.pan, gates.sounds[gi]![si]! && gates.groups[gi]!);
+    strip.set(s.level, s.pan, gates.sounds[gi]![si]! && gates.groups[gi]! && this.inStem(gi));
     strip.setSends([s.sendA, s.sendB]);
     if (!prev || prev.groups[gi]?.sounds[si]?.strip !== s.strip) strip.setTone(s.strip);
     if (!prev || prev.groups[gi]?.sounds[si]?.inserts !== s.inserts)

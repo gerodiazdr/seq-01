@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createDemoProject } from '../../presets/demo';
 import { songLengthTicks } from '../../sequencer/song';
 import { PPQ } from '../scheduler/timing';
-import { ExportAborted, renderProject } from './render';
+import { ExportAborted, renderProject, stemGroups } from './render';
 
 const peak = (chs: Float32Array[]) =>
   chs.reduce((m, d) => d.reduce((a, x) => Math.max(a, Math.abs(x)), m), 0);
@@ -60,4 +60,28 @@ describe('export offline', () => {
     );
     await expect(job).rejects.toBeInstanceOf(ExportAborted);
   }, 60000);
+
+  it('stems: un WAV por grupo con sus envíos; sumados suenan como la mezcla sin limiter', async () => {
+    const p = createDemoProject();
+    const target = { kind: 'scene', scene: 0 } as const;
+    // La escena house: PUNCH (B) y FM4 (C, con el bajo que baja con el kick de B).
+    expect(stemGroups(p, target)).toEqual([1, 2]);
+    const opts = { sampleRate: 44100, limiter: false };
+    const mix = await renderProject(p, target, opts);
+    const stems = await Promise.all(
+      [1, 2].map((g) => renderProject(p, target, { ...opts, stem: g })),
+    );
+    let err = 0;
+    let energy = 0;
+    for (let i = 0; i < mix.channels[0]!.length; i++) {
+      const sum = stems[0]!.channels[0]![i]! + stems[1]!.channels[0]![i]!;
+      err += (sum - mix.channels[0]![i]!) ** 2;
+      energy += mix.channels[0]![i]! ** 2;
+    }
+    // Menos de −60 dB de diferencia (el convolver varía en el último bit).
+    expect(err / energy).toBeLessThan(1e-6);
+    // Cada stem tiene lo suyo: el de C no tiene los golpes de B, pero sí su ducking.
+    expect(peak(stems[0]!.channels)).toBeGreaterThan(0.1);
+    expect(peak(stems[1]!.channels)).toBeGreaterThan(0.05);
+  }, 90000);
 });

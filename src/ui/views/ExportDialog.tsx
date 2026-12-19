@@ -3,6 +3,7 @@ import {
   exportPlan,
   ExportAborted,
   renderProject,
+  stemGroups,
   type ExportTarget,
 } from '../../audio/export/render';
 import { encodeWav, type WavBits } from '../../audio/export/wav';
@@ -33,6 +34,15 @@ const NOTES = [
   { c: color.yellow, t: 'Entran los efectos, los sends y el limiter del master.' },
 ];
 
+const STEM_NOTES = [
+  { c: color.blue, t: 'Un WAV por grupo que suena, en un .zip. Se renderizan de a uno.' },
+  {
+    c: color.green,
+    t: 'Cada stem es su grupo solo, con sus envíos y los inserts del master, sin el limiter.',
+  },
+  { c: color.yellow, t: 'Sumados suenan como la mezcla (el ducking entre grupos se conserva).' },
+];
+
 /** Exportar WAV (Export.dc.html): pattern, escena o song, 16/24 bits, 44,1/48 kHz. */
 export function ExportDialog() {
   const project = useProject((s) => s.project);
@@ -50,6 +60,7 @@ export function ExportDialog() {
   };
   const [kind, setKind] = useState<Kind>(plans.song ? 'song' : plans.scene ? 'scene' : 'pattern');
   const [bits, setBits] = useState<WavBits>(24);
+  const [stems, setStems] = useState(false);
   const [rate, setRate] = useState(48000);
   const [name, setName] = useState<string | null>(null);
   const [job, setJob] = useState<{ done: number; total: number; label: string } | null>(null);
@@ -58,7 +69,11 @@ export function ExportDialog() {
   useEffect(() => () => abort.current?.abort(), []);
 
   const plan = plans[kind];
-  const fileName = name ?? `${slugify(project.name)}-${Math.round(project.bpm)}-${kind}.wav`;
+  const groups = plan ? stemGroups(project, targets[kind]) : [];
+  const ext = stems ? '.zip' : '.wav';
+  const fileName =
+    name ??
+    `${slugify(project.name)}-${Math.round(project.bpm)}-${kind}${stems ? '-stems' : ''}${ext}`;
   const close = () => useUi.getState().setModal(null);
 
   const info = (() => {
@@ -88,6 +103,44 @@ export function ExportDialog() {
     setResult(null);
     setJob({ done: 0, total: plan.seconds, label: plan.label });
     try {
+      const file = fileName.toLowerCase().endsWith(ext) ? fileName : `${fileName}${ext}`;
+      if (stems) {
+        // De a un grupo (punto de falla 37): cada stem se codifica y se suelta antes del próximo.
+        const { zipSync } = await import('fflate');
+        const files: Record<string, Uint8Array> = {};
+        let seconds = 0;
+        for (const [i, g] of groups.entries()) {
+          const gname = project.groups[g]?.name || 'grupo';
+          const r = await renderProject(project, targets[kind], {
+            sampleRate: rate,
+            signal: ac.signal,
+            samples: getRuntime()?.samples,
+            stem: g,
+            limiter: false,
+            onProgress: (done, total) =>
+              setJob({
+                done: i * total + done,
+                total: groups.length * total,
+                label: `stem ${i + 1} de ${groups.length} · ${GROUP_IDS[g]} ${gname}`,
+              }),
+          });
+          seconds = r.channels[0]!.length / r.sampleRate;
+          files[`${GROUP_IDS[g]}-${slugify(gname)}.wav`] = new Uint8Array(
+            encodeWav(r.channels, r.sampleRate, bits),
+          );
+        }
+        // El WAV casi no comprime: se guarda sin comprimir (más rápido).
+        const zipped = zipSync(files, { level: 0 });
+        downloadBlob(
+          new Blob([zipped as Uint8Array<ArrayBuffer>], { type: 'application/zip' }),
+          file,
+        );
+        const mb = (zipped.byteLength / 1048576).toFixed(1).replace('.', ',');
+        setResult({
+          text: `Listo: ${file} · ${groups.length} stems · ${mmss(seconds)} · ${mb} MB`,
+        });
+        return;
+      }
       const r = await renderProject(project, targets[kind], {
         sampleRate: rate,
         signal: ac.signal,
@@ -95,7 +148,6 @@ export function ExportDialog() {
         onProgress: (done, total, label) => setJob({ done, total, label }),
       });
       const wav = encodeWav(r.channels, r.sampleRate, bits);
-      const file = fileName.toLowerCase().endsWith('.wav') ? fileName : `${fileName}.wav`;
       downloadBlob(new Blob([wav], { type: 'audio/wav' }), file);
       const mb = (wav.byteLength / 1048576).toFixed(1).replace('.', ',');
       setResult({
@@ -146,6 +198,19 @@ export function ExportDialog() {
         <span className={styles.mono}>{info}</span>
       </div>
 
+      <div className={styles.field}>
+        <span className={styles.label}>SALIDA</span>
+        <div className={styles.segs} role="radiogroup" aria-label="Salida">
+          {seg('MEZCLA', !stems, () => setStems(false))}
+          {seg('STEMS', stems, () => setStems(true), groups.length === 0)}
+        </div>
+        <span className={styles.mono}>
+          {stems
+            ? `${groups.length} stems: ${groups.map((g) => `${GROUP_IDS[g]} ${project.groups[g]?.name ?? ''}`).join(' · ')}`
+            : 'un WAV estéreo con todo'}
+        </span>
+      </div>
+
       <div className={styles.pair}>
         <div className={styles.field}>
           <span className={styles.label}>PROFUNDIDAD</span>
@@ -177,7 +242,7 @@ export function ExportDialog() {
       </label>
 
       <div className={styles.notes}>
-        {NOTES.map((n) => (
+        {(stems ? STEM_NOTES : NOTES).map((n) => (
           <div key={n.t} className={styles.note}>
             <span className={styles.dot} style={{ background: n.c }} />
             <span>{n.t}</span>

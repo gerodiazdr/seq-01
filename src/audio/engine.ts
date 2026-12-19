@@ -36,6 +36,8 @@ export type Engine = {
 };
 
 export type EngineOptions = {
+  /** Sin limiter (los stems del export): el nivel del master va directo a la salida. */
+  limiter?: boolean;
   /** Destino final; por defecto `ctx.destination`. */
   destination?: AudioNode;
   meters?: boolean;
@@ -78,10 +80,15 @@ export function createEngine(ctx: BaseAudioContext, opts: EngineOptions = {}): E
   returns.connect(performIn);
   performIn.connect(performOut);
   performOut.connect(inserts.input);
-  inserts.output.connect(level).connect(limiter);
+  const useLimiter = opts.limiter ?? true;
+  inserts.output.connect(level);
+  if (useLimiter) level.connect(limiter);
+  else level.connect(output);
   // El metrónomo entra después del limiter: no lo graban los medidores ni el resampleo (D-153).
   clickInput.connect(output);
-  limiter.connect(output).connect(opts.destination ?? ctx.destination);
+  if (useLimiter) limiter.connect(output);
+  output.connect(opts.destination ?? ctx.destination);
+  const master: AudioNode = useLimiter ? limiter : level;
 
   let meters: MasterMeters | null = null;
   let splitter: ChannelSplitterNode | null = null;
@@ -94,10 +101,10 @@ export function createEngine(ctx: BaseAudioContext, opts: EngineOptions = {}): E
       return a;
     };
     meters = { left: analyser(), right: analyser(), scope: analyser() };
-    limiter.connect(splitter);
+    master.connect(splitter);
     splitter.connect(meters.left, 0);
     splitter.connect(meters.right, 1);
-    limiter.connect(meters.scope);
+    master.connect(meters.scope);
   }
 
   return {
@@ -106,7 +113,7 @@ export function createEngine(ctx: BaseAudioContext, opts: EngineOptions = {}): E
     returns,
     perform: { input: performIn, output: performOut },
     clickInput,
-    master: limiter,
+    master,
     meters,
     setMasterLevel: (gain) => smoothSet(level.gain, gain, ctx),
     setMasterInserts: (slots, c) => inserts.apply(slots, c),

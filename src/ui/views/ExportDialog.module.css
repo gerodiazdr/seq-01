@@ -1,10 +1,10 @@
 .dialog {
-  top: 150px;
+  top: 118px;
   left: 440px;
   display: flex;
   flex-direction: column;
   width: 560px;
-  height: 600px;
+  height: 664px;
   padding: 28px;
 }
 
