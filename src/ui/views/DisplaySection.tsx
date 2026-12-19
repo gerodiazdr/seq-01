@@ -46,6 +46,9 @@ import {
 import type { Project } from '../../state/projectModel';
 import { drawFx, type ChainRow, type FxGraph, type FxInfo } from './fxDraw';
 import { drawSong, type SongInfo } from './songDraw';
+import { drawEuclid } from './generateDraw';
+import { euclid } from '../../sequencer/euclid';
+import { CONDITION_OPTIONS } from '../../sequencer/conditions';
 import { drawPatternSummary, patternCells, type PatternSummary } from './patternDraw';
 import { songLengthTicks, songTimeline } from '../../sequencer/song';
 import { PPQ } from '../../audio/scheduler/timing';
@@ -147,6 +150,41 @@ function baseView(now: number): View {
   }
   if (useTransport.getState().rec !== 'off')
     return { key: 'rec', render: (c, w, h, a) => drawRec(c, w, h, recInfo(), a) };
+  const gen = ui.generate;
+  if (gen) {
+    return {
+      key: 'generate',
+      render: (c, w, h, a) => {
+        const { group } = currentSelection();
+        drawEuclid(
+          c,
+          w,
+          h,
+          {
+            hits: euclid(gen.pulses, gen.steps, gen.rotate),
+            pulses: gen.pulses,
+            steps: gen.steps,
+            rotate: gen.rotate,
+            color: group.color,
+            lines: [
+              { color: encoderColor(2), text: `rotate ${gen.rotate}` },
+              { color: encoderColor(3), text: `velocity ${gen.velocity}` },
+              {
+                color: encoderColor(4),
+                text: `humanize vel ${gen.humVel}% · time ${gen.humTime}%`,
+              },
+              {
+                color: encoderColor(6),
+                text: `prob ${gen.probability}% · cond ${CONDITION_OPTIONS[gen.cond] ?? ''}`,
+              },
+              { color: color.displayInk2, text: `la fila queda de ${gen.steps} pasos` },
+            ],
+          },
+          a,
+        );
+      },
+    };
+  }
   const step = ui.selectedStep;
   if (step !== null)
     return { key: 'step', render: (c, w, h, a) => drawStepDetail(c, w, h, stepInfo(step), a) };
@@ -557,6 +595,7 @@ export function DisplaySection() {
   const pageIndex = useUi((s) => s.paramPage);
   const selectedStep = useUi((s) => s.selectedStep);
   const fxTarget = useUi((s) => s.fxTarget);
+  const generate = useUi((s) => s.generate);
   const seqView = useUi((s) => s.seqView);
   const songMode = useTransport((s) => s.songMode);
   const songPos = useTransport((s) => s.songPos);
@@ -568,6 +607,19 @@ export function DisplaySection() {
   const engine = engineLabel(sound);
 
   const context = `${GROUP_IDS[gi]} ${group.name || 'vacío'} › ${num} ${sound.name || 'vacío'}`;
+  if (generate && rec === 'off') {
+    return (
+      <Display
+        context={`${context} › generar`}
+        info={`euclídeo · ${generate.pulses} en ${generate.steps}`}
+        legend={[
+          { color: color.displayInk2, text: 'Mod ↵ aplica (un solo undo)' },
+          { color: color.displayInk2, text: 'Esc cancela' },
+        ]}
+        draw={draw}
+      />
+    );
+  }
   if (seqView === 'song' && songMode === 'song' && rec === 'off' && selectedStep === null) {
     return (
       <Display

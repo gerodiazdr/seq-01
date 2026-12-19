@@ -22,6 +22,7 @@ import {
   PATTERN_SLOTS,
   type NoteEvent,
   type Pattern,
+  CONDITIONS,
 } from './projectModel';
 import { useSettings } from './settings';
 import { useTransport } from './transport';
@@ -155,7 +156,8 @@ export function setPatternBars(gi: number, bars: number): void {
 
 // ── Pasos seleccionados (propiedades) ────────────────────────────────────────
 
-export type StepProp = 'velocity' | 'probability' | 'ratchet' | 'nudge' | 'note' | 'length';
+export type StepProp =
+  'velocity' | 'probability' | 'ratchet' | 'nudge' | 'note' | 'length' | 'cond';
 
 /** Eventos del paso seleccionado (sonido + celda) en el pattern que se edita. */
 export function selectedStepEvents(): NoteEvent[] {
@@ -177,6 +179,7 @@ export function setStepProp(prop: StepProp, value: number): void {
       else if (prop === 'length') e.lengthTicks = Math.max(1, Math.round(value * step));
       else if (prop === 'ratchet')
         e.ratchet = Math.max(1, Math.min(4, Math.round(value))) as 1 | 2 | 3 | 4;
+      else if (prop === 'cond') e.cond = CONDITIONS[Math.round(value)] ?? 'always';
       else e[prop] = Math.round(value);
     }
   });
@@ -270,4 +273,26 @@ export function updateNote(
 
 export function deleteNote(gi: number, id: string): void {
   withPattern(gi, editSlot(gi), (p) => void (p.events = p.events.filter((e) => e.id !== id)));
+}
+
+/** Pasos de 1/16 del pattern (el tope del largo de una fila). */
+const patternSteps = (p: Pattern) => Math.round(p.lengthTicks / GRID_TICKS['1/16']);
+
+/**
+ * ⇧↑/⇧↓ en STEP: largo propio del sonido de a 1 paso (polimetría). Volver al largo del
+ * pattern lo deja en `null`. Entra en la próxima vuelta de la fila.
+ */
+export function nudgeSoundLength(gi: number, sound: number, dir: 1 | -1): void {
+  const slot = editSlot(gi);
+  withPattern(gi, slot, (p) => {
+    const max = patternSteps(p);
+    const cur = p.soundLength[sound] ?? max;
+    const next = Math.max(1, Math.min(max, cur + dir));
+    p.soundLength[sound] = next === max ? null : next;
+  });
+}
+
+/** Largo de la fila de un sonido en pasos de 1/16 (el propio o el del pattern). */
+export function soundSteps(p: Pattern, sound: number): number {
+  return p.soundLength[sound] ?? patternSteps(p);
 }

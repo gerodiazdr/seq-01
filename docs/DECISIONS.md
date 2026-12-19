@@ -203,3 +203,21 @@ El usuario pasó un spec v2 (SEQ-01, fases 0–10) que suma tira fija, ducking, 
 - **D-129 · Capas de los encoders.** La capa SONIDO tiene las páginas del engine más una página SONIDO (`choke` y `root`, la nota raíz). Nivel, paneo y envíos se fueron a la página TIRA de la capa FX, como pide §6.1. `` ` `` alterna SONIDO ↔ FX y vuelve a la última página FX usada; `⇧`` ` `` recorre el alcance sonido → grupo → master, y `←`/`→` se mueven por las páginas del alcance. Páginas: sonido = TIRA, INS 1–3 (DUCK llega en la Fase 6); grupo = INS 1–3; master = INS 1–3, SEND A, SEND B, LIMITER. El título de la columna de página muestra la capa activa: SONIDO, FX · sonido, PASO…
 - **D-130 · Chips de la cadena.** El panel SONIDO muestra `tira · INS 1 · INS 2 · INS 3`. Con un click se abre esa página en la capa FX; con `⇧`+click se hace bypass de un insert (la tira no tiene bypass: se aplana con sus knobs). Los vacíos van punteados y los bypaseados, tachados. La pestaña FX del browser también suma la fila TIRA.
 - **D-131 · Modo 16 velocidades.** `T` en PAD: los 16 pads tocan el sonido elegido, de velocity 8 (pad 1) a 127 (pad 16), en escalones de ~8. `T` o `Esc` vuelven a los pads normales. Los pads muestran `vel N` y el header, `T · 16 vel`. En este modo las teclas mantenidas (M, B, N, ⌫) no aplican.
+
+## Spec v2 · Fase 3 (delta)
+
+- **D-132 · Polimetría con estado por fila.** Cada sonido tiene su fila con `{anchor, len, loops}`: dónde empezó la vuelta, cuánto dura (su `soundLength` en pasos de 1/16 o el largo del pattern) y cuántas vueltas lleva.
+  - Un cambio de largo en vivo entra al terminar la vuelta actual de esa fila.
+  - En un cambio de pattern o de escena, las filas suman las vueltas empezadas y arrancan de nuevo en el punto del cambio.
+  - Las filas avanzan aunque estén muteadas.
+  - Los pasos fuera del largo de la fila no suenan y en la grilla se ven atenuados.
+- **D-133 · Contador de vueltas.** Probabilidad y condiciones usan el número de vuelta de la fila desde play. Se reinicia con Stop y ⇧Space, no con los cambios de pattern ni de escena (punto de falla 35). La seed de la probabilidad pasa a ser (pattern, vuelta de la fila, evento): sigue siendo reproducible en el export.
+- **D-134 · Fill.** Se lee al programar, unos 100 ms antes de que suene: mantener `G` en PAD prende los pasos `fill` y calla los `notFill` desde el próximo evento programado. En el export, fill está apagado.
+- **D-135 · Playhead por fila.** Cada semicorchea de la cola visual lleva la posición de las 16 filas (`phases`). La grilla marca con un recuadro el paso actual de cada fila con largo propio, por refs, sin re-render. La línea general sigue al largo del pattern.
+- **D-136 · GENERAR.** `T` en STEP abre una sesión de preview: los parámetros viven en la UI y no tocan el proyecto hasta aplicar. Página: pulses, steps, rotate, velocity, humanize de velocity y de tiempo, probability y cond.
+  - **Generador:** el algoritmo es Bjorklund con el primer golpe en el paso 1, y `rotate` corre el patrón a la derecha.
+  - **Humanize:** el tiempo se corre hasta ±medio paso y la velocity varía ±%. Usa una seed fija por sesión y consume dos números por paso, así mover un parámetro no cambia el azar del resto.
+  - **Aplicar:** `Mod ↵` reemplaza la fila y le fija el largo `steps` (o `null` si es el del pattern), en una sola entrada de undo. `T` o `Esc` cancelan.
+  - **Tope:** `steps` va hasta los pasos del pattern.
+- **D-137 · Largo por teclado.** `⇧↑`/`⇧↓` en STEP cambian el largo del sonido de a 1 paso, entre 1 y el largo del pattern; llegar al largo del pattern lo deja en `null`.
+- **D-138 · Demo.** El shaker de PUNCH tiene 12 pasos contra el kick de 16 (vuelven a coincidir cada 3 compases). El clap room del final del compás 2 tiene `1:2`. Hay un redoble de snare (con ratchets) que solo suena con `G` mantenida.

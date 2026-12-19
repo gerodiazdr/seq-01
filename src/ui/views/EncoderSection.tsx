@@ -18,6 +18,7 @@ import {
   writeTargetParam,
 } from '../../state/fxTarget';
 import { EncoderBank } from '../components/Encoder/EncoderBank';
+import { generateParams, maxGenerateSteps, setGenerateParam } from '../../state/generateActions';
 
 const gestures = {
   onGestureStart: () => useProject.getState().beginGesture(),
@@ -34,10 +35,35 @@ export function EncoderSection() {
   const armed = useUi((s) => s.armedEncoder);
   const selectedStep = useUi((s) => s.selectedStep);
   const fxTarget = useUi((s) => s.fxTarget);
+  const generate = useUi((s) => s.generate);
   const project = useProject((s) => s.project);
   useSettings((s) => s.grid);
   useTransport((s) => s.queued[gi]);
   const { setParamPage, armEncoder, touchParam } = useUi.getState();
+
+  if (generate) {
+    const specs = generateParams(maxGenerateSteps());
+    const page: ParamPage = {
+      name: `${generate.pulses} en ${generate.steps}`,
+      params: Array.from({ length: ENCODERS_PER_PAGE }, (_, i) => specs[i] ?? null),
+    };
+    const values = Object.fromEntries(
+      specs.map((p) => [p.id, (generate as unknown as Record<string, number>)[p.id] ?? p.default]),
+    );
+    return (
+      <EncoderBank
+        layer="GENERAR"
+        pages={[page]}
+        pageIndex={0}
+        values={values}
+        armed={armed}
+        onPageChange={() => {}}
+        onArm={armEncoder}
+        onChange={setGenerateParam}
+        onTouch={touchParam}
+      />
+    );
+  }
 
   if (fxTarget) {
     // Capa FX: las páginas del alcance (TIRA, INS 1–3… según sonido, grupo o master).

@@ -12,11 +12,13 @@ import {
   eraseSound,
   editSlot,
   stepTicks,
+  nudgeSoundLength,
 } from '../state/sequencerActions';
 import { useUi } from '../state/ui';
 import { pageCount } from '../sequencer/ops';
 import { saveNow } from '../persistence/projects';
 import { jumpSong } from '../state/songActions';
+import { applyGenerate, toggleGenerate } from '../state/generateActions';
 import type { ActionDef } from './actions';
 import { nextRepeatRate } from './padActions';
 
@@ -79,6 +81,24 @@ export function sequencerActions(): ActionDef[] {
       },
     })),
     { id: 'step.barPrev', label: 'Compás anterior', run: () => moveSeqPage(-1) },
+    { id: 'step.generate', label: 'Generar (euclídeo)', run: toggleGenerate },
+    {
+      id: 'edit.apply',
+      label: 'Aplicar (generar, chop, resampleo)',
+      run: () => void applyGenerate(),
+    },
+    {
+      id: 'step.lengthDown',
+      label: 'Largo del sonido −1 paso',
+      repeat: true,
+      run: () => nudgeSoundLength(ui().groupIndex, ui().soundIndex, -1),
+    },
+    {
+      id: 'step.lengthUp',
+      label: 'Largo del sonido +1 paso',
+      repeat: true,
+      run: () => nudgeSoundLength(ui().groupIndex, ui().soundIndex, 1),
+    },
     { id: 'step.barNext', label: 'Compás siguiente', run: () => moveSeqPage(1) },
     {
       id: 'step.clearSound',

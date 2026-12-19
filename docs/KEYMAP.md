@@ -39,6 +39,7 @@ Las teclas se reconocen por **posición física** (`event.code`), así que el ma
 | `Shift+Backspace`       | Limpiar el pattern entero (se puede deshacer)                   | `pattern.clear`                       |
 | `Mod+Z` / `Mod+Shift+Z` | Undo / Redo                                                     | `edit.undo` / `edit.redo`             |
 | `Mod+S`                 | Guardar el proyecto                                             | `project.save`                        |
+| `Mod+Enter`             | Aplicar (generar; más adelante chop y resampleo)                | `edit.apply`                          |
 | `Mod+D`                 | Duplicar el pattern                                             | `pattern.duplicate`                   |
 | `Mod+C` / `Mod+V`       | Copiar / pegar el pattern (en STEP: los pasos seleccionados)    | `edit.copy` / `edit.paste`            |
 | `?` (`Shift+/`)         | Mapa de teclado (abre y cierra)                                 | `help.keymap`                         |
@@ -68,6 +69,7 @@ Z  X  C  V     →  pads  1  2  3  4
 | mantener `B` + tecla         | Solo del sonido                                           | `hold.solo`                      |
 | mantener `Backspace` + tecla | Borra en vivo los eventos del sonido en el pattern actual | `hold.erase`                     |
 | mantener `N` + tecla         | Note repeat                                               | `hold.repeat`                    |
+| mantener `G`                 | Fill: suenan los pasos `fill` y se callan los `notFill`   | `hold.fill`                      |
 
 Mientras `M` o `B` están apretadas, los pads muestran el estado de mute/solo.
 
@@ -90,6 +92,7 @@ El sonido seleccionado se toca cromático, con el layout de piano de los DAWs.
 | `Z` / `X`            | Octava −1 / +1                                                         | `keys.octaveDown` / `keys.octaveUp` |
 | `C` / `V`            | Velocity −10 / +10                                                     | `keys.velDown` / `keys.velUp`       |
 | mantener `N` + notas | Note repeat                                                            | `hold.repeat`                       |
+| mantener `G`         | Fill: suenan los pasos `fill` y se callan los `notFill`                | `hold.fill`                         |
 
 ## STEP
 
@@ -102,12 +105,14 @@ A  S  D  F     →  pasos  9 10 11 12
 Z  X  C  V     →  pasos 13 14 15 16
 ```
 
-| Atajo                 | Acción                                                                      | actionId                         |
-| --------------------- | --------------------------------------------------------------------------- | -------------------------------- |
-| tecla                 | Toggle del paso para el sonido seleccionado (con la VEL y la nota actuales) | `step.toggle.1`…`step.toggle.16` |
-| `Shift` + tecla       | Selecciona el paso para editarlo con los encoders                           | `step.select.1`…`step.select.16` |
-| `Shift+←` / `Shift+→` | Compás anterior / siguiente del pattern                                     | `step.barPrev` / `step.barNext`  |
-| `Backspace`           | Borra los pasos del sonido seleccionado en este pattern                     | `step.clearSound`                |
+| Atajo                 | Acción                                                                              | actionId                            |
+| --------------------- | ----------------------------------------------------------------------------------- | ----------------------------------- |
+| tecla                 | Toggle del paso para el sonido seleccionado (con la VEL y la nota actuales)         | `step.toggle.1`…`step.toggle.16`    |
+| `Shift` + tecla       | Selecciona el paso para editarlo con los encoders                                   | `step.select.1`…`step.select.16`    |
+| `Shift+←` / `Shift+→` | Compás anterior / siguiente del pattern                                             | `step.barPrev` / `step.barNext`     |
+| `Shift+↑` / `Shift+↓` | Largo del sonido elegido −/+ 1 paso (polimetría)                                    | `step.lengthDown` / `step.lengthUp` |
+| `T`                   | GENERAR (euclídeo + humanize) para el sonido elegido; `Mod+↵` aplica, `Esc` cancela | `step.generate`                     |
+| `Backspace`           | Borra los pasos del sonido seleccionado en este pattern                             | `step.clearSound`                   |
 
 ## Mouse
 

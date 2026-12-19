@@ -34,6 +34,7 @@ export function uiActions(): ActionDef[] {
         ui().selectStep(null);
         ui().setFxTarget(null);
         ui().setVelocityPads(false);
+        ui().setGenerate(null);
       },
     },
     {

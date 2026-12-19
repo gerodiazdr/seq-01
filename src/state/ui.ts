@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { FxTarget } from './fxTarget';
+import type { GenerateParams } from '../sequencer/generate';
 
 export type InputMode = 'pad' | 'keys' | 'step';
 export type SeqView = 'grid' | 'roll' | 'song';
@@ -18,7 +19,7 @@ export type TouchedParam = {
 };
 
 /** Tecla mantenida que cambia lo que hacen los pads (M = mute, B = solo). */
-export type PadHold = 'mute' | 'solo' | 'erase' | 'repeat' | null;
+export type PadHold = 'mute' | 'solo' | 'erase' | 'repeat' | 'fill' | null;
 
 type UiState = {
   mode: InputMode;
@@ -52,6 +53,8 @@ type UiState = {
   patternShownAt: number | null;
   /** Modo 16 velocidades (T en PAD): el sonido elegido ocupa los 16 pads. */
   velocityPads: boolean;
+  /** Sesión de GENERAR (T en STEP) con su preview, o null. */
+  generate: GenerateParams | null;
   /** Aviso que el display muestra unos segundos (por ejemplo, un archivo que no se pudo leer). */
   notice: { title: string; body: string; at: number } | null;
   setMode: (mode: InputMode) => void;
@@ -74,6 +77,7 @@ type UiState = {
   setSeqView: (view: SeqView) => void;
   showPatternSummary: () => void;
   setVelocityPads: (on: boolean) => void;
+  setGenerate: (g: GenerateParams | null) => void;
 };
 
 export type Modal = 'keymap' | 'settings' | 'export' | 'projects';
@@ -103,6 +107,7 @@ export const useUi = create<UiState>()((set) => ({
   seqView: 'grid',
   patternShownAt: null,
   velocityPads: false,
+  generate: null,
   setMode: (mode) => set({ mode }),
   selectGroup: (index) =>
     set({
@@ -138,4 +143,5 @@ export const useUi = create<UiState>()((set) => ({
   setSeqView: (seqView) => set({ seqView }),
   showPatternSummary: () => set({ patternShownAt: now(), lastInteraction: now() }),
   setVelocityPads: (velocityPads) => set({ velocityPads }),
+  setGenerate: (generate) => set({ generate, lastInteraction: now() }),
 }));

@@ -375,3 +375,36 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+/* Polimetría: pasos fuera del largo propio de la fila y su playhead. */
+.cell[data-off] {
+  opacity: 0.35;
+}
+
+.cell[data-rowplay] {
+  box-shadow: inset 0 0 0 2px var(--c-ink);
+}
+
+.rowLen {
+  margin-left: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  color: var(--c-ink-2);
+}
+
+/* Condición del paso (1:2, fill…). */
+.cond {
+  composes: mono from '../text.module.css';
+  position: absolute;
+  top: 0;
+  left: 2px;
+  font-size: 8px;
+  line-height: 9px;
+  color: var(--c-ink);
+}
+
+/* Preview de GENERAR: golpes punteados en la fila del sonido elegido. */
+.cell[data-preview] {
+  background: color-mix(in srgb, var(--c-orange) 35%, var(--c-panel));
+  box-shadow: inset 0 0 0 1px var(--c-orange);
+}

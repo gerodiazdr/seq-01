@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { useKeyLabel } from '../useKeyLabel';
+import { TICKS_PER_16TH } from '../../audio/scheduler/timing';
 import { STEP_CODES } from '../../input/keymap';
 import { CELLS_PER_PAGE, eventsAt, GRID_TICKS } from '../../sequencer/ops';
 import { useSelection } from '../../state/selection';
@@ -60,6 +61,11 @@ export function StepPads() {
             type="button"
             className={styles.step}
             data-on={e ? '' : undefined}
+            data-off={
+              (pattern?.soundLength[si] &&
+                cell * step >= pattern.soundLength[si]! * TICKS_PER_16TH) ||
+              undefined
+            }
             data-beat={i % 4 === 0 || undefined}
             data-selected={selectedStep === cell || undefined}
             aria-label={`Paso ${cell + 1}${e ? ' activo' : ''}`}

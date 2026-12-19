@@ -1,7 +1,8 @@
 /** Parámetros de un paso seleccionado (página PASO de los encoders). */
 import { noteName, type ParamSpec } from '../audio/params';
 import { nudgeOf, cellCount } from '../sequencer/ops';
-import type { NoteEvent, Pattern } from './projectModel';
+import { CONDITION_OPTIONS } from '../sequencer/conditions';
+import { CONDITIONS, type NoteEvent, type Pattern } from './projectModel';
 import type { StepProp } from './sequencerActions';
 
 const signedPct = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(Math.round(v))}%`;
@@ -82,6 +83,18 @@ export function stepParams(stepTicks: number): StepParam[] {
       page,
       format: (v) => lengthLabel(Math.round(v) * stepTicks),
     },
+    {
+      id: 'cond',
+      label: 'cond',
+      min: 0,
+      max: CONDITIONS.length - 1,
+      default: 0,
+      curve: 'lin',
+      unit: '',
+      step: 1,
+      page,
+      options: CONDITION_OPTIONS,
+    },
   ];
 }
 
@@ -106,6 +119,8 @@ export function readStepProp(
       return nudgeOf(e, stepTicks, cellCount(pattern, stepTicks));
     case 'length':
       return Math.max(1, Math.round(e.lengthTicks / stepTicks));
+    case 'cond':
+      return Math.max(0, CONDITIONS.indexOf(e.cond ?? 'always'));
     default:
       return e[p.id];
   }

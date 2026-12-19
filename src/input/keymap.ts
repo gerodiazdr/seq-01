@@ -98,6 +98,7 @@ export const DEFAULT_KEYMAP: readonly KeyBinding[] = [
   g('pattern.duplicate', 'KeyD', MOD),
   g('edit.copy', 'KeyC', MOD),
   g('edit.paste', 'KeyV', MOD),
+  g('edit.apply', 'Enter', MOD),
   g('help.keymap', 'Slash', SHIFT),
   g('settings.open', 'Comma', MOD),
   g('export.open', 'KeyE', { mod: true, shift: true }),
@@ -110,6 +111,7 @@ export const DEFAULT_KEYMAP: readonly KeyBinding[] = [
   pad('hold.solo', 'KeyB'),
   pad('hold.erase', 'Backspace'),
   pad('hold.repeat', 'KeyN'),
+  pad('hold.fill', 'KeyG'),
 
   ...KEYS_NOTE_CODES.map((code, i) => keys(`keys.note.${i}`, code)),
   keys('keys.octaveDown', 'KeyZ'),
@@ -123,6 +125,9 @@ export const DEFAULT_KEYMAP: readonly KeyBinding[] = [
   step('step.barPrev', 'ArrowLeft', SHIFT),
   step('step.barNext', 'ArrowRight', SHIFT),
   step('step.clearSound', 'Backspace'),
+  step('step.generate', 'KeyT'),
+  step('step.lengthDown', 'ArrowUp', SHIFT),
+  step('step.lengthUp', 'ArrowDown', SHIFT),
 ];
 
 /** Primer atajo de una acción (en su contexto o en global). */

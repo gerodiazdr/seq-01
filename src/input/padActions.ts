@@ -43,6 +43,7 @@ export function padActions(): ActionDef[] {
     hold('hold.solo', 'Solo (mantener)', 'solo'),
     hold('hold.erase', 'Borrar en vivo (mantener)', 'erase'),
     hold('hold.repeat', 'Note repeat (mantener)', 'repeat', stopRepeats),
+    hold('hold.fill', 'Fill (mantener)', 'fill'),
   ];
 }
 

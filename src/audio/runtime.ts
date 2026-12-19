@@ -142,6 +142,7 @@ function createRuntime(): Runtime {
     launchMode: () => useSettings.getState().launchQuantize,
     viewGroup: () => useUi.getState().groupIndex,
     addEvent: addRecordedEvent,
+    fill: () => useUi.getState().hold === 'fill',
   });
 
   const song = new SongConductor({

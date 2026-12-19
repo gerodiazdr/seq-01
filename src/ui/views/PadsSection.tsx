@@ -15,10 +15,10 @@ const TITLE = { pad: 'Pads', keys: 'Teclado', step: 'Pasos' } as const;
 const HINTS = {
   pad: [
     '⇧ + tecla: seleccionar · T: 16 velocidades',
-    'mantener M mute · B solo · N repeat · ⌫ borrar',
+    'mantener M mute · B solo · N repeat · G fill · ⌫ borrar',
   ],
   keys: ['acordes en sonidos polifónicos', 'en drums, la tecla transpone'],
-  step: ['⇧ + tecla: seleccionar paso', '⇧ ← →: compás · ⌫: borrar pasos'],
+  step: ['⇧ + tecla: seleccionar paso · T: generar', '⇧ ← →: compás · ⇧ ↑ ↓: largo · ⌫: borrar'],
 } as const;
 
 export function PadsSection() {
@@ -31,7 +31,13 @@ export function PadsSection() {
   const { gi, si, group } = useSelection();
   const holdText =
     hold &&
-    { mute: 'M · mute', solo: 'B · solo', erase: '⌫ · borrar', repeat: `N · repeat ${rate}` }[hold];
+    {
+      mute: 'M · mute',
+      solo: 'B · solo',
+      erase: '⌫ · borrar',
+      repeat: `N · repeat ${rate}`,
+      fill: 'G · fill',
+    }[hold];
   const sound = group.sounds[si]!;
 
   return (

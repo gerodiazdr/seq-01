@@ -92,3 +92,8 @@
   height: 4px;
   background: currentColor;
 }
+
+/* Fuera del largo propio del sonido (polimetría): no suena. */
+.step[data-off] {
+  opacity: 0.35;
+}

@@ -14,6 +14,8 @@ export const PATTERN_SLOTS = 16;
 export const MAX_SCENES = 16;
 export const MAX_INSERTS = 3;
 export const MAX_PATTERN_BARS = 8;
+/** Tope de pasos de 1/16 de una fila (8 compases). */
+export const GRID_STEPS_MAX = 128;
 
 export type FxSlot = { type: string; bypass: boolean; params: Record<string, number> };
 

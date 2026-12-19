@@ -38,10 +38,14 @@ export function startVisualLoop(rt: Runtime): () => void {
     rt.visual.drainInto(t, drained);
     const viewGroup = useUi.getState().groupIndex;
     let step: number | null | undefined;
+    let phases: number[] | null = null;
     for (const e of drained) {
       switch (e.kind) {
         case 'step':
-          if (e.group === viewGroup) step = e.ref;
+          if (e.group === viewGroup) {
+            step = e.ref;
+            phases = e.phases ?? null;
+          }
           break;
         case 'stop':
           step = null;
@@ -64,7 +68,7 @@ export function startVisualLoop(rt: Runtime): () => void {
           break;
       }
     }
-    if (step !== undefined) setPlayhead(step);
+    if (step !== undefined) setPlayhead(step, phases);
 
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
     last = now;

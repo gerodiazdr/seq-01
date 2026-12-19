@@ -1,6 +1,7 @@
 /**
  * Proyecto demo (124 BPM): escena 1 house (PUNCH + bajo FM + stabs de bell), escena 2
- * electro (BOOM + acid bass de SUBTRACT), escena 3 breakdown.
+ * electro (BOOM + acid bass de SUBTRACT), escena 3 breakdown. Muestra probabilidad y
+ * ratchets en los hats, polimetría (shaker de 12 pasos), una condición 1:2 y un fill con G.
  */
 import {
   createEvent,
@@ -42,19 +43,35 @@ export function patternFrom(name: string, rows: Record<number, string>, bars = 1
 
 // PUNCH (grupo B): 0 kick · 2 snare · 4 clap · 5 clap room · 6 closed hat · 7 open hat ·
 // 8 rim · 12 crash · 13 ride · 14 shaker · 15 tambourine
-const house = patternFrom(
-  'house',
-  {
-    0: 'x...x...x...x... x...x...x...x...',
-    4: '....x.......x... ....x.......x...',
-    6: '.g.g.g.g.g.p.g.g .g.g.g.g.g.p.g2',
-    7: '..o...o...o...o. ..o...o...o...o.',
-    8: '................ ...........o..o.',
-    12: 'o............... ................',
-    14: 'g.gpg.g.g.gpg.g. g.gpg.g.g.gpg.g.',
-  },
-  2,
-);
+const house = (() => {
+  const p = patternFrom(
+    'house',
+    {
+      0: 'x...x...x...x... x...x...x...x...',
+      4: '....x.......x... ....x.......x...',
+      6: '.g.g.g.g.g.p.g.g .g.g.g.g.g.p.g2',
+      7: '..o...o...o...o. ..o...o...o...o.',
+      8: '................ ...........o..o.',
+      12: 'o............... ................',
+      // Polimetría: el shaker tiene 12 pasos contra los 16 del kick (vuelve a coincidir cada 3 compases).
+      14: 'g.gpg.g.g.gp',
+    },
+    2,
+  );
+  p.soundLength[14] = 12;
+  // Condición 1:2: el clap room del final suena una vuelta sí y otra no.
+  p.events.push(createEvent({ sound: 5, tick: 30 * 24, velocity: 90, cond: '1:2' }));
+  // Fill: redoble de snare al final del compás 2, solo con G mantenida.
+  for (const [step, velocity, ratchet] of [
+    [28, 70, 1],
+    [29, 85, 1],
+    [30, 100, 2],
+    [31, 115, 3],
+  ] as const) {
+    p.events.push(createEvent({ sound: 2, tick: step * 24, velocity, ratchet, cond: 'fill' }));
+  }
+  return p;
+})();
 
 const breakdown = patternFrom(
   'break',

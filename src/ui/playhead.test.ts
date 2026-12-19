@@ -6,7 +6,7 @@ describe('playhead', () => {
     setPlayhead(3);
     const fn = vi.fn();
     const off = onPlayhead(fn);
-    expect(fn).toHaveBeenLastCalledWith(3);
+    expect(fn).toHaveBeenLastCalledWith(3, null);
     setPlayhead(3);
     setPlayhead(4);
     setPlayhead(null);
@@ -14,5 +14,16 @@ describe('playhead', () => {
     off();
     setPlayhead(5);
     expect(fn).toHaveBeenCalledTimes(3);
+  });
+
+  it('pasa la posición de cada fila (polimetría)', () => {
+    const fn = vi.fn();
+    const off = onPlayhead(fn);
+    const phases = [0, 48, 96];
+    setPlayhead(24, phases);
+    expect(fn).toHaveBeenLastCalledWith(24, phases);
+    setPlayhead(null, phases);
+    expect(fn).toHaveBeenLastCalledWith(null, null);
+    off();
   });
 });
