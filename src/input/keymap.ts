@@ -114,6 +114,7 @@ export const DEFAULT_KEYMAP: readonly KeyBinding[] = [
   pad('hold.fill', 'KeyG'),
 
   ...KEYS_NOTE_CODES.map((code, i) => keys(`keys.note.${i}`, code)),
+  keys('keys.page', 'KeyQ'),
   keys('keys.octaveDown', 'KeyZ'),
   keys('keys.octaveUp', 'KeyX'),
   keys('keys.velDown', 'KeyC'),

@@ -10,6 +10,7 @@ import { QUANTIZE_TICKS, useSettings } from '../state/settings';
 import { useTransport } from '../state/transport';
 import { useUi } from '../state/ui';
 import { flashPad } from './padFlash';
+import { keyNotes } from '../sequencer/scales';
 
 /** Notas de sintes sostenidas por un pad apretado (se sueltan al levantar). */
 const heldPadNotes = new Map<number, { group: number; sound: number; id: number }>();
@@ -108,76 +109,97 @@ export function stopRepeats(): void {
 
 // ── Modo KEYS ────────────────────────────────────────────────────────────────
 
-type HeldNote = {
+type HeldKey = {
   group: number;
   sound: number;
-  note: number;
-  id: number;
-  repeat: boolean;
-  /** Evento grabado (para fijar su largo en el noteOff) y tick de inicio. */
-  rec: { slot: number; eventId: string; tick: number } | null;
+  /** Notas que tocó la tecla (con acordes, varias; punto de falla 16). */
+  notes: number[];
+  /** Id de voz de cada nota (0 = drum o sin voz). */
+  ids: number[];
+  via: 'direct' | 'repeat' | 'arp';
+  /** Eventos grabados (para fijar su largo en el noteOff) y tick de inicio. */
+  rec: { slot: number; eventId: string }[];
+  recTick: number;
 };
 
-const heldKeys = new Map<number, HeldNote>();
+const heldKeys = new Map<number, HeldKey>();
 
 function publishHeld(): void {
-  useUi.getState().setHeldNotes([...heldKeys.values()].map((h) => h.note));
+  const direct = [...heldKeys.values()].flatMap((h) => h.notes);
+  const arp = getRuntime()?.arp.held ?? [];
+  useUi.getState().setHeldNotes([...new Set([...direct, ...arp])]);
 }
 
-/** Nota del modo KEYS (índice 0–17 desde el C de la octava actual) apretada. */
+/** Tecla del modo KEYS (índice 0–17 de KEYS_NOTE_CODES) apretada. */
 export function keyNoteOn(index: number): void {
   const ui = useUi.getState();
   const rt = getRuntime();
   if (!rt || heldKeys.has(index)) return;
+  const project = useProject.getState().project;
+  // Con escala, la fila de arriba está apagada; con acorde, una tecla toca varias notas.
+  const notes = keyNotes(index, ui.octave, project.keys);
+  if (!notes?.length) return;
   ui.noteInteraction();
   const gi = ui.groupIndex;
   const si = ui.soundIndex;
-  const note = (ui.octave + 2) * 12 + index;
-  if (note < 0 || note > 127) return;
+  const base = { group: gi, sound: si, notes, ids: [] as number[], rec: [], recTick: 0 };
   if (ui.hold === 'repeat') {
-    rt.noteRepeat.press(gi, si, ui.velocity, note);
-    heldKeys.set(index, { group: gi, sound: si, note, id: 0, repeat: true, rec: null });
+    for (const n of notes) rt.noteRepeat.press(gi, si, ui.velocity, n);
+    heldKeys.set(index, { ...base, via: 'repeat' });
+    return publishHeld();
+  }
+  if (project.keys.arp.mode !== 'off') {
+    for (const n of notes) rt.arp.press(gi, si, n, ui.velocity);
+    heldKeys.set(index, { ...base, via: 'arp' });
     return publishHeld();
   }
   const now = rt.ctx.currentTime;
-  const id = rt.player.noteOn(gi, si, now, note, ui.velocity);
-  if (id < 0) return;
-  flashPad(si, ui.velocity);
-  let rec: HeldNote['rec'] = null;
   const t = useTransport.getState();
-  if (t.rec !== 'off' && t.playing) {
-    const tick = rt.sequencer.tickAt(
-      now - outputLatencyOf(rt.ctx),
-      useProject.getState().project.swing,
-    );
-    const q = QUANTIZE_TICKS[useSettings.getState().inputQuantize];
-    const r = rt.sequencer.record(gi, si, tick, ui.velocity, q, q ?? 24, note);
-    if (r) rec = { slot: r.slot, eventId: r.id, tick };
+  const recording = t.rec !== 'off' && t.playing;
+  const tick = recording ? rt.sequencer.tickAt(now - outputLatencyOf(rt.ctx), project.swing) : 0;
+  const q = QUANTIZE_TICKS[useSettings.getState().inputQuantize];
+  const held: HeldKey = { ...base, via: 'direct', recTick: tick };
+  for (const n of notes) {
+    const id = rt.player.noteOn(gi, si, now, n, ui.velocity);
+    held.ids.push(Math.max(0, id));
+    if (id < 0) continue;
+    if (recording) {
+      const r = rt.sequencer.record(gi, si, tick, ui.velocity, q, q ?? 24, n);
+      if (r) held.rec.push({ slot: r.slot, eventId: r.id });
+    }
   }
-  heldKeys.set(index, { group: gi, sound: si, note, id, repeat: false, rec });
+  flashPad(si, ui.velocity);
+  heldKeys.set(index, held);
   publishHeld();
 }
 
-/** Nota del modo KEYS soltada: noteOff y, si se estaba grabando, el largo real. */
+/** Tecla del modo KEYS soltada: noteOff de sus notas y, si se grababa, su largo real. */
 export function keyNoteOff(index: number): void {
   const rt = getRuntime();
   const h = heldKeys.get(index);
   if (!rt || !h) return;
   heldKeys.delete(index);
-  publishHeld();
-  if (h.repeat) return rt.noteRepeat.release(h.group, h.sound, h.note);
-  const now = rt.ctx.currentTime;
-  rt.player.noteOff(h.group, h.sound, now, h.id);
-  if (h.rec) {
-    const off = rt.sequencer.tickAt(
-      now - outputLatencyOf(rt.ctx),
-      useProject.getState().project.swing,
-    );
-    setEventLength(h.group, h.rec.slot, h.rec.eventId, off - h.rec.tick);
+  if (h.via === 'repeat') {
+    for (const n of h.notes) rt.noteRepeat.release(h.group, h.sound, n);
+  } else if (h.via === 'arp') {
+    for (const n of h.notes) rt.arp.release(n);
+  } else {
+    const now = rt.ctx.currentTime;
+    h.ids.forEach((id) => rt.player.noteOff(h.group, h.sound, now, id));
+    if (h.rec.length) {
+      const off = rt.sequencer.tickAt(
+        now - outputLatencyOf(rt.ctx),
+        useProject.getState().project.swing,
+      );
+      for (const r of h.rec) setEventLength(h.group, r.slot, r.eventId, off - h.recTick);
+    }
   }
+  publishHeld();
 }
 
-/** Suelta todas las notas del modo KEYS (pérdida de foco, cambio de modo). */
+/** Suelta todas las notas del modo KEYS y frena el arpegiador (foco, pestaña, modo). */
 export function releaseAllKeys(): void {
   for (const index of [...heldKeys.keys()]) keyNoteOff(index);
+  getRuntime()?.arp.releaseAll();
+  publishHeld();
 }

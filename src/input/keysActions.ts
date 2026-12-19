@@ -18,6 +18,11 @@ export function keysActions(): ActionDef[] {
       run: () => keyNoteOn(i),
       release: () => keyNoteOff(i),
     })),
+    {
+      id: 'keys.page',
+      label: 'Página KEYS (escala, acordes, arpegiador)',
+      run: () => ui().setKeysPage(!ui().keysPage),
+    },
     { id: 'keys.octaveDown', label: 'Octava −1', run: () => ui().setOctave(ui().octave - 1) },
     { id: 'keys.octaveUp', label: 'Octava +1', run: () => ui().setOctave(ui().octave + 1) },
     {

@@ -75,7 +75,7 @@ Mientras `M` o `B` están apretadas, los pads muestran el estado de mute/solo.
 
 ## KEYS
 
-El sonido seleccionado se toca cromático, con el layout de piano de los DAWs.
+El sonido seleccionado se toca cromático, con el layout de piano de los DAWs. Con una **escala** (página KEYS, `Q`), la fila de abajo toca 11 grados seguidos desde la tónica y la de arriba se apaga; con **acorde**, cada tecla toca la tríada o la séptima diatónica de su grado. El **arpegiador** arpegia lo que se mantiene, alineado a la grilla.
 
 ```
   W E   T Y U   O P
@@ -90,6 +90,7 @@ El sonido seleccionado se toca cromático, con el layout de piano de los DAWs.
 | -------------------- | ---------------------------------------------------------------------- | ----------------------------------- |
 | tecla de nota        | Toca la nota (acordes en los sonidos polifónicos; en drums, transpone) | `keys.note.0`…`keys.note.17`        |
 | `Z` / `X`            | Octava −1 / +1                                                         | `keys.octaveDown` / `keys.octaveUp` |
+| `Q`                  | Página KEYS de los encoders: escala, tónica, acorde y arpegiador       | `keys.page`                         |
 | `C` / `V`            | Velocity −10 / +10                                                     | `keys.velDown` / `keys.velUp`       |
 | mantener `N` + notas | Note repeat                                                            | `hold.repeat`                       |
 | mantener `G`         | Fill: suenan los pasos `fill` y se callan los `notFill`                | `hold.fill`                         |

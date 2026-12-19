@@ -49,6 +49,7 @@ import { drawSong, type SongInfo } from './songDraw';
 import { drawEuclid } from './generateDraw';
 import { euclid } from '../../sequencer/euclid';
 import { CONDITION_OPTIONS } from '../../sequencer/conditions';
+import { NOTE_NAMES, playScale, SCALE_LABEL, scalePitchClasses } from '../../sequencer/scales';
 import { drawPatternSummary, patternCells, type PatternSummary } from './patternDraw';
 import { songLengthTicks, songTimeline } from '../../sequencer/song';
 import { PPQ } from '../../audio/scheduler/timing';
@@ -259,6 +260,7 @@ function drawSound(ctx: CanvasRenderingContext2D, w: number, h: number, now: num
         chord: chordName(ui.heldNotes),
         voices: fm4 || sub ? (levels?.voices ?? 0) : null,
         color: group.color,
+        ...scaleInfo(),
       },
       rest,
     );
@@ -294,6 +296,17 @@ function draw(ctx: CanvasRenderingContext2D, w: number, h: number, now: number) 
 }
 
 const NOTICE_MS = 5000;
+
+/** Escala del modo KEYS para el mini teclado. */
+function scaleInfo(): { scale: Set<number> | null; root: number; scaleLabel: string | null } {
+  const k = useProject.getState().project.keys;
+  const scale = playScale(k);
+  return {
+    scale: scalePitchClasses(k),
+    root: k.root,
+    scaleLabel: scale ? `${NOTE_NAMES[k.root]} ${SCALE_LABEL[scale]}` : null,
+  };
+}
 
 function patternSummary(): PatternSummary | null {
   const { gi, group } = currentSelection();

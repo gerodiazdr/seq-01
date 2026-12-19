@@ -14,6 +14,7 @@ import { createMetronome, type Metronome } from './metronome';
 import { Mixer } from './mixer';
 import { loadSynthWorklet } from './engines/synth/node';
 import { NoteRepeat } from './noteRepeat';
+import { Arpeggiator } from './arp';
 import { SampleBank } from './samples';
 import { createPlayer, type Player } from './player';
 import { Sequencer } from './sequencer';
@@ -36,6 +37,7 @@ export type Runtime = {
   sequencer: Sequencer;
   song: SongConductor;
   noteRepeat: NoteRepeat;
+  arp: Arpeggiator;
   visual: VisualQueue;
   dispose: () => void;
 };
@@ -153,7 +155,17 @@ function createRuntime(): Runtime {
     loop: true,
   });
 
-  let freeRepeat = false;
+  // Relojes propios (note repeat, arpegiador) que mantienen vivo el reloj sin transporte.
+  const freeRunners = new Set<string>();
+  const setFree = (who: string, running: boolean) => {
+    if (running) {
+      freeRunners.add(who);
+      clock.start();
+    } else {
+      freeRunners.delete(who);
+      if (!transport.isPlaying && freeRunners.size === 0) clock.stop();
+    }
+  };
   const noteRepeat = new NoteRepeat({
     player,
     visual,
@@ -165,11 +177,24 @@ function createRuntime(): Runtime {
       if (useTransport.getState().rec !== 'off')
         sequencer.recordAt(gi, sound, tick, velocity, length);
     },
-    onFreeRunning: (running) => {
-      freeRepeat = running;
-      if (running) clock.start();
-      else if (!transport.isPlaying) clock.stop();
+    onFreeRunning: (running) => setFree('repeat', running),
+  });
+
+  const arp = new Arpeggiator({
+    player,
+    visual,
+    main: transport,
+    now: () => ctx.currentTime,
+    bpm: () => useProject.getState().project.bpm,
+    settings: () => {
+      const a = useProject.getState().project.keys.arp;
+      return { ...a, rateTicks: REPEAT_TICKS[a.rate] };
     },
+    record: (gi, sound, tick, velocity, length, note) => {
+      if (useTransport.getState().rec !== 'off')
+        sequencer.recordAt(gi, sound, tick, velocity, length, note);
+    },
+    onFreeRunning: (running) => setFree('arp', running),
   });
 
   // Orden: la song antes que el secuenciador (le pide el cambio de escena de esta ventana) y
@@ -177,6 +202,7 @@ function createRuntime(): Runtime {
   transport.addListener(song);
   transport.addListener(sequencer);
   transport.addListener(noteRepeat);
+  transport.addListener(arp);
   transport.addListener(metronome);
   transport.addListener({
     onStop: (time) => {
@@ -190,6 +216,7 @@ function createRuntime(): Runtime {
   const clock = createClock(() => {
     transport.pump();
     noteRepeat.pump();
+    arp.pump();
     if (transport.skips !== skips) {
       skips = transport.skips;
       warnDev('el reloj se atrasó y se saltearon eventos');
@@ -204,18 +231,30 @@ function createRuntime(): Runtime {
         clock.start();
       } else {
         transport.stop();
-        if (!freeRepeat) clock.stop();
+        if (freeRunners.size === 0) clock.stop();
       }
     } else if (s.playing && s.restartSeq !== prev.restartSeq) {
       transport.start(s.rec === 'countIn' ? -TICKS_PER_BAR : 0);
     }
   });
 
+  // El arpegiador se frena al perder el foco, al ocultar la pestaña o al salir de KEYS,
+  // aunque esté en latch (punto de falla 16).
+  const stopArp = () => {
+    if (!arp.active) return;
+    arp.releaseAll();
+    useUi.getState().setHeldNotes([]);
+  };
   const onVisibility = () => {
     transport.lookahead = document.hidden ? LOOKAHEAD_HIDDEN : LOOKAHEAD;
+    if (document.hidden) stopArp();
     transport.pump();
   };
   document.addEventListener('visibilitychange', onVisibility);
+  window.addEventListener('blur', stopArp);
+  const unsubscribeMode = useUi.subscribe((s, prev) => {
+    if (s.mode !== prev.mode && s.mode !== 'keys') stopArp();
+  });
   onVisibility();
 
   // Safari puede volver a suspender el contexto: se reanuda en el próximo gesto.
@@ -237,11 +276,14 @@ function createRuntime(): Runtime {
     sequencer,
     song,
     noteRepeat,
+    arp,
     visual,
     dispose() {
       unsubscribe();
       unsubscribeProject();
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('blur', stopArp);
+      unsubscribeMode();
       window.removeEventListener('pointerdown', resume, true);
       window.removeEventListener('keydown', resume, true);
       transport.stop();

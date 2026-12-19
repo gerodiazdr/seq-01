@@ -221,3 +221,14 @@ El usuario pasó un spec v2 (SEQ-01, fases 0–10) que suma tira fija, ducking, 
   - **Tope:** `steps` va hasta los pasos del pattern.
 - **D-137 · Largo por teclado.** `⇧↑`/`⇧↓` en STEP cambian el largo del sonido de a 1 paso, entre 1 y el largo del pattern; llegar al largo del pattern lo deja en `null`.
 - **D-138 · Demo.** El shaker de PUNCH tiene 12 pasos contra el kick de 16 (vuelven a coincidir cada 3 compases). El clap room del final del compás 2 tiene `1:2`. Hay un redoble de snare (con ratchets) que solo suena con `G` mantenida.
+
+## Spec v2 · Fase 4 (delta)
+
+- **D-139 · Escalas y acordes.** Con escala, la fila de abajo de KEYS (A S D F G H J K L ; ') toca 11 grados seguidos desde la tónica de la octava actual (octava 3: C3 = 60, más la tónica). La fila de arriba queda apagada y en pantalla se ve deshabilitada. Con acorde, cada tecla toca la tríada o la séptima diatónica de su grado, apilando terceras de la escala; en las pentatónicas eso da acordes abiertos. Con escala en off y acorde prendido se usa mayor: el teclado pasa a tocar grados, como pide el spec. Ajustes de escala: mayor, menor, dórica, frigia, mixolidia, pentatónicas y blues.
+- **D-140 · Teclas con varias notas.** Cada tecla guarda en el keydown las notas y voces que disparó, así el keyup las suelta aunque mientras tanto cambien la octava, la escala o el acorde (punto de falla 16). Con REC, cada nota del acorde se graba como un evento con su largo real.
+- **D-141 · Arpegiador.** Es una clase hermana del note repeat: va alineado a la grilla del transporte y, con el transporte parado, usa un transporte propio al tempo.
+  - **Modos:** up, down, up-down (sin repetir los extremos), random y tocado (en el orden en que se apretaron), con 1 a 3 octavas y un gate del 5 al 100 % del paso.
+  - **Latch:** mantiene el acorde al soltar; la próxima tecla, con todo suelto, arranca otro.
+  - **Cuándo se frena:** con blur, con la pestaña oculta y al salir de KEYS, aunque esté en latch.
+  - **REC:** con REC y el transporte andando, cada nota del arpegio se graba por separado.
+- **D-142 · Página KEYS.** `Q` en KEYS abre la página KEYS de los encoders (scale, root, chord, arp, rate, octaves, gate, latch). Esos ajustes viven en `project.keys`: se guardan con el proyecto pero no entran en el undo, como el tempo. El mini teclado del display marca la escala con puntos (la tónica, en color).

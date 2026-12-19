@@ -55,6 +55,8 @@ type UiState = {
   velocityPads: boolean;
   /** Sesión de GENERAR (T en STEP) con su preview, o null. */
   generate: GenerateParams | null;
+  /** Página KEYS de los encoders (Q en el modo KEYS). */
+  keysPage: boolean;
   /** Aviso que el display muestra unos segundos (por ejemplo, un archivo que no se pudo leer). */
   notice: { title: string; body: string; at: number } | null;
   setMode: (mode: InputMode) => void;
@@ -78,6 +80,7 @@ type UiState = {
   showPatternSummary: () => void;
   setVelocityPads: (on: boolean) => void;
   setGenerate: (g: GenerateParams | null) => void;
+  setKeysPage: (on: boolean) => void;
 };
 
 export type Modal = 'keymap' | 'settings' | 'export' | 'projects';
@@ -108,6 +111,7 @@ export const useUi = create<UiState>()((set) => ({
   patternShownAt: null,
   velocityPads: false,
   generate: null,
+  keysPage: false,
   setMode: (mode) => set({ mode }),
   selectGroup: (index) =>
     set({
@@ -144,4 +148,5 @@ export const useUi = create<UiState>()((set) => ({
   showPatternSummary: () => set({ patternShownAt: now(), lastInteraction: now() }),
   setVelocityPads: (velocityPads) => set({ velocityPads }),
   setGenerate: (generate) => set({ generate, lastInteraction: now() }),
+  setKeysPage: (keysPage) => set({ keysPage, lastInteraction: now() }),
 }));

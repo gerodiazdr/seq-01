@@ -18,6 +18,7 @@ import {
   writeTargetParam,
 } from '../../state/fxTarget';
 import { EncoderBank } from '../components/Encoder/EncoderBank';
+import { KEYS_PARAMS, readKeysParam, writeKeysParam } from '../../state/keysSettings';
 import { generateParams, maxGenerateSteps, setGenerateParam } from '../../state/generateActions';
 
 const gestures = {
@@ -36,10 +37,35 @@ export function EncoderSection() {
   const selectedStep = useUi((s) => s.selectedStep);
   const fxTarget = useUi((s) => s.fxTarget);
   const generate = useUi((s) => s.generate);
+  const keysPage = useUi((s) => s.keysPage);
+  const mode = useUi((s) => s.mode);
   const project = useProject((s) => s.project);
   useSettings((s) => s.grid);
   useTransport((s) => s.queued[gi]);
   const { setParamPage, armEncoder, touchParam } = useUi.getState();
+
+  if (keysPage && mode === 'keys') {
+    const page: ParamPage = {
+      name: 'ESCALA · ARP',
+      params: Array.from({ length: ENCODERS_PER_PAGE }, (_, i) => KEYS_PARAMS[i] ?? null),
+    };
+    const values = Object.fromEntries(
+      KEYS_PARAMS.map((p) => [p.id, readKeysParam(project.keys, p.id)]),
+    );
+    return (
+      <EncoderBank
+        layer="KEYS"
+        pages={[page]}
+        pageIndex={0}
+        values={values}
+        armed={armed}
+        onPageChange={() => {}}
+        onArm={armEncoder}
+        onChange={writeKeysParam}
+        onTouch={touchParam}
+      />
+    );
+  }
 
   if (generate) {
     const specs = generateParams(maxGenerateSteps());

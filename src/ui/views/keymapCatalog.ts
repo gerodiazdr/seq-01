@@ -77,6 +77,7 @@ const SHORT: Record<string, string> = {
   'step.generate': 'generar',
   'step.lengthDown': 'largo −',
   'step.lengthUp': 'largo +',
+  'keys.page': 'KEYS',
   'keys.octaveDown': 'octava −',
   'keys.octaveUp': 'octava +',
   'keys.velDown': 'vel −',

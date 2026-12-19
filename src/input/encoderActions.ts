@@ -2,6 +2,7 @@ import { formatParam, fromNormalized, toNormalized } from '../audio/params';
 import { setSoundParam, useProject } from '../state/project';
 import { readTargetParam, targetParams, writeTargetParam } from '../state/fxTarget';
 import { generateParams, maxGenerateSteps, setGenerateParam } from '../state/generateActions';
+import { KEYS_PARAMS, readKeysParam, writeKeysParam } from '../state/keysSettings';
 import { editSlot, selectedStepEvents, setStepProp, stepTicks } from '../state/sequencerActions';
 import { readStepProp, stepParams } from '../state/stepParams';
 import { currentSelection } from '../state/selection';
@@ -16,6 +17,23 @@ export function nudgeArmedEncoder(dir: 1 | -1, fine: boolean): void {
   const index = ui.armedEncoder;
   if (index === null) return;
   const { gi, si, sound, group } = currentSelection();
+  if (ui.keysPage && ui.mode === 'keys') {
+    const p = KEYS_PARAMS[index];
+    if (!p) return;
+    const cur = readKeysParam(useProject.getState().project.keys, p.id);
+    const value = fromNormalized(
+      p,
+      applyWheel(p, toNormalized(p, cur), -dir * WHEEL_NOTCH_PX, fine),
+    );
+    writeKeysParam(p.id, value);
+    ui.touchParam({
+      label: p.label,
+      text: formatParam(p, value),
+      encoder: index,
+      n: toNormalized(p, value),
+    });
+    return;
+  }
   if (ui.generate) {
     const p = generateParams(maxGenerateSteps())[index];
     if (!p) return;

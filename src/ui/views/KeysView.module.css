@@ -93,3 +93,10 @@
   composes: hint from '../text.module.css';
   margin-left: auto;
 }
+
+/* Con escala, la fila de arriba no toca nada. */
+.black[data-disabled],
+.white[data-disabled] {
+  opacity: 0.25;
+  cursor: default;
+}

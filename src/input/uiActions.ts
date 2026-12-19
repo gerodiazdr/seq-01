@@ -35,6 +35,7 @@ export function uiActions(): ActionDef[] {
         ui().setFxTarget(null);
         ui().setVelocityPads(false);
         ui().setGenerate(null);
+        ui().setKeysPage(false);
       },
     },
     {

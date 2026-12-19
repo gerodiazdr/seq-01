@@ -197,6 +197,10 @@ export type MiniKeysInfo = {
   chord: string | null;
   voices: number | null;
   color: string;
+  /** Escala activa (clases de altura) y su tónica, o null en cromático. */
+  scale?: Set<number> | null;
+  root?: number;
+  scaleLabel?: string | null;
 };
 
 /** Mini teclado del modo KEYS (abajo del display): octava, notas sostenidas, acorde y voces. */
@@ -215,7 +219,9 @@ export function drawMiniKeys(
   ctx.font = `10px ${MONO}`;
   ctx.fillStyle = color.displayInk2;
   ctx.textBaseline = 'middle';
-  const label = `OCT ${k.octave} · ${noteName(base)}–${noteName(base + 17)}`;
+  const label = k.scaleLabel
+    ? `${k.scaleLabel} · OCT ${k.octave}`
+    : `OCT ${k.octave} · ${noteName(base)}–${noteName(base + 17)}`;
   ctx.fillText(label, 0, y + 11);
   const x0 = ctx.measureText(label).width + 12;
   const whites = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17];
@@ -229,6 +235,18 @@ export function drawMiniKeys(
     ctx.fillStyle = k.held.includes(base + i) ? k.color : color.display;
     ctx.fillRect(x0 + n * 19 - 6, y, 12, 13);
   });
+  // La escala sobre el teclado: un punto en cada nota de la escala (la tónica, en color).
+  if (k.scale) {
+    const dot = (cx: number, cy: number, pc: number) => {
+      if (!k.scale!.has(pc)) return;
+      ctx.fillStyle = pc === k.root ? k.color : color.displayInk2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, pc === k.root ? 3 : 2, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    whites.forEach((i, n) => dot(x0 + n * 19 + 9, y + 17, (base + i) % 12));
+    blacks.forEach((i) => dot(x0 + (whites.indexOf(i - 1) + 1) * 19, y + 8, (base + i) % 12));
+  }
   let x = x0 + whites.length * 19 + 12;
   if (k.chord) {
     ctx.fillStyle = color.displayInk;
