@@ -180,7 +180,7 @@ Registro de decisiones donde el spec deja margen o donde elegí algo distinto. U
 
 El usuario pasó un spec v2 (SEQ-01, fases 0–10) que suma tira fija, ducking, FX en vivo, resampleo, chop, condiciones, polimetría, generador euclídeo, escalas y arpegiador, vista MIX, stems y link para compartir. Lo que ya estaba hecho del v1 se conserva; cada fase implementa solo lo que falta.
 
-- **D-123 · Nombre SEQ-01.** El spec v2 pide **SEQ-01** (con cero), slug `seq-01` y extensión `.seq01`; reemplaza a D-001 y D-122. La primera vez que abre con el nombre nuevo, la app copia lo guardado con el anterior: la base `seq-o1` (proyectos, samples y meta) y las claves `seq-o1:*` de localStorage. No borra nada. Los archivos `.seqo1` y los keymaps viejos se siguen importando. Renombrar el repo de GitHub (`seq-o1` → `seq-01`) queda para cuando el usuario lo apruebe.
+- **D-123 · Nombre SEQ-01.** El spec v2 pide **SEQ-01** (con cero), slug `seq-01` y extensión `.seq01`; reemplaza a D-001 y D-122. La primera vez que abre con el nombre nuevo, la app copia lo guardado con el anterior: la base `seq-o1` (proyectos, samples y meta) y las claves `seq-o1:*` de localStorage. No borra nada. Los archivos `.seqo1` y los keymaps viejos se siguen importando. El repo de GitHub se renombró a `seq-01` al cerrar la v2, con el OK del usuario.
 - **D-124 · Schema v2.** El spec pide que todo el modelo exista desde el schema v1, pero ya había proyectos guardados con el v1 anterior, así que el modelo completo es el schema **v2** y la migración 1 → 2 agrega lo que falta:
   - en cada sonido, `strip` (filtro, reso y drive en 0, 10 y 0) y `duck: null`;
   - en cada grupo, `duck: null`;

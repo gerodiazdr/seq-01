@@ -25,7 +25,7 @@ Spec v2 completo el 2026-12-19. Cada fase cerró con typecheck, lint, formato y 
 | 9 · Stems y link para compartir                    | ✅ 2026-12-19                                        |
 | 10 · Pulido, performance, navegadores y deploy     | ✅ 2026-12-19 (deploy en Vercel a cargo del usuario) |
 
-Pendiente de confirmación del usuario (acciones hacia afuera): subir los commits locales a GitHub y renombrar el repo `gerodiazdr/seq-o1` → `seq-01` (la app ya se llama SEQ-01).
+Repo público en GitHub: https://github.com/gerodiazdr/seq-01 (rama `main`), renombrado desde `seq-o1` el 2026-12-19 con el OK del usuario; GitHub redirige la URL vieja.
 
 ## Cómo correrlo
 
@@ -191,6 +191,6 @@ Lo que pide cada fase del spec v2 (§11), para probar a mano en Chrome. Todo arr
 
 ## Próximo paso
 
-- Con el OK del usuario: push de los commits locales a `main` y renombrar el repo de GitHub a `seq-01`. Hoy está en https://github.com/gerodiazdr/seq-o1.
+- El deploy en Vercel lo hace el usuario; con el repo conectado, cada push a `main` redeploya.
 - QA manual de la lista de arriba en Chrome y una pasada a mano en Safari real.
 - Fuera de alcance (spec §13): parameter locks, MIDI, grabación desde el micrófono, compases distintos de 4/4, mobile.
