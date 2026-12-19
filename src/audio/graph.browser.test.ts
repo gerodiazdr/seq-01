@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { createDefaultProject } from '../presets/defaultProject';
 import type { Project } from '../state/projectModel';
+import { LIMITER_LOOKAHEAD as LOOKAHEAD } from './clock';
 import { createEngine } from './engine';
 import { Mixer } from './mixer';
+import { createPlayer } from './player';
 import { peak, rms, TEST_SR } from './testing/render';
 
 /** Un seno de `freq` entrando al canal del sonido A1, con el proyecto dado. */
@@ -59,5 +61,99 @@ describe('grafo de mezcla', () => {
     osc.stop(0.75);
     const thrown = (await ctx.startRendering()).getChannelData(0);
     expect(rms(thrown, 1, 1.4)).toBeGreaterThan(1e-4);
+  });
+});
+
+/** Un seno de 1 kHz en el canal de A1 y golpes de la fuente (B1, el kick de PUNCH). */
+async function renderDuck(
+  setup: (p: Project) => void,
+  hits: (ctl: { mixer: Mixer; player: ReturnType<typeof createPlayer> }) => void,
+  seconds = 1.2,
+) {
+  const ctx = new OfflineAudioContext(2, Math.round(TEST_SR * seconds), TEST_SR);
+  const engine = createEngine(ctx, { meters: false });
+  const mixer = new Mixer(engine);
+  const p = createDefaultProject();
+  // El kick casi no suena (−60 dB): lo que se mide es el destino.
+  p.groups[1]!.sounds[0]!.level = -60;
+  setup(p);
+  mixer.sync(p, true);
+  const player = createPlayer(engine, mixer, () => p);
+  const osc = ctx.createOscillator();
+  osc.frequency.value = 1000;
+  const g = ctx.createGain();
+  g.gain.value = 0.25;
+  osc.connect(g).connect(mixer.input(0, 0));
+  osc.start(0);
+  osc.stop(seconds * 0.8);
+  hits({ mixer, player });
+  return (await ctx.startRendering()).getChannelData(0);
+}
+
+/** Salto más grande entre dos muestras seguidas (un click es un salto). */
+function maxStep(d: Float32Array, fromS: number, toS: number): number {
+  let m = 0;
+  for (let i = Math.round(fromS * TEST_SR) + 1; i < Math.round(toS * TEST_SR); i++)
+    m = Math.max(m, Math.abs(d[i]! - d[i - 1]!));
+  return m;
+}
+
+const SOUND_DUCK = (p: Project) => {
+  p.groups[0]!.sounds[0]!.duck = { source: { group: 1, sound: 0 }, amount: -12, release: 200 };
+};
+
+describe('ducking', () => {
+  it('el golpe de la fuente baja el destino en ~3 ms, sin clicks, y vuelve en el release', async () => {
+    const d = await renderDuck(SOUND_DUCK, ({ player }) => player.trigger(1, 0, 0.2, 127));
+    const ref = rms(d, 0.1, 0.19);
+    const db = (at: number) =>
+      20 * Math.log10(rms(d, at + LOOKAHEAD - 0.005, at + LOOKAHEAD + 0.005) / ref);
+    expect(db(0.21)).toBeLessThan(-10.5);
+    expect(db(0.21)).toBeGreaterThan(-12.5);
+    // A mitad del release (exponencial en dB): ~−6 dB.
+    expect(db(0.303)).toBeGreaterThan(-7);
+    expect(db(0.303)).toBeLessThan(-5);
+    expect(Math.abs(db(0.45))).toBeLessThan(0.3);
+    // El seno de 1 kHz salta como mucho ~0,036 por muestra; un click saltaría mucho más.
+    expect(maxStep(d, 0.19, 0.3)).toBeLessThan(0.045);
+  });
+
+  it('golpes encimados reprograman desde el valor actual (sin saltos)', async () => {
+    const d = await renderDuck(SOUND_DUCK, ({ player }) => {
+      player.trigger(1, 0, 0.2, 127);
+      player.trigger(1, 0, 0.26, 127);
+    });
+    const ref = rms(d, 0.1, 0.19);
+    const at = 0.265 + LOOKAHEAD;
+    expect(20 * Math.log10(rms(d, at, at + 0.01) / ref)).toBeLessThan(-10.5);
+    expect(maxStep(d, 0.24, 0.3)).toBeLessThan(0.045);
+  });
+
+  it('el ducking de un grupo baja todo el bus; con la fuente muteada no baja', async () => {
+    const groupDuck = (p: Project) => {
+      p.groups[0]!.duck = { source: { group: 1, sound: 0 }, amount: -18, release: 100 };
+    };
+    const d = await renderDuck(groupDuck, ({ player }) => player.trigger(1, 0, 0.2, 127));
+    const ref = rms(d, 0.1, 0.19);
+    const at = 0.205 + LOOKAHEAD;
+    expect(20 * Math.log10(rms(d, at, at + 0.006) / ref)).toBeLessThan(-15);
+    const muted = await renderDuck(
+      (p) => {
+        groupDuck(p);
+        p.groups[1]!.sounds[0]!.mute = true;
+      },
+      ({ player }) => player.trigger(1, 0, 0.2, 127),
+    );
+    expect(
+      Math.abs(20 * Math.log10(rms(muted, 0.204, 0.214) / rms(muted, 0.1, 0.19))),
+    ).toBeLessThan(0.3);
+  });
+
+  it('stop descarta los duckings programados a futuro', async () => {
+    const d = await renderDuck(SOUND_DUCK, ({ player }) => {
+      player.trigger(1, 0, 0.5, 127);
+      player.cancelAfter(0.3);
+    });
+    expect(Math.abs(20 * Math.log10(rms(d, 0.5, 0.52) / rms(d, 0.1, 0.19)))).toBeLessThan(0.3);
   });
 });

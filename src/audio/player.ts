@@ -93,7 +93,7 @@ export function createPlayer(
     }
   };
 
-  const noteOn: Player['noteOn'] = (gi, si, time, note, velocity) => {
+  const play: Player['noteOn'] = (gi, si, time, note, velocity) => {
     const s = getProject().groups[gi]?.sounds[si];
     if (!s || s.engine.type === 'empty') return -1;
     if (s.engine.type === 'drum') {
@@ -142,6 +142,13 @@ export function createPlayer(
     return node.noteOn(time, note, velocity);
   };
 
+  /** Cada golpe que suena avisa al ducking: los destinos que lo tienen de fuente bajan. */
+  const noteOn: Player['noteOn'] = (gi, si, time, note, velocity) => {
+    const id = play(gi, si, time, note, velocity);
+    if (id >= 0) mixer.duckFrom(gi, si, time);
+    return id;
+  };
+
   return {
     noteOn,
     flush: (timeoutMs) =>
@@ -164,6 +171,7 @@ export function createPlayer(
     },
     cancelAfter(time) {
       voices.cancelAfter(time);
+      mixer.cancelDucksAfter(time);
       for (const e of synths.values()) e.node.stop(time);
     },
     stopAll(time) {
