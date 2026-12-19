@@ -15,6 +15,8 @@ export type VisualEvent = {
   ref: number;
   group?: number;
   value?: number;
+  /** En `step`: posición (ticks) de cada fila dentro de su vuelta (polimetría). */
+  phases?: number[];
 };
 
 export const VISUAL_QUEUE_MAX = 2048;

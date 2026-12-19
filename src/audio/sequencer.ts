@@ -1,13 +1,20 @@
 /**
  * Secuenciador: escucha las ventanas del transporte y programa los eventos de los
- * patterns que suenan, con probabilidad reproducible, ratchets, cambio de pattern
- * cuantizado y grabación en vivo.
+ * patterns que suenan, con probabilidad y condiciones reproducibles, ratchets,
+ * polimetría, cambio de pattern cuantizado y grabación en vivo.
+ *
+ * Polimetría (spec §3): cada fila (sonido) tiene su largo y su propio estado
+ * `{anchor, len, loops}`. Un cambio de largo entra al terminar la vuelta de esa fila.
+ * El contador de vueltas (para probabilidad y condiciones) arranca en 0 con play y se
+ * mantiene en los cambios de pattern y de escena; Stop y ⇧Space lo reinician.
  */
+import { passesCondition } from '../sequencer/conditions';
 import { passesProbability } from '../sequencer/probability';
 import { quantizeTick, wrapTick } from '../sequencer/ops';
 import {
   computeGates,
   GROUP_COUNT,
+  SOUNDS_PER_GROUP,
   type NoteEvent,
   type Pattern,
   type Project,
@@ -37,7 +44,19 @@ export type SequencerDeps = {
   viewGroup: () => number;
   /** Agrega un evento grabado y devuelve su id. */
   addEvent: (group: number, slot: number, e: Omit<NoteEvent, 'id'>) => NoteEvent;
+  /** Si la tecla de fill está mantenida (en el export, siempre false). */
+  fill?: () => boolean;
 };
+
+/** Estado de una fila: dónde empezó su vuelta actual, cuánto dura y cuántas vueltas lleva. */
+type Row = { anchor: number; len: number; loops: number };
+
+/** Largo de la fila de un sonido: el suyo (en pasos de 1/16) o el del pattern. */
+export function rowLength(pattern: Pattern | null, sound: number): number {
+  if (!pattern) return TICKS_PER_BAR;
+  const steps = pattern.soundLength?.[sound];
+  return steps ? steps * TICKS_PER_16TH : pattern.lengthTicks;
+}
 
 export class Sequencer implements TransportListener {
   private readonly deps: SequencerDeps;
@@ -47,6 +66,9 @@ export class Sequencer implements TransportListener {
   private readonly suppressed = new Set<string>();
   /** Cambio de escena en un tick exacto (modo song): gana sobre los pedidos cuantizados. */
   private pending: SceneSwitch | null = null;
+  private readonly rows: Row[][] = Array.from({ length: GROUP_COUNT }, () =>
+    Array.from({ length: SOUNDS_PER_GROUP }, () => ({ anchor: 0, len: TICKS_PER_BAR, loops: 0 })),
+  );
 
   constructor(deps: SequencerDeps) {
     this.deps = deps;
@@ -57,8 +79,30 @@ export class Sequencer implements TransportListener {
   }
 
   onStart(_time: number, tick: number): void {
-    this.starts.fill(Math.max(0, tick));
+    const t = Math.max(0, tick);
+    this.starts.fill(t);
     this.suppressed.clear();
+    const p = this.deps.getProject();
+    this.rows.forEach((rows, gi) => {
+      const pattern = this.patternOf(p, gi);
+      rows.forEach((r, s) => Object.assign(r, { anchor: t, len: rowLength(pattern, s), loops: 0 }));
+    });
+  }
+
+  /**
+   * Cambia el pattern de un grupo en `at`: las filas cuentan las vueltas que empezaron
+   * en el pattern anterior y arrancan su vuelta de nuevo.
+   */
+  private switchGroup(gi: number, slot: number | null, at: number): void {
+    const old = this.patternOf(this.deps.getProject(), gi);
+    for (const r of this.rows[gi]!) {
+      if (old && at > r.anchor) r.loops += Math.ceil((at - r.anchor) / r.len);
+      r.anchor = at;
+    }
+    this.deps.switchTo(gi, slot);
+    this.starts[gi] = at;
+    const now = this.patternOf(this.deps.getProject(), gi);
+    this.rows[gi]!.forEach((r, s) => (r.len = rowLength(now, s)));
   }
 
   onWindow(w: TransportWindow): void {
@@ -79,8 +123,7 @@ export class Sequencer implements TransportListener {
         let end = w.toTick;
         if (pend && !switched && pend.tick < w.toTick) {
           if (pend.tick <= from) {
-            deps.switchTo(gi, pend.slots[gi] ?? null);
-            this.starts[gi] = from;
+            this.switchGroup(gi, pend.slots[gi] ?? null, from);
             switched = true;
             continue;
           }
@@ -90,8 +133,7 @@ export class Sequencer implements TransportListener {
         if (q !== undefined) {
           const b = this.boundary(gi, from, project);
           if (b <= from) {
-            deps.switchTo(gi, q);
-            this.starts[gi] = from;
+            this.switchGroup(gi, q, from);
             continue;
           }
           end = Math.min(end, b);
@@ -134,21 +176,59 @@ export class Sequencer implements TransportListener {
     soundGates: boolean[] | null,
   ): void {
     const pattern = this.patternOf(p, gi);
-    if (!pattern || pattern.events.length === 0 || !soundGates) return;
-    const len = pattern.lengthTicks;
-    const start = this.starts[gi]!;
-    const k0 = Math.floor((from - start) / len);
+    if (!pattern) return;
+    const bySound: NoteEvent[][] = Array.from({ length: SOUNDS_PER_GROUP }, () => []);
+    for (const e of pattern.events) bySound[e.sound]?.push(e);
+    const fill = this.deps.fill?.() ?? false;
+    for (let s = 0; s < SOUNDS_PER_GROUP; s++) {
+      // Las filas avanzan aunque estén muteadas: el mute no cambia el contador de vueltas.
+      const row = this.rows[gi]![s]!;
+      const desired = rowLength(pattern, s);
+      let a = from;
+      while (a < to) {
+        let b = to;
+        if (desired !== row.len) {
+          // El largo nuevo entra al terminar la vuelta actual de la fila.
+          const next = row.anchor + Math.ceil((a - row.anchor) / row.len) * row.len;
+          if (next <= a) {
+            row.loops += Math.round((a - row.anchor) / row.len);
+            row.anchor = a;
+            row.len = desired;
+            continue;
+          }
+          if (next < to) b = next;
+        }
+        if (soundGates?.[s] && bySound[s]!.length)
+          this.scheduleRow(gi, bySound[s]!, row, a, b, w, pattern.id, fill);
+        a = b;
+      }
+    }
+  }
+
+  private scheduleRow(
+    gi: number,
+    events: readonly NoteEvent[],
+    row: Row,
+    from: number,
+    to: number,
+    w: TransportWindow,
+    patternId: string,
+    fill: boolean,
+  ): void {
+    const k0 = Math.floor((from - row.anchor) / row.len);
     // Sin épsilon: una ventana que termina apenas pasado el borde del loop tiene que
     // incluir el evento del borde (el `t >= to` de abajo descarta el de la vuelta siguiente).
-    const k1 = Math.floor((to - start) / len);
+    const k1 = Math.floor((to - row.anchor) / row.len);
     for (let k = k0; k <= k1; k++) {
-      const base = start + k * len;
-      for (const e of pattern.events) {
+      const base = row.anchor + k * row.len;
+      const loop = row.loops + k;
+      for (const e of events) {
+        if (e.tick >= row.len) continue; // fuera del largo de la fila
         const t = base + e.tick;
         if (t < from || t >= to) continue;
         if (this.suppressed.delete(`${e.id}@${t}`)) continue;
-        if (!soundGates[e.sound]) continue;
-        if (!passesProbability(pattern.id, k, e.id, e.probability)) continue;
+        if (!passesCondition(e.cond ?? 'always', loop, fill)) continue;
+        if (!passesProbability(patternId, loop, e.id, e.probability)) continue;
         const sub = e.lengthTicks / e.ratchet;
         for (let r = 0; r < e.ratchet; r++) {
           const on = t + r * sub;
@@ -162,17 +242,22 @@ export class Sequencer implements TransportListener {
     }
   }
 
-  /** Semicorcheas para el playhead del grupo visible (posición dentro de su pattern). */
+  /**
+   * Semicorcheas para el playhead del grupo visible: la posición dentro de su pattern y
+   * la de cada fila (para las filas con largo propio).
+   */
   private pushSteps(w: TransportWindow, from: number, p: Project): void {
     const gi = this.deps.viewGroup();
     const len = this.patternOf(p, gi)?.lengthTicks ?? TICKS_PER_BAR;
     const start = this.starts[gi]!;
+    const rows = this.rows[gi]!;
     for (const t of ticksIn(from, w.toTick, TICKS_PER_16TH)) {
       this.deps.visual.push({
         time: w.timeOf(t),
         kind: 'step',
         ref: wrapTick(t - start, len),
         group: gi,
+        phases: rows.map((r) => wrapTick(t - r.anchor, r.len)),
       });
     }
   }
@@ -212,9 +297,10 @@ export class Sequencer implements TransportListener {
   ): { id: string; slot: number } | null {
     const p = this.deps.getProject();
     const slot = this.slotOf(p, gi);
-    const pattern = this.patternOf(p, gi);
-    const len = pattern?.lengthTicks ?? TICKS_PER_BAR;
-    const start = this.starts[gi]!;
+    // La posición se toma en la vuelta de la fila (con largo propio, su largo).
+    const row = this.rows[gi]![sound]!;
+    const len = row.len;
+    const start = row.anchor;
     if (tick < -(quantize ?? TICKS_PER_16TH) / 2) return null;
     const raw = Math.max(0, tick) - start;
     const pos = quantizeTick(raw, quantize, len);
@@ -246,9 +332,8 @@ export class Sequencer implements TransportListener {
     note = 60,
   ): void {
     const p = this.deps.getProject();
-    const pattern = this.patternOf(p, gi);
-    const len = pattern?.lengthTicks ?? TICKS_PER_BAR;
-    const pos = wrapTick(tick - this.starts[gi]!, len);
+    const row = this.rows[gi]![sound]!;
+    const pos = wrapTick(tick - row.anchor, row.len);
     this.deps.addEvent(gi, this.slotOf(p, gi), {
       sound,
       tick: pos,

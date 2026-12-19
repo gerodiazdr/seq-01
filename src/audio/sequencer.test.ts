@@ -174,3 +174,127 @@ describe('borde del loop', () => {
     expect(hits).toEqual([0, 2, 4]);
   });
 });
+
+describe('polimetría, condiciones y fill', () => {
+  /** Rig mínimo con fill controlable; devuelve los ticks (no tiempos) de cada golpe. */
+  function polyRig(p: ReturnType<typeof createDefaultProject>, fill = () => false) {
+    let now = 0;
+    const hits: { sound: number; tick: number }[] = [];
+    const transport = new Transport(() => now, { bpm: 120, startDelay: 0 });
+    const seq = new Sequencer({
+      getProject: () => p,
+      player: {
+        noteOn: (_gi: number, sound: number, time: number) => (
+          hits.push({ sound, tick: Math.round(time * 192) }),
+          0
+        ),
+        noteOff: () => {},
+      } as unknown as Player,
+      visual: new VisualQueue(),
+      transport,
+      queued: () => undefined,
+      switchTo: (gi, slot) => void (p.currentPatterns[gi] = slot),
+      launchMode: () => 'bar',
+      viewGroup: () => 1,
+      addEvent: () => {
+        throw new Error('no se graba');
+      },
+      fill,
+    });
+    transport.addListener(seq);
+    return {
+      hits,
+      start: () => transport.start(0),
+      run: (seconds: number) => {
+        const end = now + seconds;
+        while (now < end - 1e-9) {
+          now += 0.025;
+          transport.pump();
+        }
+      },
+      ticks: (sound: number) => hits.filter((h) => h.sound === sound).map((h) => h.tick),
+    };
+  }
+
+  it('un shaker de 12 pasos contra el kick de 16 se desfasa y vuelve a coincidir', () => {
+    const p = createDefaultProject();
+    p.groups[1]!.patterns[0] = patternFrom('poly', {
+      0: 'x...............',
+      14: 'x...............',
+    });
+    p.groups[1]!.patterns[0]!.soundLength[14] = 12;
+    p.currentPatterns[1] = 0;
+    const r = polyRig(p);
+    r.start();
+    r.run(6.05); // 3 compases a 120 BPM (2 s cada uno)
+    expect(r.ticks(0)).toEqual([0, 384, 768, 1152]);
+    // 12 pasos = 288 ticks: coincide con el kick cada 3 compases (1152).
+    expect(r.ticks(14)).toEqual([0, 288, 576, 864, 1152]);
+  });
+
+  it('1:2 suena una vuelta sí y una no; first solo en la primera', () => {
+    const p = createDefaultProject();
+    p.groups[1]!.patterns[0] = patternFrom('cond', {
+      2: 'x...............',
+      4: 'x...............',
+    });
+    const [snare, clap] = p.groups[1]!.patterns[0]!.events;
+    snare!.cond = '1:2';
+    clap!.cond = 'first';
+    p.currentPatterns[1] = 0;
+    const r = polyRig(p);
+    r.start();
+    r.run(8.05);
+    expect(r.ticks(2)).toEqual([0, 768, 1536]);
+    expect(r.ticks(4)).toEqual([0]);
+  });
+
+  it('los pasos fill suenan solo con la tecla mantenida y los notFill se callan', () => {
+    const p = createDefaultProject();
+    p.groups[1]!.patterns[0] = patternFrom('fill', {
+      2: 'x...............',
+      4: 'x...............',
+    });
+    const [a, b] = p.groups[1]!.patterns[0]!.events;
+    a!.cond = 'fill';
+    b!.cond = 'notFill';
+    p.currentPatterns[1] = 0;
+    let fill = false;
+    const r = polyRig(p, () => fill);
+    r.start();
+    // El fill se lee al programar (~100 ms antes de que suene): se prende antes del compás 2.
+    r.run(1.5);
+    fill = true;
+    r.run(2);
+    expect(r.ticks(2)).toEqual([384]);
+    expect(r.ticks(4)).toEqual([0]);
+  });
+
+  it('el contador de vueltas sigue en un cambio de pattern', () => {
+    const p = createDefaultProject();
+    p.groups[1]!.patterns[0] = patternFrom('a', { 0: 'x...............' });
+    p.groups[1]!.patterns[1] = patternFrom('b', { 2: 'x...............' });
+    p.groups[1]!.patterns[1]!.events[0]!.cond = 'first';
+    p.currentPatterns[1] = 0;
+    const r = polyRig(p);
+    r.start();
+    r.run(1);
+    // El grupo pasa al pattern b: su paso `first` ya no cae en la primera vuelta desde play.
+    p.currentPatterns[1] = 1;
+    r.run(4);
+    expect(r.ticks(2)).toEqual([]);
+  });
+
+  it('un cambio de largo en vivo entra al terminar la vuelta de la fila', () => {
+    const p = createDefaultProject();
+    p.groups[1]!.patterns[0] = patternFrom('len', { 14: 'x...............' });
+    p.currentPatterns[1] = 0;
+    const r = polyRig(p);
+    r.start();
+    r.run(1); // mitad del primer compás
+    p.groups[1]!.patterns[0]!.soundLength[14] = 8;
+    r.run(4);
+    // La vuelta de 16 pasos termina en 384; desde ahí la fila dura 8 pasos (192 ticks).
+    expect(r.ticks(14)).toEqual([0, 384, 576, 768, 960]);
+  });
+});
