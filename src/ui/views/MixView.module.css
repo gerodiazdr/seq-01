@@ -1,0 +1,291 @@
+/* Vista MIX: 16 canales del grupo, el canal del grupo y el master. */
+.mix {
+  display: flex;
+  gap: 4px;
+  height: 100%;
+}
+
+.channel {
+  composes: card from '../surfaces.module.css';
+  --tint: var(--c-ink);
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+  padding: 5px 4px 5px;
+}
+
+.channel[data-selected] {
+  border-color: var(--c-ink);
+  box-shadow: inset 0 2px 0 var(--tint);
+}
+
+.channel[data-bus] {
+  flex: 1.15;
+  background: var(--c-body);
+}
+
+.channel[data-bus]:not([data-master]) {
+  margin-left: 8px;
+  box-shadow: inset 0 2px 0 var(--tint);
+}
+
+.channel[data-empty] {
+  opacity: 0.45;
+}
+
+/* Fuera de la mezcla por mute o solo de otro canal. */
+.channel[data-dim] .fader,
+.channel[data-dim] .meters,
+.channel[data-dim] .bar {
+  opacity: 0.4;
+}
+
+.head {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+div.head {
+  cursor: default;
+}
+
+.idx {
+  composes: hint from '../text.module.css';
+  line-height: 11px;
+}
+
+.name {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  line-height: 12px;
+  color: var(--c-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.emptyBody {
+  flex: 1;
+  border-top: var(--line) dashed var(--c-line);
+}
+
+.chips {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  height: 10px;
+}
+
+.chip {
+  flex: 1;
+  min-width: 0;
+  height: 10px;
+  padding: 0;
+  background: none;
+  border: var(--line) dashed var(--c-line);
+  border-radius: 1px;
+  cursor: pointer;
+}
+
+.chip[data-state='on'] {
+  background: var(--c-ink);
+  border: var(--line) solid var(--c-ink);
+}
+
+.chip[data-state='bypass'] {
+  border: var(--line) solid var(--c-gray);
+}
+
+.duckChip {
+  flex: none;
+  width: 11px;
+  height: 10px;
+  margin-left: 2px;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  line-height: 8px;
+  color: var(--c-ink-2);
+  background: none;
+  border: var(--line) dashed var(--c-line);
+  border-radius: 1px;
+  cursor: pointer;
+}
+
+.duckChip[data-on] {
+  color: var(--c-white);
+  background: var(--c-orange);
+  border: var(--line) solid var(--c-orange);
+}
+
+/* Envíos y paneo: etiqueta y barra. */
+.bar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.bar:focus-visible,
+.fader:focus-visible {
+  outline: 1px solid var(--c-blue);
+  outline-offset: 1px;
+}
+
+.barLabel {
+  composes: hint from '../text.module.css';
+  overflow: hidden;
+  line-height: 10px;
+}
+
+.barTrack {
+  position: relative;
+  height: 4px;
+  background: var(--c-meter-off);
+}
+
+.barFill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.barMid {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 50%;
+  width: 1px;
+  background: var(--c-ink-2);
+}
+
+.note {
+  composes: hint from '../text.module.css';
+  flex: none;
+  height: 16px;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  background: none;
+  border: 0;
+}
+
+button.note {
+  color: var(--c-ink);
+  cursor: pointer;
+}
+
+/* Fader + medidores. */
+.faderBox {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  gap: 5px;
+  min-height: 0;
+}
+
+.fader {
+  position: relative;
+  width: 18px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.track {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 8px;
+  width: 2px;
+  background: var(--c-line);
+}
+
+.zero {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  height: 1px;
+  background: var(--c-ink-2);
+}
+
+.thumb {
+  position: absolute;
+  left: 0;
+  width: 18px;
+  height: 6px;
+  background: var(--c-ink);
+  border-radius: 1px;
+  box-shadow: inset 0 -2px 0 var(--tint);
+}
+
+.fader[data-dragging] .thumb {
+  background: var(--tint);
+}
+
+.meters {
+  display: flex;
+  gap: 2px;
+}
+
+.meter {
+  position: relative;
+  width: 5px;
+  overflow: hidden;
+  background: var(--c-meter-off);
+}
+
+.meterFill {
+  position: absolute;
+  inset: 0;
+  background: var(--c-green);
+  transform: scaleY(0);
+  transform-origin: bottom;
+}
+
+.meterFill[data-zone='hot'] {
+  background: var(--c-yellow);
+}
+
+.meterFill[data-zone='peak'] {
+  background: var(--c-orange);
+}
+
+/* Reducción del ducking: baja desde arriba, sobre el medidor. */
+.gr {
+  position: absolute;
+  inset: 0;
+  background: var(--c-orange);
+  transform: scaleY(0);
+  transform-origin: top;
+  mix-blend-mode: multiply;
+}
+
+.value {
+  composes: hint from '../text.module.css';
+  flex: none;
+  color: var(--c-ink);
+  text-align: center;
+}
+
+.ms {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  gap: 3px;
+  height: 15px;
+}

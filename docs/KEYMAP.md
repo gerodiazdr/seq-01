@@ -25,6 +25,7 @@ Las teclas se reconocen por **posición física** (`event.code`), así que el ma
 | `←` / `→`               | Página de parámetros anterior / siguiente                       | `page.prev` / `page.next`             |
 | `` ` ``                 | Encoders: capa SONIDO ↔ FX                                      | `fx.layer`                            |
 | `` Shift+` ``           | Alcance de la capa FX: sonido → grupo → master                  | `fx.scope`                            |
+| `\`                     | Vista del secuenciador: GRID → PIANO ROLL → SONG → MIX          | `view.next`                           |
 | `[` / `]`               | Grupo anterior / siguiente (A–H)                                | `group.prev` / `group.next`           |
 | `,` / `.`               | Pattern anterior / siguiente (cuantizado si está sonando)       | `pattern.prev` / `pattern.next`       |
 | `Shift+,` / `Shift+.`   | Escena anterior / siguiente (en modo song: entrada de la lista) | `scene.prev` / `scene.next`           |

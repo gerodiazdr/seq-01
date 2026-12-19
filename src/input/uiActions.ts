@@ -1,6 +1,6 @@
 import { soundParamPages } from '../state/soundParams';
 import { currentSelection } from '../state/selection';
-import { INPUT_MODES, useUi } from '../state/ui';
+import { INPUT_MODES, SEQ_VIEWS, useUi } from '../state/ui';
 import { cycleFxScope, stepFxPage, toggleFxLayer } from '../state/fxTarget';
 import type { ActionDef } from './actions';
 
@@ -51,6 +51,12 @@ export function uiActions(): ActionDef[] {
       run: () => ui().selectSound(ui().soundIndex + 1),
     },
     { id: 'fx.layer', label: 'Encoders: capa SONIDO ↔ FX', run: toggleFxLayer },
+    {
+      id: 'view.next',
+      label: 'Vista: GRID → PIANO ROLL → SONG → MIX',
+      run: () =>
+        ui().setSeqView(SEQ_VIEWS[(SEQ_VIEWS.indexOf(ui().seqView) + 1) % SEQ_VIEWS.length]!),
+    },
     { id: 'fx.scope', label: 'Alcance de la capa FX', run: cycleFxScope },
     { id: 'page.prev', label: 'Página anterior', run: () => movePage(-1) },
     { id: 'page.next', label: 'Página siguiente', run: () => movePage(1) },

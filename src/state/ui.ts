@@ -3,7 +3,8 @@ import type { FxTarget } from './fxTarget';
 import type { GenerateParams } from '../sequencer/generate';
 
 export type InputMode = 'pad' | 'keys' | 'step';
-export type SeqView = 'grid' | 'roll' | 'song';
+export type SeqView = 'grid' | 'roll' | 'song' | 'mix';
+export const SEQ_VIEWS: readonly SeqView[] = ['grid', 'roll', 'song', 'mix'];
 export const INPUT_MODES: readonly InputMode[] = ['pad', 'keys', 'step'];
 
 /** Último parámetro tocado: el display lo muestra en grande durante ~1 s. */
