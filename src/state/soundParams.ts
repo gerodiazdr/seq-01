@@ -10,8 +10,10 @@ import { SAMPLER_PARAMS } from '../audio/engines/sampler/params';
 import { clampParam, noteName, paginate, type ParamPage, type ParamSpec } from '../audio/params';
 import { stripFilter } from '../audio/strip';
 import type { Sound } from './projectModel';
+import { CHOP_PARAMS, type ChopSettings } from './chopParams';
+import { useUi } from './ui';
 
-export type SoundParam = ParamSpec & { target: 'engine' | 'sound' };
+export type SoundParam = ParamSpec & { target: 'engine' | 'sound' | 'chop' };
 
 const CHOKE_OPTIONS = ['off', '1', '2', '3', '4', '5', '6', '7', '8'] as const;
 
@@ -137,7 +139,10 @@ export function soundParams(sound: Sound | undefined): SoundParam[] {
             ? SAMPLER_PARAMS
             : [];
   const engine: SoundParam[] = specs.map((p) => ({ ...p, target: 'engine' as const }));
-  return [...engine, ...CHANNEL_PARAMS];
+  // El sampler suma la página CHOP (sus ajustes viven en la UI, no en el sonido).
+  return sound.engine.type === 'sampler'
+    ? [...engine, ...CHANNEL_PARAMS, ...CHOP_PARAMS]
+    : [...engine, ...CHANNEL_PARAMS];
 }
 
 export function soundParamPages(sound: Sound | undefined): ParamPage<SoundParam>[] {
@@ -145,6 +150,7 @@ export function soundParamPages(sound: Sound | undefined): ParamPage<SoundParam>
 }
 
 export function readParam(sound: Sound, p: SoundParam): number {
+  if (p.target === 'chop') return useUi.getState().chop[p.id as keyof ChopSettings] ?? p.default;
   if (p.target === 'sound') {
     if (p.id === 'level') return sound.level;
     if (p.id === 'pan') return sound.pan;
@@ -166,6 +172,7 @@ export function readParam(sound: Sound, p: SoundParam): number {
 /** Escribe un parámetro sobre un sonido (pensado para un draft de Immer). */
 export function writeParam(sound: Sound, p: SoundParam, value: number): void {
   const v = clampParam(p, value);
+  if (p.target === 'chop') return useUi.getState().setChopParam(p.id, v);
   if (p.target === 'sound') {
     if (p.id === 'level') sound.level = v;
     else if (p.id === 'pan') sound.pan = v;

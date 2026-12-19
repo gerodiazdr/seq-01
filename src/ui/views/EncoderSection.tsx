@@ -38,6 +38,8 @@ export function EncoderSection() {
   const fxTarget = useUi((s) => s.fxTarget);
   const generate = useUi((s) => s.generate);
   const keysPage = useUi((s) => s.keysPage);
+  // La página CHOP lee sus ajustes de la UI: hay que re-renderizar cuando cambian.
+  useUi((s) => s.chop);
   const mode = useUi((s) => s.mode);
   const project = useProject((s) => s.project);
   useSettings((s) => s.grid);

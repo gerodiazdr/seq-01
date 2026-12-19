@@ -57,6 +57,9 @@ type UiState = {
   generate: GenerateParams | null;
   /** Página KEYS de los encoders (Q en el modo KEYS). */
   keysPage: boolean;
+  /** Ajustes de la página CHOP del sampler y la confirmación pendiente (tiempo). */
+  chop: { slices: number; mode: number; sens: number; dest: number };
+  chopConfirm: number | null;
   /** Aviso que el display muestra unos segundos (por ejemplo, un archivo que no se pudo leer). */
   notice: { title: string; body: string; at: number } | null;
   setMode: (mode: InputMode) => void;
@@ -81,6 +84,8 @@ type UiState = {
   setVelocityPads: (on: boolean) => void;
   setGenerate: (g: GenerateParams | null) => void;
   setKeysPage: (on: boolean) => void;
+  setChopParam: (id: string, value: number) => void;
+  setChopConfirm: (t: number | null) => void;
 };
 
 export type Modal = 'keymap' | 'settings' | 'export' | 'projects';
@@ -112,6 +117,8 @@ export const useUi = create<UiState>()((set) => ({
   velocityPads: false,
   generate: null,
   keysPage: false,
+  chop: { slices: 1, mode: 0, sens: 50, dest: 0 },
+  chopConfirm: null,
   setMode: (mode) => set({ mode }),
   selectGroup: (index) =>
     set({
@@ -149,4 +156,11 @@ export const useUi = create<UiState>()((set) => ({
   setVelocityPads: (velocityPads) => set({ velocityPads }),
   setGenerate: (generate) => set({ generate, lastInteraction: now() }),
   setKeysPage: (keysPage) => set({ keysPage, lastInteraction: now() }),
+  setChopParam: (id, value) =>
+    set((s) => ({
+      chop: { ...s.chop, [id]: Math.round(value) },
+      chopConfirm: null,
+      lastInteraction: now(),
+    })),
+  setChopConfirm: (chopConfirm) => set({ chopConfirm }),
 }));

@@ -46,6 +46,7 @@ import {
 import type { Project } from '../../state/projectModel';
 import { drawFx, type ChainRow, type FxGraph, type FxInfo } from './fxDraw';
 import { drawSong, type SongInfo } from './songDraw';
+import { chopPageActive, chopPreview } from '../../state/chopActions';
 import { drawEuclid } from './generateDraw';
 import { euclid } from '../../sequencer/euclid';
 import { CONDITION_OPTIONS } from '../../sequencer/conditions';
@@ -535,8 +536,12 @@ function samplerInfo(sound: Sound, colorOf: (p: string) => string): SamplerInfo 
     start: p.start!,
     end: p.end!,
     reverse: p.reverse! >= 0.5,
-    label: engineLabel(sound).replace(/^sampler · /, ''),
+    label: chopPageActive()
+      ? `chop · ${chopPreview() ? chopPreview()!.points.length - 1 : 0} slices · Mod ↵ aplica`
+      : engineLabel(sound).replace(/^sampler · /, ''),
     colors: { start: colorOf('start'), end: colorOf('end') },
+    cuts: chopPageActive() ? (chopPreview()?.points ?? null) : null,
+    cutColor: color.orange,
   };
 }
 
@@ -609,6 +614,7 @@ export function DisplaySection() {
   const selectedStep = useUi((s) => s.selectedStep);
   const fxTarget = useUi((s) => s.fxTarget);
   const generate = useUi((s) => s.generate);
+  useUi((s) => s.chop);
   const seqView = useUi((s) => s.seqView);
   const songMode = useTransport((s) => s.songMode);
   const songPos = useTransport((s) => s.songPos);

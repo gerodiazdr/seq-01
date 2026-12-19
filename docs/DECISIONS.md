@@ -232,3 +232,11 @@ El usuario pasó un spec v2 (SEQ-01, fases 0–10) que suma tira fija, ducking, 
   - **Cuándo se frena:** con blur, con la pestaña oculta y al salir de KEYS, aunque esté en latch.
   - **REC:** con REC y el transporte andando, cada nota del arpegio se graba por separado.
 - **D-142 · Página KEYS.** `Q` en KEYS abre la página KEYS de los encoders (scale, root, chord, arp, rate, octaves, gate, latch). Esos ajustes viven en `project.keys`: se guardan con el proyecto pero no entran en el undo, como el tempo. El mini teclado del display marca la escala con puntos (la tónica, en color).
+
+## Spec v2 · Fase 5 (delta)
+
+- **D-143 · Chop.** El sampler suma la página CHOP: slices 4/8/16, modo iguales o por transientes, sensibilidad y destino (este grupo o el próximo grupo vacío). Esos ajustes viven en la UI, no en el sonido.
+  - **Transientes:** se detectan por la suba de energía en dB entre ventanas de 512 muestras (salto de 256), con un umbral adaptativo (media + k·desvío, donde k baja con la sensibilidad) y un mínimo de 50 ms entre cortes. Se usan los N−1 cortes más fuertes; si hay menos, quedan menos slices.
+  - **Preview:** el display la dibuja sobre la forma de onda (con caché, porque se pide en cada frame).
+  - **Aplicar:** `Mod ↵` crea sonidos sampler que apuntan al mismo sample con otro `start`/`end` (one-shot), en una sola entrada de undo. Si va a pisar pads con sonido, el primer `Mod ↵` avisa y el segundo, dentro de 5 s, confirma. Un grupo destino vacío pasa a llamarse CHOP.
+- **D-144 · Carril de velocity.** Ya distinguía los acentos (≥ 110) en tinta, en el carril y sobre la nota; queda igual.

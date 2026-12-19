@@ -15,6 +15,9 @@ export type SamplerInfo = {
   reverse: boolean;
   label: string;
   colors: { start: string; end: string };
+  /** Página CHOP: bordes de las slices en segundos (la preview antes de aplicar). */
+  cuts?: number[] | null;
+  cutColor?: string;
 };
 
 const secs = (s: number) => `${s.toFixed(2)} s`;
@@ -65,6 +68,26 @@ export function drawSampler(
     ctx.fillStyle = c;
     ctx.textAlign = align;
     ctx.fillText(label, align === 'left' ? x + 4 : x - 4, h - 4);
+  }
+  if (s.cuts && s.cuts.length > 1 && s.duration > 0) {
+    const X = (t: number) => {
+      const pct = (t / s.duration) * 100;
+      return x0 + ((s.reverse ? 100 - pct : pct) / 100) * (x1 - x0);
+    };
+    ctx.strokeStyle = s.cutColor ?? color.orange;
+    ctx.fillStyle = s.cutColor ?? color.orange;
+    ctx.lineWidth = 1;
+    ctx.textAlign = 'left';
+    s.cuts.slice(0, -1).forEach((t, i) => {
+      const x = Math.round(X(t)) + 0.5;
+      ctx.setLineDash(i === 0 ? [] : [3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(x, 18);
+      ctx.lineTo(x, h - 18);
+      ctx.stroke();
+      ctx.fillText(String(i + 1), x + 3, 26);
+    });
+    ctx.setLineDash([]);
   }
   ctx.textAlign = 'left';
   ctx.fillStyle = color.displayInk2;
