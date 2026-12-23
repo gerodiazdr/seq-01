@@ -51,6 +51,8 @@ import { audibleTime, readClock } from '../../audio/clock';
 import { onPlayhead } from '../playhead';
 import { LIVE_FX_LABEL } from '../../audio/live/liveFx';
 import { drawLive, drawResample, liveColor } from './liveDraw';
+import { drawLadder, drawMainSlots } from './ladderDraw';
+import { currentMain } from '../../state/mainActions';
 import { PPQ, TICKS_PER_16TH, TICKS_PER_BAR } from '../../audio/scheduler/timing';
 import type { Project } from '../../state/projectModel';
 import { drawFx, type ChainRow, type FxGraph, type FxInfo } from './fxDraw';
@@ -158,6 +160,19 @@ function baseView(now: number): View {
       render: (c, w, h, alpha) => drawNotice(c, w, h, notice.title, notice.body, alpha * a),
     };
   }
+  const assign = ui.mainAssign;
+  if (assign) {
+    return {
+      key: `main:${assign.paramId}`,
+      render: (c, w, h, a) => {
+        const { sound } = currentSelection();
+        const all = soundParamPages(sound).flatMap((pg) => pg.params);
+        const ids = currentMain();
+        const slots = ids.map((id) => (id ? (all.find((x) => x?.id === id)?.label ?? id) : null));
+        drawMainSlots(c, w, h, { slots, placing: assign.label }, encoderColor, a);
+      },
+    };
+  }
   if (ui.resample.phase !== 'idle')
     return { key: 'resample', render: (c, w, h, a) => drawResample(c, w, h, resampleInfo(), a) };
   if (ui.liveFx.length) {
@@ -244,8 +259,10 @@ function drawSound(ctx: CanvasRenderingContext2D, w: number, h: number, now: num
   const fm4 = sound.engine.type === 'fm4';
   const sub = sound.engine.type === 'subtract';
   const smp = sound.engine.type === 'sampler';
+  const lad = sound.engine.type === 'ladder';
   const idle = now - ui.lastInteraction - IDLE_MS;
-  const scopeMix = g || fm4 || sub || smp ? Math.min(1, Math.max(0, idle / IDLE_FADE_MS)) : 1;
+  const scopeMix =
+    g || fm4 || sub || smp || lad ? Math.min(1, Math.max(0, idle / IDLE_FADE_MS)) : 1;
   const page = soundParamPages(sound)[ui.paramPage] ?? soundParamPages(sound)[0];
   const pos = new Map(page?.params.flatMap((p, i) => (p ? [[p.id, i] as const] : [])) ?? []);
   const colorOf = (param: string) => {
@@ -261,6 +278,21 @@ function drawSound(ctx: CanvasRenderingContext2D, w: number, h: number, now: num
     drawFm4(ctx, w, fh, fm4Info(gi, si, sound, page?.name ?? '', colorOf), mix);
   if (sub && scopeMix < 1) drawSubtract(ctx, w, fh, subtractInfo(gi, si, sound, colorOf), mix);
   if (smp && scopeMix < 1) drawSampler(ctx, w, fh, samplerInfo(sound, colorOf), mix);
+  if (lad && scopeMix < 1) {
+    const params = sound.engine.type === 'ladder' ? sound.engine.params : {};
+    drawLadder(
+      ctx,
+      w,
+      fh,
+      {
+        page: page?.name ?? 'MAIN',
+        p: params,
+        levels: getRuntime()?.player.synthLevels(gi, si)?.ops ?? [0, 0, -1, 0],
+        colorOf,
+      },
+      mix,
+    );
+  }
   if (scopeMix > 0) {
     const { data, info } = scopeInfo();
     drawScope(ctx, w, h, data, rest * scopeMix, info);
@@ -739,6 +771,7 @@ export function DisplaySection() {
   const project = useProject((s) => s.project);
   const rec = useTransport((s) => s.rec);
   const liveFx = useUi((s) => s.liveFx);
+  const mainAssign = useUi((s) => s.mainAssign);
   const resamplePhase = useUi((s) => s.resample.phase);
   const pages = soundParamPages(sound);
   const page = pages[Math.min(pageIndex, pages.length - 1)];
@@ -746,6 +779,20 @@ export function DisplaySection() {
   const engine = engineLabel(sound);
 
   const context = `${GROUP_IDS[gi]} ${group.name || 'vacío'} › ${num} ${sound.name || 'vacío'}`;
+  if (mainAssign) {
+    return (
+      <Display
+        context={`${context} › MAIN propia`}
+        info={`fijar ${mainAssign.label}`}
+        legend={[
+          { color: color.displayInk2, text: '5–8: ranuras 1–4 · ⇧5–8: ranuras 5–8' },
+          { color: color.displayInk2, text: 'Esc cancela' },
+          { color: color.displayInk2, text: 'si ya estaba, cambia de ranura' },
+        ]}
+        draw={draw}
+      />
+    );
+  }
   if (resamplePhase !== 'idle') {
     return (
       <Display

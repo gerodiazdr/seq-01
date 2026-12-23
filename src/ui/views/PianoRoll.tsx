@@ -49,6 +49,7 @@ export function PianoRoll() {
   const melodic =
     sound.engine.type === 'fm4' ||
     sound.engine.type === 'subtract' ||
+    sound.engine.type === 'ladder' ||
     sound.engine.type === 'sampler';
 
   useEffect(() => {
