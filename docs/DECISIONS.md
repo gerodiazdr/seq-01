@@ -341,3 +341,41 @@ El usuario pasó un spec v2 (SEQ-01, fases 0–10) que suma tira fija, ducking, 
   - los puntos de falla 38–43.
 
   Las fases 1–7 no necesitan cambios. Los FX en vivo y el resampleo siguen en `audio/live/` y `audio/resample.ts`: la estructura del spec (`perform/`, `capture/`) es una sugerencia. «Moog» se suma a las marcas que no pueden aparecer; no hay ninguna mención.
+
+## Spec v3 · Fase 8 (delta)
+
+- **D-162 · Filtro ladder.** Es un ladder de 4 polos de retardo cero (TPT) con tanh por etapa y en la realimentación (punto de falla 38).
+  - **Resolución:** cada tanh se linealiza alrededor del estado (la ganancia tanh(v)/v) y el lazo se resuelve exacto en cada muestra, sin el retardo de una muestra del modelo ingenuo.
+  - **Saturación:** la de las etapas es suave y la de la realimentación, más fuerte. Así la amplitud de la autooscilación queda chica y el filtro no se desafina: con la resonancia al 100 % y key track al 100 % suena a ±3 cents en tres octavas (el test pide ±15).
+  - **Resonancia:** `reso` 0–100 % va a k 0–4,4, así autooscila arriba del ~90 %. Se compensa la pérdida de graves con (1 + k/2).
+  - **Pendientes:** cada una sale de una etapa (6/12/18/24 dB/oct).
+  - **Límite de estabilidad:** si el estado se va de rango, el filtro se reinicia.
+- **D-163 · La voz de LADDER.** Una sola voz a 2× (osciladores, mixer, drive, filtro, VCA y el lazo de feedback), que baja a 1× con un FIR de media banda de 63 taps (Kaiser, ~80 dB).
+  - **Osciladores:** forma continua seno → triángulo → serrucho → cuadrada → pulso (del 50 % al 10 %), fundiendo formas vecinas. Llevan polyBLEP en los saltos y polyBLAMP en los quiebres, también en el reset del sync (punto de falla 40), con una muestra de retardo para poder corregir la anterior. El sub es una cuadrada que cambia en las vueltas del oscilador 1.
+  - **Drive:** con antialiasing de primer orden (ADAA): baja ~14 dB el aliasing de la saturación.
+  - **Aliasing medido:** el bass gordo con drive y feedback al máximo queda a −75 dB (C1) y −62 dB (C2); el triángulo, a −87 dB.
+  - **Feedback:** la salida del VCA vuelve al mixer por un bloqueador de DC de 10 Hz y una tanh, con ganancia de lazo menor que 1 (punto de falla 39). La salida lleva otro bloqueador (5 Hz).
+  - **Mono:** prioridad última, grave o aguda; las notas ligadas glidean sin retrigger.
+  - **Duo:** las dos notas más recientes, la más grave en el osc 1; una tercera roba la más vieja. Con una sola nota, los dos osciladores la tocan, y al soltar una de dos la que queda no se mueve de oscilador (punto de falla 41). Solo la primera nota (con todo suelto) dispara las envolventes.
+- **D-164 · Envolventes y modulación.** Delay → attack (curva analógica, hacia 1,3) → decay → sustain → release, por muestra.
+  - **Loop:** mientras la nota está apretada repite delay → attack → decay. Cada etapa dura al menos 1 ms, así un loop con attack y decay en 0 nunca es un ciclo de duración cero (punto de falla 42): está probado 5 minutos.
+  - **LFO:** dos, con tri, square, saw, ramp y s&h, rate libre o sincronizado y reset libre o con cada nota.
+  - **MOD:** dos rutas, más vibrato (LFO 1 → pitch, ±1 st). Escalas al 100 %: pitch ±24 st, wave ±2 formas, cutoff ±6 octavas, reso, drive, feedback y noise ±100 %, rate del LFO 1 ±3 octavas y amp ×(1 + amt).
+  - **Deriva:** `drift` mueve cada oscilador hasta ±15 cents con un paseo aleatorio lento.
+- **D-165 · MAIN propia.** La primera página de los encoders es la MAIN cuando el sonido tiene una propia, o cuando el engine trae una de fábrica (LADDER: cutoff, reso, env amt, drive, wave 1, osc 2, feedback, a decay).
+  - **Engines con página MAIN propia del schema:** en drums y sampler, si el sonido tiene MAIN propia, aquella pasa a llamarse DRUM o SAMPLER.
+  - **Fijar con el teclado:** `Mod+F` toma el parámetro del encoder armado (solo de engine); `5–8` o `⇧5–8` eligen la ranura y `Esc` cancela. Si ya estaba, cambia de ranura. Al terminar, muestra la MAIN con ese encoder armado.
+  - **Con el mouse:** se arrastra el nombre de un knob de la vista PANEL a una ranura, y la × de una ranura la vacía.
+  - **Ranuras iniciales:** en un engine sin MAIN de fábrica, la propia arranca vacía.
+- **D-166 · Vista PANEL, Comparar e Init.** `\` suma PANEL a la rotación y `Mod+E` salta a PANEL y vuelve a la vista anterior.
+  - **Secciones:** salen del schema (LADDER usa su orden: OSC → MIX → FILTER, VOZ y SONIDO arriba; F-EG, A-EG, LFO y MOD abajo). La de la página activa toma los colores de los encoders, un click en un knob lo arma y cambia de página, y los knobs que están en la MAIN muestran su ranura.
+  - **El preset:** es el propio con el mismo nombre del sonido, o el de fábrica. "Editado" compara parámetros y MAIN.
+  - **Comparar:** intercambia dos lados (el preset y tus cambios). Lo que no suena queda guardado, incluso lo que se toque mientras se compara, así nada se pierde.
+  - **Init:** pone los defaults del schema y la MAIN de fábrica del engine.
+  - **Undo:** Comparar, Init y cargar un preset son una sola entrada de undo cada uno.
+- **D-167 · Presets propios.** Viven en un store `presets` de IndexedDB (la base pasa a la versión 2) y se cargan al arrancar.
+  - **Guardar preset:** `Mod ↵` en PANEL, o el botón, con nombre y etiquetas. Si ya hay uno propio con ese nombre y engine, lo reemplaza. El sonido toma el nombre del preset, así la vista PANEL lo reconoce.
+  - **Browser:** PRESETS los lista marcados "tuyo", junto con los de fábrica (sumados los de LADDER), y permite exportar, borrar e importar.
+  - **Cargar:** copia nombre, parámetros y MAIN en el sonido; nivel, envíos, tira e inserts no cambian.
+  - **`.seq01preset.json`:** se valida como un link (punto de falla 43): engine, modelo, ids del schema, rangos (se recortan) y MAIN.
+  - **El sampler:** no se guarda como preset, porque depende de su audio.

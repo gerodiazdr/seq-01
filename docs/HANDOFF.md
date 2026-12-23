@@ -19,6 +19,17 @@ Documento para retomar el trabajo en una sesión nueva sin contexto. Se actualiz
 
 Repo público en GitHub: https://github.com/gerodiazdr/seq-01 (rama `main`). Cada commit pasa typecheck, lint, formato y tests, y se verifica solo en un worktree aislado.
 
+### QA manual de la Fase 8 (v3)
+
+1. Grupo G (LADDER), pad 1 «bass gordo» en KEYS: suena gordo. En la página MIX/FILTER subir drive y feedback al máximo: ensucia y engorda, sin pitidos agudos que no son de la nota (aliasing) ni clicks.
+2. Pad 11 «perc ladder», o cualquiera con `reso` al 100 % y `key track` al 100 %: el filtro silba afinado; las notas del teclado dan las alturas correctas.
+3. Pad 3 «lead duo»: apretar dos teclas (cada oscilador toca una, comparten el filtro, sin clicks) y una tercera (roba la más vieja). Soltar una: la otra sigue sin saltar ni volver a disparar.
+4. Pad 4 «drone en loop»: la F-EG en loop corre mientras se mantiene la nota; dejarla 5 minutos (con el breakdown del demo sonando). En el display, la página F-EG dibuja el loop.
+5. `Mod+E`: vista PANEL con todas las páginas. Un click en un knob lo arma y salta a su página; los knobs de la MAIN muestran su número.
+6. Solo con el teclado: `→` hasta MIX, `⇧6` (feedback), `Mod+F`, `⇧6`. Feedback queda en la ranura 6. `Mod ↵` (Guardar preset), escribir un nombre, `↵`. Proyectos → nuevo: en el browser, PRESETS, el preset aparece como «tuyo»; doble click en un pad: vuelve con su MAIN.
+7. PANEL: tocar un knob (aparece «editado»), Comparar alterna con el preset sin perder los cambios, Init lleva todo al default. Exportar e importar un `.seq01preset.json` desde el browser; un archivo cualquiera da un mensaje claro.
+8. `Mod+,`: las acciones nuevas (vista PANEL, fijar en MAIN) aparecen con las teclas de tu teclado; el editor detecta conflictos y bloquea combos reservados.
+
 ### QA manual de la Fase 0 (v3)
 
 1. Abrir la app: el demo y los proyectos guardados abren igual que antes (se migran solos a la v3) y suenan igual.
@@ -189,12 +200,5 @@ Lo que pide cada fase del spec v2 (§11), para probar a mano en Chrome. Todo arr
 
 ## Próximo paso
 
-- **Fase 8 de la v3, con el OK del usuario:**
-  - el worklet de LADDER (§5.4, puntos de falla 38–42) con sus 12 presets en el grupo G y el drone en la escena breakdown del demo;
-  - la vista PANEL para todos los engines;
-  - la MAIN propia con `Mod+F`;
-  - Comparar, Init y Guardar preset;
-  - la biblioteca de presets propios con `.seq01preset.json` (punto 43);
-  - las teclas nuevas (`Mod+E`, `Mod+F`, `\` con PANEL) en el mapa y el editor.
-- Después, repasar las fases 9 y 10 (el link con los presets de LADDER como base, performance con LADDER sonando, HANDOFF final).
+- **Fases 9 y 10 de la v3, con el OK del usuario:** repasar que el export y los stems incluyen LADDER (el worklet se registra también en el contexto offline), la performance con LADDER sonando, Firefox y Safari, y el HANDOFF final.
 - Fuera de alcance (spec §13): parameter locks, MIDI, grabación desde el micrófono, compases distintos de 4/4, mobile.
