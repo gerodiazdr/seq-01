@@ -1,8 +1,8 @@
 /**
  * Proyecto demo (124 BPM): escena 1 house (PUNCH + bajo FM + stabs de bell), escena 2
- * electro (BOOM + acid bass de SUBTRACT), escena 3 breakdown. Muestra probabilidad y
- * ratchets en los hats, polimetría (shaker de 12 pasos), una condición 1:2, un fill con G
- * y ducking de los bajos con los kicks.
+ * electro (BOOM + acid bass de SUBTRACT), escena 3 breakdown (con el drone en loop de
+ * LADDER). Muestra probabilidad y ratchets en los hats, polimetría (shaker de 12 pasos),
+ * una condición 1:2, un fill con G y ducking de los bajos con los kicks.
  */
 import {
   createEvent,
@@ -207,6 +207,9 @@ const breakPad = notesFrom(
   2,
 );
 
+// LADDER (grupo G): el drone en loop sostiene La debajo del breakdown (Am → F).
+const drone = notesFrom('drone', 3, [[0, 45, 31, 96]], 2);
+
 export function createDemoProject(): Project {
   const p = createDefaultProject();
   p.name = 'demo';
@@ -219,6 +222,7 @@ export function createDemoProject(): Project {
   p.groups[2]!.patterns[0] = houseKeys;
   p.groups[2]!.patterns[1] = breakPad;
   p.groups[3]!.patterns[0] = acid;
+  p.groups[6]!.patterns[0] = drone;
   const scene = (name: string, map: Record<number, number>): Scene => ({
     id: newId(),
     name,
@@ -227,7 +231,7 @@ export function createDemoProject(): Project {
   p.scenes = [
     scene('house', { 1: 0, 2: 0 }),
     scene('electro', { 0: 0, 3: 0 }),
-    scene('break', { 1: 1, 2: 1, 4: 0 }),
+    scene('break', { 1: 1, 2: 1, 4: 0, 6: 0 }),
   ];
   p.currentPatterns = [...p.scenes[0]!.patternByGroup];
   const [houseScene, electroScene, breakScene] = p.scenes as [Scene, Scene, Scene];

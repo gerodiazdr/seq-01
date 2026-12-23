@@ -56,4 +56,17 @@ describe('demo', () => {
     expect(p.groups[1]!.sounds[0]!.name).toContain('kick');
     expect(p.groups[0]!.sounds[0]!.name).toContain('kick');
   });
+
+  it('el breakdown suma el drone en loop de LADDER (grupo G)', () => {
+    const p = createDemoProject();
+    expect(p.groups[6]!.name).toBe('LADDER');
+    expect(p.groups[6]!.sounds[3]!.name).toBe('drone en loop');
+    expect(p.groups[6]!.sounds[3]!.engine.type).toBe('ladder');
+    expect(p.scenes[2]!.patternByGroup[6]).toBe(0);
+    const ev = p.groups[6]!.patterns[0]!.events;
+    expect(ev).toHaveLength(1);
+    expect(ev[0]!.lengthTicks).toBeGreaterThan(384);
+    // Los pads 13–16 quedan libres para los presets propios.
+    expect(p.groups[6]!.sounds.slice(12).every((s) => s.engine.type === 'empty')).toBe(true);
+  });
 });

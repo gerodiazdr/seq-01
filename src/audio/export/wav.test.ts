@@ -43,7 +43,7 @@ describe('plan del export', () => {
     expect(exportPlan(p, { kind: 'pattern', group: 1, slot: 0 })?.seconds).toBeCloseTo(2 * bar);
     expect(exportPlan(p, { kind: 'scene', scene: 1 })?.seconds).toBeCloseTo(2 * bar);
     expect(exportPlan(p, { kind: 'song' })?.ticks).toBe((2 + 2 + 1 + 2) * 768);
-    expect(exportPlan(p, { kind: 'pattern', group: 6, slot: 0 })).toBeNull();
+    expect(exportPlan(p, { kind: 'pattern', group: 7, slot: 0 })).toBeNull();
     p.song = [];
     expect(exportPlan(p, { kind: 'song' })).toBeNull();
   });

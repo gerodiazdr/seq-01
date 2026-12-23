@@ -40,17 +40,19 @@ describe('link para compartir', () => {
     p.groups[2]!.sounds[3]!.main = ['cutoff', null, 'algorithm', null, null, null, null, 'reso'];
     p.groups[6]!.sounds[0] = createSound({
       name: 'bass',
-      engine: { type: 'ladder', params: { cutoff: 0.3 } },
+      engine: { type: 'ladder', params: { cutoff: 300 } },
       main: ['cutoff', null, null, null, null, null, null, null],
     });
     const link = await encodeShare(p);
     if (!link.ok) throw new Error('no entra');
     const back = await decodeShare(link.hash);
     expect(back.project.groups[2]!.sounds[3]!.main).toEqual(p.groups[2]!.sounds[3]!.main);
-    expect(back.project.groups[6]!.sounds[0]!.engine).toEqual({
-      type: 'ladder',
-      params: { cutoff: 0.3 },
-    });
+    const eng = back.project.groups[6]!.sounds[0]!.engine;
+    expect(eng.type).toBe('ladder');
+    // Lo que no viaja vale lo de fábrica: el resultado suena igual.
+    expect(eng.type === 'ladder' && eng.params.cutoff).toBe(300);
+    // Los presets de fábrica de LADDER viajan con su MAIN sin escribirla.
+    expect(back.project.groups[6]!.sounds[1]!.main).toEqual(p.groups[6]!.sounds[1]!.main);
     expect(back.project.groups[6]!.sounds[0]!.main?.[0]).toBe('cutoff');
   });
 

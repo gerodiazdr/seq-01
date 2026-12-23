@@ -35,7 +35,7 @@ describe('proyecto de fábrica', () => {
       'SUBTRACT',
       'EXTRAS',
       '',
-      '',
+      'LADDER',
       '',
     ]);
     expect(p.groups[0]!.sounds[0]!.name).toBe('kick');
@@ -127,7 +127,7 @@ describe('parámetros de un sonido', () => {
   });
 
   it('un sonido vacío no tiene parámetros', () => {
-    expect(soundParams(p.groups[6]!.sounds[0])).toEqual([]);
+    expect(soundParams(p.groups[5]!.sounds[0])).toEqual([]);
   });
 
   it('lee engine y canal; choke null ↔ 0', () => {

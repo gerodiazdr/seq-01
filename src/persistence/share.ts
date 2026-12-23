@@ -14,7 +14,15 @@ import { PRODUCT_SLUG } from '../brand';
 import { FM4_PRESETS } from '../presets/fm4';
 import { KIT_BOOM, KIT_EXTRAS, KIT_PUNCH } from '../presets/kits';
 import { SUBTRACT_PRESETS } from '../presets/subtract';
-import { soundFromFm4, soundFromKit, soundFromSubtract } from '../presets/defaultProject';
+import {
+  mainSlots,
+  soundFromFm4,
+  soundFromKit,
+  soundFromLadder,
+  soundFromSubtract,
+} from '../presets/defaultProject';
+import { LADDER_PRESETS } from '../presets/ladder';
+import { LADDER_PARAMS } from '../audio/engines/ladder/params';
 import { TICKS_PER_BAR } from '../audio/scheduler/timing';
 import {
   CONDITIONS,
@@ -23,6 +31,7 @@ import {
   PROJECT_SCHEMA_VERSION,
   type EngineRef,
   type FxSlot,
+  type MainSlots,
   type NoteEvent,
   type Pattern,
   type Project,
@@ -71,8 +80,26 @@ function baseParams(e: EngineRef, name: string): Record<string, number> {
     }
     return Object.fromEntries(SUBTRACT_PARAMS.map((s) => [s.id, s.default]));
   }
+  if (e.type === 'ladder') {
+    const pr = LADDER_PRESETS.find((x) => x.name === name);
+    if (pr) {
+      const s = soundFromLadder(pr);
+      return s.engine.type === 'ladder' ? { ...s.engine.params } : {};
+    }
+    return Object.fromEntries(LADDER_PARAMS.map((s) => [s.id, s.default]));
+  }
   return {};
 }
+
+/** MAIN de fábrica del sonido: la del preset del mismo nombre (solo LADDER trae una). */
+function baseMain(e: EngineRef, name: string): MainSlots | null {
+  if (e.type !== 'ladder') return null;
+  const pr = LADDER_PRESETS.find((x) => x.name === name);
+  return pr ? mainSlots(pr.main) : null;
+}
+
+const sameMain = (a: MainSlots | null, b: MainSlots | null) =>
+  a === b || (!!a && !!b && a.length === b.length && a.every((x, i) => x === b[i]));
 
 const sameNum = (a: unknown, b: unknown) =>
   typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) < 1e-9;
@@ -120,7 +147,8 @@ function slimSound(s: Sound): Raw | 0 {
   const ins = usedSlots(s.inserts);
   if (ins) o.inserts = ins;
   if (s.duck) o.duck = s.duck;
-  if (s.main) o.main = s.main;
+  // La MAIN va solo si no es la del preset (`null` explícito si se borró).
+  if (!sameMain(s.main, baseMain(e, s.name))) o.main = s.main;
   return o;
 }
 
@@ -139,7 +167,7 @@ function expandSound(o: unknown): Raw {
   const params: Record<string, unknown> = { ...baseParams(engine, name) };
   // Solo claves y números: `migrateProject` vuelve a filtrar todo igual.
   for (const [k, v] of Object.entries(p).slice(0, 128)) if (typeof v === 'number') params[k] = v;
-  const out: Raw = { name, engine: { ...engine, params } };
+  const out: Raw = { name, engine: { ...engine, params }, main: baseMain(engine, name) };
   for (const k of [...Object.keys(SOUND_FIELDS), 'strip', 'inserts', 'duck', 'main'])
     if (k in c) out[k] = c[k];
   return out;
