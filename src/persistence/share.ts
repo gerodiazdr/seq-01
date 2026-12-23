@@ -120,13 +120,15 @@ function slimSound(s: Sound): Raw | 0 {
   const ins = usedSlots(s.inserts);
   if (ins) o.inserts = ins;
   if (s.duck) o.duck = s.duck;
+  if (s.main) o.main = s.main;
   return o;
 }
 
 function expandSound(o: unknown): Raw {
   if (!o || typeof o !== 'object') return {};
   const c = o as Raw;
-  const type = c.t === 'drum' || c.t === 'fm4' || c.t === 'subtract' ? c.t : null;
+  const type =
+    c.t === 'drum' || c.t === 'fm4' || c.t === 'subtract' || c.t === 'ladder' ? c.t : null;
   if (!type) return {};
   const name = typeof c.n === 'string' ? c.n : '';
   const model = typeof c.m === 'string' && isDrumModelId(c.m) ? c.m : null;
@@ -138,7 +140,7 @@ function expandSound(o: unknown): Raw {
   // Solo claves y números: `migrateProject` vuelve a filtrar todo igual.
   for (const [k, v] of Object.entries(p).slice(0, 128)) if (typeof v === 'number') params[k] = v;
   const out: Raw = { name, engine: { ...engine, params } };
-  for (const k of [...Object.keys(SOUND_FIELDS), 'strip', 'inserts', 'duck'])
+  for (const k of [...Object.keys(SOUND_FIELDS), 'strip', 'inserts', 'duck', 'main'])
     if (k in c) out[k] = c[k];
   return out;
 }

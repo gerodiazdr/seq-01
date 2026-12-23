@@ -35,6 +35,25 @@ describe('link para compartir', () => {
     ).toEqual([0, 1, 2, 0]);
   });
 
+  it('la MAIN propia y un sonido LADDER viajan en el link', async () => {
+    const p = createDemoProject();
+    p.groups[2]!.sounds[3]!.main = ['cutoff', null, 'algorithm', null, null, null, null, 'reso'];
+    p.groups[6]!.sounds[0] = createSound({
+      name: 'bass',
+      engine: { type: 'ladder', params: { cutoff: 0.3 } },
+      main: ['cutoff', null, null, null, null, null, null, null],
+    });
+    const link = await encodeShare(p);
+    if (!link.ok) throw new Error('no entra');
+    const back = await decodeShare(link.hash);
+    expect(back.project.groups[2]!.sounds[3]!.main).toEqual(p.groups[2]!.sounds[3]!.main);
+    expect(back.project.groups[6]!.sounds[0]!.engine).toEqual({
+      type: 'ladder',
+      params: { cutoff: 0.3 },
+    });
+    expect(back.project.groups[6]!.sounds[0]!.main?.[0]).toBe('cutoff');
+  });
+
   it('los pads con samples quedan vacíos y se cuentan', async () => {
     const p = createDemoProject();
     p.groups[5]!.sounds[0] = createSound({
