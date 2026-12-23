@@ -8,21 +8,9 @@
  * se expande y pasa por `migrateProject`, que lo reconstruye campo por campo (punto 36).
  */
 import { getDrumModel, isDrumModelId, resolveDrumParams } from '../audio/engines/drums';
-import { FM4_PARAMS } from '../audio/engines/fm4/params';
-import { SUBTRACT_PARAMS } from '../audio/engines/subtract/params';
 import { PRODUCT_SLUG } from '../brand';
-import { FM4_PRESETS } from '../presets/fm4';
-import { KIT_BOOM, KIT_EXTRAS, KIT_PUNCH } from '../presets/kits';
-import { SUBTRACT_PRESETS } from '../presets/subtract';
-import {
-  mainSlots,
-  soundFromFm4,
-  soundFromKit,
-  soundFromLadder,
-  soundFromSubtract,
-} from '../presets/defaultProject';
-import { LADDER_PRESETS } from '../presets/ladder';
-import { LADDER_PARAMS } from '../audio/engines/ladder/params';
+import { engineSchema } from '../audio/engines/schema';
+import { factoryPreset } from '../presets/factory';
 import { TICKS_PER_BAR } from '../audio/scheduler/timing';
 import {
   CONDITIONS,
@@ -52,50 +40,18 @@ type Raw = Record<string, unknown>;
 
 const round = (v: number) => Math.round(v * 1e4) / 1e4;
 
-/** Parámetros de fábrica del sonido (el preset o kit del mismo nombre), o los del modelo. */
+/** Parámetros de fábrica del sonido (el preset o kit del mismo nombre), o los del engine. */
 function baseParams(e: EngineRef, name: string): Record<string, number> {
-  if (e.type === 'drum') {
-    for (const kit of [KIT_BOOM, KIT_PUNCH, KIT_EXTRAS]) {
-      const k = kit.sounds.find((x) => x.name === name && x.model === e.model);
-      if (k) {
-        const s = soundFromKit(k);
-        return s.engine.type === 'drum' ? { ...s.engine.params } : {};
-      }
-    }
-    return { ...resolveDrumParams(getDrumModel(e.model)) };
-  }
-  if (e.type === 'fm4') {
-    const pr = FM4_PRESETS.find((x) => x.name === name);
-    if (pr) {
-      const s = soundFromFm4(pr);
-      return s.engine.type === 'fm4' ? { ...s.engine.params } : {};
-    }
-    return Object.fromEntries(FM4_PARAMS.map((s) => [s.id, s.default]));
-  }
-  if (e.type === 'subtract') {
-    const pr = SUBTRACT_PRESETS.find((x) => x.name === name);
-    if (pr) {
-      const s = soundFromSubtract(pr);
-      return s.engine.type === 'subtract' ? { ...s.engine.params } : {};
-    }
-    return Object.fromEntries(SUBTRACT_PARAMS.map((s) => [s.id, s.default]));
-  }
-  if (e.type === 'ladder') {
-    const pr = LADDER_PRESETS.find((x) => x.name === name);
-    if (pr) {
-      const s = soundFromLadder(pr);
-      return s.engine.type === 'ladder' ? { ...s.engine.params } : {};
-    }
-    return Object.fromEntries(LADDER_PARAMS.map((s) => [s.id, s.default]));
-  }
-  return {};
+  const f = factoryPreset(e, name);
+  if (f) return f.params;
+  if (e.type === 'drum') return { ...resolveDrumParams(getDrumModel(e.model)) };
+  const schema = engineSchema(e) ?? [];
+  return Object.fromEntries(schema.map((s) => [s.id, s.default]));
 }
 
 /** MAIN de fábrica del sonido: la del preset del mismo nombre (solo LADDER trae una). */
 function baseMain(e: EngineRef, name: string): MainSlots | null {
-  if (e.type !== 'ladder') return null;
-  const pr = LADDER_PRESETS.find((x) => x.name === name);
-  return pr ? mainSlots(pr.main) : null;
+  return factoryPreset(e, name)?.main ?? null;
 }
 
 const sameMain = (a: MainSlots | null, b: MainSlots | null) =>

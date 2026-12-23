@@ -9,6 +9,7 @@ import { PRODUCT_NAME } from './brand';
 import { importLegacyData } from './persistence/legacy';
 import { loadLastProject, saveNow, startAutosave } from './persistence/projects';
 import { loadKeyboardLayout } from './input/layout';
+import { refreshUserPresets } from './persistence/userPresets';
 import { useProject } from './state/project';
 import { useTransport } from './state/transport';
 import { useUi } from './state/ui';
@@ -38,6 +39,7 @@ void importLegacyData()
     else void saveNow();
     startAutosave();
     void loadKeyboardLayout();
+    void refreshUserPresets();
     createRoot(root).render(
       <StrictMode>
         <App />

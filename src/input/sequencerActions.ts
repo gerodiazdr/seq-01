@@ -19,6 +19,7 @@ import { pageCount } from '../sequencer/ops';
 import { saveNow } from '../persistence/projects';
 import { jumpSong } from '../state/songActions';
 import { applyResample } from '../state/resampleActions';
+import { openSavePreset } from '../state/presetActions';
 import { applyGenerate, toggleGenerate } from '../state/generateActions';
 import { applyChop } from '../state/chopActions';
 import type { ActionDef } from './actions';
@@ -86,8 +87,8 @@ export function sequencerActions(): ActionDef[] {
     { id: 'step.generate', label: 'Generar (euclídeo)', run: toggleGenerate },
     {
       id: 'edit.apply',
-      label: 'Aplicar (generar, chop, resampleo)',
-      run: () => void (applyGenerate() || applyChop() || applyResample()),
+      label: 'Aplicar (generar, chop, resampleo); en PANEL, guardar preset',
+      run: () => void (applyGenerate() || applyChop() || applyResample() || openSavePreset()),
     },
     {
       id: 'step.lengthDown',

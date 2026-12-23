@@ -1,12 +1,13 @@
 /**
  * IndexedDB (punto de falla 22: samples y proyectos nunca en localStorage).
- * Stores: `projects` (proyectos), `samples` (Fase 5) y `meta` (clave → valor).
+ * Stores: `projects` (proyectos), `samples` (Fase 5), `meta` (clave → valor) y
+ * `presets` (presets propios, fuera de los proyectos; v2 de la base).
  */
 import { PRODUCT_SLUG } from '../brand';
 
 export const DB_NAME = PRODUCT_SLUG;
-export const DB_VERSION = 1;
-export type StoreName = 'projects' | 'samples' | 'meta';
+export const DB_VERSION = 2;
+export type StoreName = 'projects' | 'samples' | 'meta' | 'presets';
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
@@ -21,6 +22,8 @@ export function openDb(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains('samples'))
         db.createObjectStore('samples', { keyPath: 'id' });
       if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta');
+      if (!db.objectStoreNames.contains('presets'))
+        db.createObjectStore('presets', { keyPath: 'id' });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error ?? new Error('No se pudo abrir IndexedDB'));
