@@ -1,6 +1,6 @@
 # SEQ-01
 
-Groovebox que corre 100 % en el navegador: pads, secuenciador por patterns con polimetría y condiciones, instrumentos sintetizados, sampler con chop, ducking, FX en vivo, resampleo, stems y links para compartir, con control total desde el teclado.
+Groovebox que corre 100 % en el navegador: pads, secuenciador por patterns con polimetría y condiciones, instrumentos sintetizados (drums, FM4, SUBTRACT y el mono/duo LADDER), sampler con chop, ducking, FX en vivo, resampleo, vista PANEL con MAIN propia y presets propios, stems y links para compartir, con control total desde el teclado.
 
 ```bash
 npm install
