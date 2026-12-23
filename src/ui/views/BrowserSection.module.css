@@ -92,10 +92,29 @@
 
 .footer {
   composes: hint from '../text.module.css';
+  display: flex;
   flex: none;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   margin-top: auto;
   padding-top: 8px;
   border-top: var(--line) solid var(--c-line);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.action {
+  composes: hint from '../text.module.css';
+  padding: 0;
+  color: var(--c-ink);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
 }
 
 .section {

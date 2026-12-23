@@ -3,8 +3,21 @@ import { DRUM_MODEL_IDS, getDrumModel, type DrumModelId } from '../../audio/engi
 import { KITS, type Kit } from '../../presets/kits';
 import { loadDrumModel, loadKit, loadSound } from '../../state/project';
 import { FM4_PRESETS } from '../../presets/fm4';
-import { soundFromFm4, soundFromSubtract } from '../../presets/defaultProject';
+import { soundFromFm4, soundFromLadder, soundFromSubtract } from '../../presets/defaultProject';
 import { SUBTRACT_PRESETS } from '../../presets/subtract';
+import { LADDER_PRESETS } from '../../presets/ladder';
+import {
+  deleteUserPreset,
+  parsePresetFile,
+  PRESET_EXTENSION,
+  presetFile,
+  saveUserPreset,
+  useUserPresets,
+} from '../../persistence/userPresets';
+import { loadUserPreset, userPresetFor } from '../../state/presetActions';
+import type { UserPreset } from '../../state/projectModel';
+import { useUi } from '../../state/ui';
+import { downloadBlob, slugify } from '../files';
 import { useSelection } from '../../state/selection';
 import { Button } from '../components/Button';
 import { noMouseFocus } from '../components/noMouseFocus';
@@ -22,7 +35,14 @@ const KIT_COLORS: Record<string, string> = {
   extras: color.violet,
 };
 
-type Item = { key: string; name: string; meta: string; chip: string; load: () => void };
+type Item = {
+  key: string;
+  name: string;
+  meta: string;
+  chip: string;
+  load: () => void;
+  user?: UserPreset;
+};
 
 /** Browser: kits (se cargan en el grupo) y modelos de drum (se cargan en el pad). */
 export function BrowserSection() {
@@ -32,6 +52,8 @@ export function BrowserSection() {
   const pickContext = `${tab}:${gi}:${si}`;
   const [picked, setPicked] = useState<{ context: string; key: string } | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const userPresets = useUserPresets((st) => st.list);
 
   const kitItem = (k: Kit): Item => ({
     key: k.id,
@@ -63,6 +85,22 @@ export function BrowserSection() {
       chip: color.yellow,
       load: () => loadSound(gi, si, soundFromSubtract(pr)),
     })),
+    ...LADDER_PRESETS.map((pr) => ({
+      key: `ladder:${pr.name}`,
+      name: pr.name,
+      meta: 'ladder',
+      chip: color.magenta,
+      load: () => loadSound(gi, si, soundFromLadder(pr)),
+    })),
+    // Los propios, primero los más nuevos y marcados como «tuyo».
+    ...userPresets.map((pr) => ({
+      key: `user:${pr.id}`,
+      name: pr.name,
+      meta: `${pr.engine} · tuyo`,
+      chip: color.ink,
+      load: () => loadUserPreset(pr),
+      user: pr,
+    })),
   ];
   const items =
     tab === 'kits'
@@ -76,13 +114,32 @@ export function BrowserSection() {
     tab === 'kits'
       ? KITS.find((k) => k.name === group.name)?.id
       : tab === 'presets'
-        ? sound.engine.type === 'fm4' || sound.engine.type === 'subtract'
-          ? `${sound.engine.type}:${sound.name}`
-          : undefined
+        ? userPresetFor(sound)
+          ? `user:${userPresetFor(sound)!.id}`
+          : sound.engine.type === 'fm4' ||
+              sound.engine.type === 'subtract' ||
+              sound.engine.type === 'ladder'
+            ? `${sound.engine.type}:${sound.name}`
+            : undefined
         : sound.engine.type === 'drum'
           ? sound.engine.model
           : undefined;
   const selected = picked?.context === pickContext ? picked.key : current;
+  const pickedUser = tab === 'presets' ? items.find((it) => it.key === selected)?.user : undefined;
+
+  const importPreset = async (file: File) => {
+    try {
+      const p = parsePresetFile(await file.text());
+      await saveUserPreset(p);
+      useUi
+        .getState()
+        .showNotice(`Preset «${p.name}» importado`, 'Está en PRESETS, marcado como tuyo.');
+    } catch (e) {
+      useUi
+        .getState()
+        .showNotice('No se pudo importar el preset', e instanceof Error ? e.message : String(e));
+    }
+  };
   useEffect(() => {
     listRef.current?.querySelector('[data-selected]')?.scrollIntoView({ block: 'nearest' });
   }, [selected, tab]);
@@ -140,6 +197,54 @@ export function BrowserSection() {
         {tab === 'fx'
           ? 'click: editar con los encoders · encoder 1 elige el efecto'
           : `doble click: cargar en ${toPad ? 'el pad' : 'el grupo'}`}
+        {tab === 'presets' && (
+          <span className={styles.actions}>
+            {pickedUser && (
+              <>
+                <button
+                  type="button"
+                  className={styles.action}
+                  onMouseDown={noMouseFocus}
+                  onClick={() =>
+                    downloadBlob(
+                      new Blob([presetFile(pickedUser)], { type: 'application/json' }),
+                      `${slugify(pickedUser.name)}${PRESET_EXTENSION}`,
+                    )
+                  }
+                >
+                  exportar
+                </button>
+                <button
+                  type="button"
+                  className={styles.action}
+                  onMouseDown={noMouseFocus}
+                  onClick={() => void deleteUserPreset(pickedUser.id)}
+                >
+                  borrar
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              className={styles.action}
+              onMouseDown={noMouseFocus}
+              onClick={() => fileRef.current?.click()}
+            >
+              importar
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".json,application/json"
+              hidden
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = '';
+                if (f) void importPreset(f);
+              }}
+            />
+          </span>
+        )}
       </footer>
     </Panel>
   );

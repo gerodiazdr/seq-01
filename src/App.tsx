@@ -31,6 +31,9 @@ const ResampleDialog = lazy(() =>
 const ShareDialog = lazy(() =>
   import('./ui/views/ShareDialog').then((m) => ({ default: m.ShareDialog })),
 );
+const SavePresetDialog = lazy(() =>
+  import('./ui/views/SavePresetDialog').then((m) => ({ default: m.SavePresetDialog })),
+);
 import { useVisualLoop } from './ui/visualLoop';
 
 export function App() {
@@ -76,6 +79,7 @@ function Modals() {
       {modal === 'projects' && <ProjectsDialog />}
       {modal === 'resample' && <ResampleDialog />}
       {modal === 'share' && <ShareDialog />}
+      {modal === 'savePreset' && <SavePresetDialog />}
     </Suspense>
   );
 }

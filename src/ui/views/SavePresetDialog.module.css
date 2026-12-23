@@ -1,0 +1,53 @@
+/* Guardar preset: nombre y etiquetas. */
+.dialog {
+  composes: dialog from './ExportDialog.module.css';
+  top: 250px;
+  height: 330px;
+}
+
+.head {
+  composes: head from './ExportDialog.module.css';
+}
+
+.title {
+  composes: title from './ExportDialog.module.css';
+}
+
+.esc {
+  composes: esc from './ExportDialog.module.css';
+}
+
+.field {
+  composes: field from './ExportDialog.module.css';
+}
+
+.label {
+  composes: label from './ExportDialog.module.css';
+}
+
+.input {
+  composes: input from './ExportDialog.module.css';
+}
+
+.mono {
+  composes: mono from './ExportDialog.module.css';
+}
+
+.foot {
+  composes: foot from './ExportDialog.module.css';
+  align-items: center;
+}
+
+.button {
+  composes: button from './ExportDialog.module.css';
+}
+
+.primary {
+  composes: primary from './ExportDialog.module.css';
+}
+
+.error {
+  margin-right: auto;
+  font-size: var(--fs-small);
+  color: var(--c-rec);
+}

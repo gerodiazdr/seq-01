@@ -25,6 +25,7 @@ import { useUi, type SeqView } from '../../state/ui';
 import { captureScene, launchOrJump } from '../../state/songActions';
 import { SongView } from './SongView';
 import { MixView } from './MixView';
+import { PanelView } from './PanelView';
 import { Button } from '../components/Button';
 import { noMouseFocus } from '../components/noMouseFocus';
 import { onPlayhead } from '../playhead';
@@ -42,6 +43,7 @@ const VIEWS: { id: SeqView; label: string }[] = [
   { id: 'roll', label: 'PIANO ROLL' },
   { id: 'song', label: 'SONG' },
   { id: 'mix', label: 'MIX' },
+  { id: 'panel', label: 'PANEL' },
 ];
 
 const SLOTS = Array.from({ length: 16 }, (_, i) => i);
@@ -457,6 +459,8 @@ export function SequencerSection() {
           <PianoRoll />
         ) : view === 'mix' ? (
           <MixView />
+        ) : view === 'panel' ? (
+          <PanelView />
         ) : (
           <SongView />
         )}

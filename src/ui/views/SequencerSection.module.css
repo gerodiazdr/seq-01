@@ -20,7 +20,7 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   height: 26px;
 }
 
@@ -31,16 +31,17 @@
 
 .view {
   height: 26px;
+  padding: 0 7px;
 }
 
 .patterns {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
 }
 
 .patterns .title {
-  margin-right: 6px;
+  margin-right: 4px;
 }
 
 /* Slot de pattern o de escena: actual, con contenido, vacío o en cola. */
@@ -74,7 +75,7 @@
 
 .patternSlot {
   composes: slot;
-  width: 22px;
+  width: 21px;
   height: 22px;
   padding: 0;
   cursor: pointer;
@@ -83,9 +84,10 @@
 .where {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
   margin-left: auto;
+  overflow: hidden;
 }
 
 .link,
