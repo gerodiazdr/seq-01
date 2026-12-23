@@ -8,6 +8,7 @@ import { readStepProp, stepParams } from '../state/stepParams';
 import { currentSelection } from '../state/selection';
 import { readParam, soundParamPages } from '../state/soundParams';
 import { useUi } from '../state/ui';
+import { chooseMainSlot } from '../state/mainActions';
 import { applyWheel, WHEEL_NOTCH_PX } from '../ui/components/Encoder/encoderMath';
 import type { ActionDef } from './actions';
 
@@ -111,7 +112,8 @@ export function encoderActions(): ActionDef[] {
     ...Array.from({ length: 8 }, (_, i) => ({
       id: `encoder.arm.${i + 1}`,
       label: `Armar el encoder ${i + 1}`,
-      run: () => useUi.getState().armEncoder(i),
+      // Con Mod+F en curso, la misma tecla elige la ranura de la MAIN.
+      run: () => void (chooseMainSlot(i) || useUi.getState().armEncoder(i)),
     })),
     {
       id: 'encoder.dec',

@@ -94,6 +94,8 @@ const SHORT: Record<string, string> = {
   'keys.velUp': 'vel +',
   'step.clearSound': 'borrar sonido',
   'view.next': 'vista',
+  'view.panel': 'PANEL',
+  'main.assign': 'fijar MAIN',
   'resample.open': 'resampleo',
   'live.tape': 'tape stop',
   'live.crusher': 'crusher',

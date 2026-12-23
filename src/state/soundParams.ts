@@ -5,9 +5,17 @@
  */
 import { getDrumModel, resolveDrumParams } from '../audio/engines/drums';
 import { engineSchema } from '../audio/engines/schema';
-import { clampParam, noteName, paginate, type ParamPage, type ParamSpec } from '../audio/params';
+import {
+  clampParam,
+  ENCODERS_PER_PAGE,
+  noteName,
+  paginate,
+  type ParamPage,
+  type ParamSpec,
+} from '../audio/params';
+import { LADDER_MAIN } from '../audio/engines/ladder/params';
 import { stripFilter } from '../audio/strip';
-import type { Sound } from './projectModel';
+import type { EngineRef, Sound } from './projectModel';
 import { CHOP_PARAMS, type ChopSettings } from './chopParams';
 import { useUi } from './ui';
 
@@ -134,8 +142,38 @@ export function soundParams(sound: Sound | undefined): SoundParam[] {
     : [...engine, ...CHANNEL_PARAMS];
 }
 
+/** La MAIN de fábrica del engine (solo LADDER trae una; el resto usa su primera página). */
+export function engineMain(engine: EngineRef): readonly string[] | null {
+  return engine.type === 'ladder' ? LADDER_MAIN : null;
+}
+
+/** Ids de la página MAIN del sonido: la propia, la de fábrica del engine o ninguna. */
+export function mainIds(sound: Sound | undefined): readonly (string | null)[] | null {
+  if (!sound || sound.engine.type === 'empty') return null;
+  return sound.main ?? engineMain(sound.engine);
+}
+
+/**
+ * Páginas de la capa SONIDO. Con MAIN (spec §5.4), la primera página son esos 8
+ * parámetros (de cualquier página del engine); si el engine ya tenía una página MAIN
+ * (drums, sampler), pasa a llamarse como el engine.
+ */
 export function soundParamPages(sound: Sound | undefined): ParamPage<SoundParam>[] {
-  return paginate(soundParams(sound));
+  const all = soundParams(sound);
+  const pages = paginate(all);
+  const ids = mainIds(sound);
+  if (!sound || !ids) return pages;
+  const byId = new Map(all.map((p) => [p.id, p] as const));
+  const main: ParamPage<SoundParam> = {
+    name: 'MAIN',
+    params: Array.from({ length: ENCODERS_PER_PAGE }, (_, i) => {
+      const id = ids[i];
+      const spec = id ? byId.get(id) : undefined;
+      return spec && spec.target === 'engine' ? spec : null;
+    }),
+  };
+  const engineName = sound.engine.type.toUpperCase();
+  return [main, ...pages.map((pg) => (pg.name === 'MAIN' ? { ...pg, name: engineName } : pg))];
 }
 
 export function readParam(sound: Sound, p: SoundParam): number {

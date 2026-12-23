@@ -6,8 +6,8 @@ import type { ResampleBars, ResampleSource, ResampleStatus } from '../audio/resa
 import type { SharedProject } from '../persistence/share';
 
 export type InputMode = 'pad' | 'keys' | 'step';
-export type SeqView = 'grid' | 'roll' | 'song' | 'mix';
-export const SEQ_VIEWS: readonly SeqView[] = ['grid', 'roll', 'song', 'mix'];
+export type SeqView = 'grid' | 'roll' | 'song' | 'mix' | 'panel';
+export const SEQ_VIEWS: readonly SeqView[] = ['grid', 'roll', 'song', 'mix', 'panel'];
 export const INPUT_MODES: readonly InputMode[] = ['pad', 'keys', 'step'];
 
 /** Último parámetro tocado: el display lo muestra en grande durante ~1 s. */
@@ -73,6 +73,19 @@ type UiState = {
   resampleOpts: { source: ResampleSource; bars: ResampleBars };
   /** Proyecto que llegó por un link (`#p=…`), esperando que se confirme abrirlo. */
   shared: SharedProject | null;
+  /** `Mod+F`: el parámetro que se está por fijar en la MAIN propia (espera la ranura). */
+  mainAssign: { paramId: string; label: string } | null;
+  /** Vista a la que vuelve `Mod+E` desde PANEL. */
+  viewBeforePanel: SeqView;
+  /**
+   * Comparar (vista PANEL): qué lado suena (`preset` o tus cambios) y el otro guardado,
+   * para volver sin perder nada.
+   */
+  compare: {
+    soundId: string;
+    side: 'preset' | 'edits';
+    other: { params: Record<string, number>; main: (string | null)[] | null };
+  } | null;
   setMode: (mode: InputMode) => void;
   selectGroup: (index: number) => void;
   selectSound: (index: number) => void;
@@ -101,9 +114,13 @@ type UiState = {
   setResample: (s: ResampleStatus) => void;
   setResampleOpts: (o: Partial<{ source: ResampleSource; bars: ResampleBars }>) => void;
   setShared: (s: SharedProject | null) => void;
+  setMainAssign: (a: { paramId: string; label: string } | null) => void;
+  setViewBeforePanel: (v: SeqView) => void;
+  setCompare: (c: UiState['compare']) => void;
 };
 
-export type Modal = 'keymap' | 'settings' | 'export' | 'projects' | 'resample' | 'share';
+export type Modal =
+  'keymap' | 'settings' | 'export' | 'projects' | 'resample' | 'share' | 'savePreset';
 
 const clampIndex = (i: number, n: number) => Math.min(n - 1, Math.max(0, i));
 
@@ -138,6 +155,9 @@ export const useUi = create<UiState>()((set) => ({
   resample: { phase: 'idle', source: 'master', bars: 4, from: 0, to: 0, peaks: [] },
   resampleOpts: { source: 'master', bars: 4 },
   shared: null,
+  mainAssign: null,
+  viewBeforePanel: 'grid',
+  compare: null,
   setMode: (mode) => set({ mode }),
   selectGroup: (index) =>
     set({
@@ -186,4 +206,7 @@ export const useUi = create<UiState>()((set) => ({
   setResample: (resample) => set({ resample }),
   setResampleOpts: (o) => set((s) => ({ resampleOpts: { ...s.resampleOpts, ...o } })),
   setShared: (shared) => set({ shared, modal: shared ? 'share' : null }),
+  setMainAssign: (mainAssign) => set({ mainAssign, lastInteraction: now() }),
+  setViewBeforePanel: (viewBeforePanel) => set({ viewBeforePanel }),
+  setCompare: (compare) => set({ compare }),
 }));

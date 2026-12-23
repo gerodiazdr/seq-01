@@ -75,6 +75,8 @@ export const DEFAULT_KEYMAP: readonly KeyBinding[] = [
   g('fx.layer', 'Backquote'),
   g('fx.scope', 'Backquote', SHIFT),
   g('view.next', 'Backslash'),
+  g('view.panel', 'KeyE', MOD),
+  g('main.assign', 'KeyF', MOD),
   g('page.prev', 'ArrowLeft'),
   g('page.next', 'ArrowRight'),
   g('group.prev', 'BracketLeft'),
