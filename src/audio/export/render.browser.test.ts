@@ -84,4 +84,22 @@ describe('export offline', () => {
     expect(peak(stems[0]!.channels)).toBeGreaterThan(0.1);
     expect(peak(stems[1]!.channels)).toBeGreaterThan(0.05);
   }, 90000);
+
+  it('el breakdown sale con el drone de LADDER: en la mezcla, en su stem y reproducible', async () => {
+    const p = createDemoProject();
+    const target = { kind: 'scene', scene: 2 } as const;
+    // PUNCH (B), FM4 (C), EXTRAS (E) y LADDER (G).
+    expect(stemGroups(p, target)).toEqual([1, 2, 4, 6]);
+    const drone = await renderProject(p, target, { sampleRate: 44100, stem: 6, limiter: false });
+    // El drone arranca con 0,9 s de ataque: después del primer segundo ya suena.
+    const after = drone.channels[0]!.subarray(44100 * 1.5, 44100 * 3.5);
+    expect(peak([after])).toBeGreaterThan(0.02);
+    expect(drone.channels[0]!.every(Number.isFinite)).toBe(true);
+    // Dos renders del mismo stem dan lo mismo (el drift de LADDER usa una seed fija).
+    const again = await renderProject(p, target, { sampleRate: 44100, stem: 6, limiter: false });
+    let diff = 0;
+    for (let i = 0; i < drone.channels[0]!.length; i++)
+      diff = Math.max(diff, Math.abs(drone.channels[0]![i]! - again.channels[0]![i]!));
+    expect(diff).toBeLessThan(1e-5);
+  }, 90000);
 });
