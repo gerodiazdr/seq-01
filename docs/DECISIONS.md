@@ -326,3 +326,18 @@ El usuario pasó un spec v2 (SEQ-01, fases 0–10) que suma tira fija, ducking, 
   - **Samples:** los pads que tenían samples llegan vacíos y la preview lo avisa (el link no lleva audio).
   - **El hash:** se borra de la URL apenas se lee, así recargar no vuelve a preguntar. Un link pegado en la misma pestaña (`hashchange`) también abre la preview.
   - **Copiar:** el link se copia desde Proyectos, con el ícono de cadena de cada proyecto. Si pasa de 8 KB, se ofrece el `.seq01.json`; si el portapapeles no deja, aparece el link para copiarlo a mano.
+
+## Spec v3 · Fase 0 (delta)
+
+- **D-159 · Schema v3 y MAIN propia.** `Sound.main` guarda la página MAIN propia como 8 ranuras con ids de parámetro, nunca índices. El spec la tipa como `string[]`; acá es `(string | null)[]`, con `null` para una ranura vacía. Sin ninguna ranura usada queda `null`, que es la MAIN del engine.
+  - **Validación al cargar** (archivo, link o IndexedDB): solo quedan ids que existen en el schema del engine (los que ya no existen se vacían). Un id repetido se queda en la primera ranura.
+  - **LADDER:** todavía no tiene schema (llega en la Fase 8), así que por ahora acepta ids con forma válida.
+  - **Migración v2 → v3:** agrega `main: null` a cada sonido.
+- **D-160 · LADDER y presets propios en el modelo.** El engine `ladder` ya existe en el modelo: un sonido LADDER se guarda, se valida y viaja en el link, pero no suena hasta que llegue su worklet en la Fase 8. El tipo `UserPreset` está definido; su store de IndexedDB llega con la biblioteca en la Fase 8. El link lleva la MAIN propia y los sonidos LADDER; los presets de LADDER como base de los parámetros llegan con ellos.
+- **D-161 · Qué cambia de la v2 a la v3.** Solo cambian:
+  - los campos del modelo de arriba;
+  - el instrumento LADDER (§5.4) y su grupo G de fábrica;
+  - la vista PANEL, la MAIN propia con `Mod+F` y los presets propios (Fase 8);
+  - los puntos de falla 38–43.
+
+  Las fases 1–7 no necesitan cambios. Los FX en vivo y el resampleo siguen en `audio/live/` y `audio/resample.ts`: la estructura del spec (`perform/`, `capture/`) es una sugerencia. «Moog» se suma a las marcas que no pueden aparecer; no hay ninguna mención.

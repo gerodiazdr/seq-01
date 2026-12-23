@@ -2,30 +2,28 @@
 
 Documento para retomar el trabajo en una sesión nueva sin contexto. Se actualiza al cierre de cada fase.
 
-- **Spec:** el prompt de SEQ-01 v2, «groovebox web» (fases 0–10 en su §11, puntos de falla en la §12). Reemplazó al spec v1 (SEQ-O1, fases 0–9), que ya estaba implementado entero. La v2 se hizo como delta sobre la v1, fase por fase. El spec no está en el repo porque nombra marcas de terceros.
+- **Spec:** el prompt de SEQ-01 v3 (fases 0–10 en su §11, puntos de falla en la §12). Suma a la v2 el instrumento LADDER, la vista PANEL, la MAIN propia y los presets propios. Se implementa como delta sobre la v2, que ya estaba completa. El spec no está en el repo porque nombra marcas de terceros.
 - **Diseño:** `docs/design/` (copia del canvas «Pantallas de SEQ-01»; ver su README).
-- **Decisiones:** `docs/DECISIONS.md` (D-001…D-122 de la v1, D-123…D-158 de la v2) · **Teclado:** `docs/KEYMAP.md`.
-- **Modo de trabajo:** el usuario pidió seguir sin frenar hasta completar el spec. Solo se pide confirmación para las acciones hacia afuera (push, renombrar el repo, deploy). El deploy en Vercel lo hace el usuario.
+- **Decisiones:** `docs/DECISIONS.md` (D-001…D-122 de la v1, D-123…D-158 de la v2, D-159 en adelante de la v3) · **Teclado:** `docs/KEYMAP.md`.
+- **Modo de trabajo:** con la v3, el spec pide frenar al final de cada fase y esperar el OK del usuario antes de la siguiente. Solo se pide confirmación para las acciones hacia afuera (push, deploy). El deploy en Vercel lo hace el usuario.
 
 ## Estado
 
-Spec v2 completo el 2026-12-19. Cada fase cerró con typecheck, lint, formato y tests en verde (441 tests: unitarios en Node y de audio en Chrome) y `npm run build` OK. Cada commit se verificó solo, en un worktree aislado.
+| Fase (spec v3)                                                           | Estado                                                               |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| 0 · Scaffold y schema (v3: MAIN propia, LADDER, presets)                 | ✅ 2026-12-22                                                        |
+| 1–7 · Audio, drums, secuenciador, FM4, SUBTRACT, efectos, FX en vivo     | ✅ de la v2; la v3 no las cambia                                     |
+| 8 · LADDER, vista PANEL, MAIN propia, presets propios y editor de atajos | ⏳ próxima; el editor de atajos ya está hecho                        |
+| 9 · Escenas, song, proyectos, export, stems y link                       | ✅ de la v2; los presets de LADDER como base del link llegan en la 8 |
+| 10 · Pulido y deploy                                                     | ✅ de la v2; se repasa al cerrar la 8                                |
 
-| Fase (spec v2)                                     | Estado                                               |
-| -------------------------------------------------- | ---------------------------------------------------- |
-| 0 · Scaffold, schema v2 y migración desde v1       | ✅ 2026-12-18                                        |
-| 1 · Grafo completo (tira, ducking, suma, retornos) | ✅ 2026-12-18                                        |
-| 2 · Drums, PAD, tira, capa FX y 16 velocidades     | ✅ 2026-12-18                                        |
-| 3 · Polimetría, condiciones, fill y GENERAR        | ✅ 2026-12-18                                        |
-| 4 · KEYS: escalas, acordes y arpegiador            | ✅ 2026-12-18                                        |
-| 5 · Chop                                           | ✅ 2026-12-18                                        |
-| 6 · Ducking, página DUCK y vista MIX               | ✅ 2026-12-19                                        |
-| 7 · FX en vivo y resampleo                         | ✅ 2026-12-19                                        |
-| 8 · Editor de atajos con las teclas nuevas         | ✅ 2026-12-19 (verificado; no necesitó cambios)      |
-| 9 · Stems y link para compartir                    | ✅ 2026-12-19                                        |
-| 10 · Pulido, performance, navegadores y deploy     | ✅ 2026-12-19 (deploy en Vercel a cargo del usuario) |
+Repo público en GitHub: https://github.com/gerodiazdr/seq-01 (rama `main`). Cada commit pasa typecheck, lint, formato y tests, y se verifica solo en un worktree aislado.
 
-Repo público en GitHub: https://github.com/gerodiazdr/seq-01 (rama `main`), renombrado desde `seq-o1` el 2026-12-19 con el OK del usuario; GitHub redirige la URL vieja.
+### QA manual de la Fase 0 (v3)
+
+1. Abrir la app: el demo y los proyectos guardados abren igual que antes (se migran solos a la v3) y suenan igual.
+2. Proyectos: exportar un `.seq01.json`, importarlo y abrirlo; copiar el link de un proyecto y abrirlo en otra ventana.
+3. Nada cambia a la vista: la MAIN propia y LADDER se ven recién en la Fase 8.
 
 ## Cómo correrlo
 
@@ -191,6 +189,12 @@ Lo que pide cada fase del spec v2 (§11), para probar a mano en Chrome. Todo arr
 
 ## Próximo paso
 
-- El deploy en Vercel lo hace el usuario; con el repo conectado, cada push a `main` redeploya.
-- QA manual de la lista de arriba en Chrome y una pasada a mano en Safari real.
+- **Fase 8 de la v3, con el OK del usuario:**
+  - el worklet de LADDER (§5.4, puntos de falla 38–42) con sus 12 presets en el grupo G y el drone en la escena breakdown del demo;
+  - la vista PANEL para todos los engines;
+  - la MAIN propia con `Mod+F`;
+  - Comparar, Init y Guardar preset;
+  - la biblioteca de presets propios con `.seq01preset.json` (punto 43);
+  - las teclas nuevas (`Mod+E`, `Mod+F`, `\` con PANEL) en el mapa y el editor.
+- Después, repasar las fases 9 y 10 (el link con los presets de LADDER como base, performance con LADDER sonando, HANDOFF final).
 - Fuera de alcance (spec §13): parameter locks, MIDI, grabación desde el micrófono, compases distintos de 4/4, mobile.
