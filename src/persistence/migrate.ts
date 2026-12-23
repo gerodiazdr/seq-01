@@ -7,6 +7,7 @@
  * no es confiable (punto de falla 36) y nunca se asigna tal cual al estado.
  */
 import { isDrumModelId } from '../audio/engines/drums';
+import { engineSchema } from '../audio/engines/schema';
 import { isFxType } from '../audio/fx/defs';
 import {
   ARP_MODES,
@@ -17,6 +18,7 @@ import {
   defaultSend,
   DEFAULT_STRIP,
   GROUP_COUNT,
+  MAIN_SLOTS,
   MAX_INSERTS,
   MAX_PATTERN_BARS,
   MAX_SCENES,
@@ -32,6 +34,7 @@ import {
   type FxSlot,
   type Group,
   type KeysSettings,
+  type MainSlots,
   type NoteEvent,
   type Pattern,
   type Project,
@@ -71,6 +74,13 @@ export const MIGRATIONS: Record<number, (p: Raw) => Raw> = {
       }
     }
     p.keys ??= defaultKeys();
+    return p;
+  },
+  // v3: MAIN propia por sonido (null = la del engine). El engine LADDER no necesita
+  // migración: un proyecto viejo no lo usa.
+  2: (p) => {
+    for (const g of arr(p.groups).filter(isObj))
+      for (const s of arr(g.sounds).filter(isObj)) s.main ??= null;
     return p;
   },
 };
@@ -134,6 +144,7 @@ function engine(v: unknown): EngineRef {
         : { type: 'empty' };
     case 'fm4':
     case 'subtract':
+    case 'ladder':
       return { type: v.type, params: params(v.params) };
     case 'sampler':
       return typeof v.sampleId === 'string' && /^[a-f0-9]{8,128}$/.test(v.sampleId)
@@ -165,12 +176,32 @@ function duck(v: unknown): Duck | null {
   };
 }
 
+/**
+ * MAIN propia: 8 ranuras con ids que existan en el schema del engine (los que ya no
+ * existen se vacían). Un id repetido se queda en la primera ranura; sin ninguna, `null`.
+ */
+function main(v: unknown, e: EngineRef): MainSlots | null {
+  if (!Array.isArray(v)) return null;
+  const schema = engineSchema(e);
+  const known = schema ? new Set(schema.map((p) => p.id)) : null;
+  const seen = new Set<string>();
+  const slots = Array.from({ length: MAIN_SLOTS }, (_, i): string | null => {
+    const id: unknown = v[i];
+    if (typeof id !== 'string' || !/^[A-Za-z0-9_]{1,32}$/.test(id) || seen.has(id)) return null;
+    if (known && !known.has(id)) return null;
+    seen.add(id);
+    return id;
+  });
+  return slots.some((x) => x !== null) ? slots : null;
+}
+
 function sound(v: unknown): Sound {
   if (!isObj(v)) return createSound();
+  const eng = engine(v.engine);
   return {
     id: id(v.id),
     name: str(v.name, ''),
-    engine: engine(v.engine),
+    engine: eng,
     level: num(v.level, -60, 6, 0),
     pan: num(v.pan, -50, 50, 0),
     mute: bool(v.mute),
@@ -182,6 +213,7 @@ function sound(v: unknown): Sound {
     inserts: inserts(v.inserts),
     duck: duck(v.duck),
     rootNote: int(v.rootNote, 0, 127, 60),
+    main: main(v.main, eng),
   };
 }
 

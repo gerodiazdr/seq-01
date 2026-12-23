@@ -4,9 +4,7 @@
  * nivel van en la página TIRA de la capa FX. Encoders, display y atajos salen de acá.
  */
 import { getDrumModel, resolveDrumParams } from '../audio/engines/drums';
-import { FM4_PARAMS } from '../audio/engines/fm4/params';
-import { SUBTRACT_PARAMS } from '../audio/engines/subtract/params';
-import { SAMPLER_PARAMS } from '../audio/engines/sampler/params';
+import { engineSchema } from '../audio/engines/schema';
 import { clampParam, noteName, paginate, type ParamPage, type ParamSpec } from '../audio/params';
 import { stripFilter } from '../audio/strip';
 import type { Sound } from './projectModel';
@@ -128,16 +126,7 @@ export const TIRA_PARAMS: readonly SoundParam[] = [
 
 export function soundParams(sound: Sound | undefined): SoundParam[] {
   if (!sound || sound.engine.type === 'empty') return [];
-  const specs =
-    sound.engine.type === 'drum'
-      ? getDrumModel(sound.engine.model).params
-      : sound.engine.type === 'fm4'
-        ? FM4_PARAMS
-        : sound.engine.type === 'subtract'
-          ? SUBTRACT_PARAMS
-          : sound.engine.type === 'sampler'
-            ? SAMPLER_PARAMS
-            : [];
+  const specs = engineSchema(sound.engine) ?? [];
   const engine: SoundParam[] = specs.map((p) => ({ ...p, target: 'engine' as const }));
   // El sampler suma la página CHOP (sus ajustes viven en la UI, no en el sonido).
   return sound.engine.type === 'sampler'

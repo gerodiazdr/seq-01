@@ -12,6 +12,8 @@ export function engineLabel(sound: Sound): string {
       return `fm4 · algoritmo ${Math.round(sound.engine.params.algorithm ?? 1)}`;
     case 'subtract':
       return `subtract · ${(sound.engine.params.voices ?? 8) <= 1 ? 'mono' : 'poly'}`;
+    case 'ladder':
+      return 'ladder';
     case 'sampler':
       return `sampler · ${SAMPLER_MODES[Math.round(sound.engine.params.mode ?? 0)] ?? 'one-shot'} · root ${noteName(sound.rootNote)}`;
     default:

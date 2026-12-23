@@ -7,7 +7,7 @@ import { TICKS_PER_BAR } from '../audio/scheduler/timing';
 import { defaultFxParams } from '../audio/fx/defs';
 import { GROUP_IDS, groupColor } from '../ui/palette';
 
-export const PROJECT_SCHEMA_VERSION = 2;
+export const PROJECT_SCHEMA_VERSION = 3;
 export const GROUP_COUNT = 8;
 export const SOUNDS_PER_GROUP = 16;
 export const PATTERN_SLOTS = 16;
@@ -16,6 +16,8 @@ export const MAX_INSERTS = 3;
 export const MAX_PATTERN_BARS = 8;
 /** Tope de pasos de 1/16 de una fila (8 compases). */
 export const GRID_STEPS_MAX = 128;
+/** Ranuras de la página MAIN propia (una por encoder). */
+export const MAIN_SLOTS = 8;
 
 export type FxSlot = { type: string; bypass: boolean; params: Record<string, number> };
 
@@ -86,7 +88,14 @@ export type EngineRef =
   | { type: 'drum'; model: DrumModelId; params: Record<string, number> }
   | { type: 'fm4'; params: Record<string, number> }
   | { type: 'subtract'; params: Record<string, number> }
+  | { type: 'ladder'; params: Record<string, number> }
   | { type: 'sampler'; sampleId: string; params: Record<string, number> };
+
+/**
+ * Página MAIN propia (spec §3, §5.4): 8 ranuras con ids de parámetro, nunca índices.
+ * `null` en una ranura = vacía (D-159).
+ */
+export type MainSlots = (string | null)[];
 
 export type Sound = {
   id: string;
@@ -108,6 +117,8 @@ export type Sound = {
   duck: Duck | null;
   /** Nota MIDI en la que suena sin transponer (modo KEYS). */
   rootNote: number;
+  /** MAIN propia; `null` = la MAIN del engine. */
+  main: MainSlots | null;
 };
 
 export type NoteEvent = {
@@ -151,6 +162,18 @@ export type Group = {
 
 export type Scene = { id: string; name: string; patternByGroup: (number | null)[] };
 
+/** Preset propio: vive en IndexedDB, fuera del proyecto (spec §3, §10). */
+export type UserPreset = {
+  id: string;
+  name: string;
+  tags: string[];
+  createdAt: number;
+  engine: 'drum' | 'fm4' | 'subtract' | 'ladder';
+  model?: DrumModelId;
+  params: Record<string, number>;
+  main: MainSlots | null;
+};
+
 export type Project = {
   schemaVersion: number;
   id: string;
@@ -193,6 +216,7 @@ export function createSound(partial: Partial<Omit<Sound, 'id'>> = {}): Sound {
     inserts: [],
     duck: null,
     rootNote: 60,
+    main: null,
     ...partial,
   };
 }

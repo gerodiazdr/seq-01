@@ -13,6 +13,7 @@ function v1Project() {
     for (const s of g.sounds) {
       delete s.strip;
       delete s.duck;
+      delete s.main;
       if (s.engine.type === 'drum' && s.engine.model.startsWith('hat')) s.engine.model = 'hat';
     }
     for (const pat of g.patterns) {
@@ -49,6 +50,50 @@ describe('migraciones', () => {
     };
     expect(model(6)).toBe('hatClosed');
     expect(model(7)).toBe('hatOpen');
+  });
+
+  it('v2 → v3: la MAIN propia arranca en null y se valida contra el schema del engine', () => {
+    const p = JSON.parse(JSON.stringify(createDemoProject()));
+    p.schemaVersion = 2;
+    for (const g of p.groups) for (const s of g.sounds) delete s.main;
+    // Bajo FM (C4): ids que existen, uno que ya no, uno repetido, basura y de más.
+    p.groups[2].sounds[3].main = [
+      'cutoff',
+      'nope',
+      'algorithm',
+      'cutoff',
+      7,
+      null,
+      'reso',
+      'x y',
+      'aLevel',
+    ];
+    // Un sonido vacío no tiene parámetros: su MAIN no puede tener nada.
+    p.groups[5].sounds[0].main = ['cutoff'];
+    // LADDER todavía no tiene schema: se aceptan ids con forma válida.
+    p.groups[6].sounds[0] = {
+      ...p.groups[6].sounds[0],
+      name: 'bass',
+      engine: { type: 'ladder', params: { cutoff: 0.3, bogus: 'x' } },
+      main: ['cutoff', 'feedback', '../etc'],
+    };
+    const back = migrateProject(p);
+    expect(back.schemaVersion).toBe(PROJECT_SCHEMA_VERSION);
+    expect(back.groups[0]!.sounds[0]!.main).toBeNull();
+    expect(back.groups[2]!.sounds[3]!.main).toEqual([
+      'cutoff',
+      null,
+      'algorithm',
+      null,
+      null,
+      null,
+      'reso',
+      null,
+    ]);
+    expect(back.groups[5]!.sounds[0]!.main).toBeNull();
+    const ladder = back.groups[6]!.sounds[0]!;
+    expect(ladder.engine).toEqual({ type: 'ladder', params: { cutoff: 0.3 } });
+    expect(ladder.main).toEqual(['cutoff', 'feedback', null, null, null, null, null, null]);
   });
 
   it('completa campos que falten', () => {
