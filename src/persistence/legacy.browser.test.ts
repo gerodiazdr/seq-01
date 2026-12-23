@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createDemoProject } from '../presets/demo';
-import { dbGet } from './db';
+import { dbDelete, dbGet } from './db';
 import { importLegacyData } from './legacy';
 import { loadLastProject, type ProjectRecord } from './projects';
 
@@ -27,6 +27,8 @@ describe('datos del nombre anterior', () => {
   it('copia la base y las preferencias de seq-o1 una sola vez', async () => {
     localStorage.removeItem('seq-01:legacy-imported');
     localStorage.removeItem('seq-01:settings');
+    // Otros tests pueden haber dejado un último proyecto: el importador no lo pisa.
+    await dbDelete('meta', 'lastProject');
     localStorage.setItem('seq-o1:settings', JSON.stringify({ countIn: false }));
     const old = JSON.parse(JSON.stringify(createDemoProject()));
     old.schemaVersion = 1;
