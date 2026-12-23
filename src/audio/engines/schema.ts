@@ -6,10 +6,11 @@ import type { EngineRef } from '../../state/projectModel';
 import type { ParamSpec } from '../params';
 import { getDrumModel } from './drums';
 import { FM4_PARAMS } from './fm4/params';
+import { LADDER_PARAMS } from './ladder/params';
 import { SAMPLER_PARAMS } from './sampler/params';
 import { SUBTRACT_PARAMS } from './subtract/params';
 
-/** Parámetros del engine; `null` si todavía no tiene schema (LADDER llega en la Fase 8). */
+/** Parámetros del engine (los de un sonido vacío: ninguno). */
 export function engineSchema(e: EngineRef): readonly ParamSpec[] | null {
   switch (e.type) {
     case 'drum':
@@ -21,7 +22,7 @@ export function engineSchema(e: EngineRef): readonly ParamSpec[] | null {
     case 'sampler':
       return SAMPLER_PARAMS;
     case 'ladder':
-      return null;
+      return LADDER_PARAMS;
     default:
       return [];
   }

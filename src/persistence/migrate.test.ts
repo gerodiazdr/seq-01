@@ -70,12 +70,12 @@ describe('migraciones', () => {
     ];
     // Un sonido vacío no tiene parámetros: su MAIN no puede tener nada.
     p.groups[5].sounds[0].main = ['cutoff'];
-    // LADDER todavía no tiene schema: se aceptan ids con forma válida.
+    // LADDER valida contra su schema: los ids que no existen (o con otra forma) se vacían.
     p.groups[6].sounds[0] = {
       ...p.groups[6].sounds[0],
       name: 'bass',
       engine: { type: 'ladder', params: { cutoff: 0.3, bogus: 'x' } },
-      main: ['cutoff', 'feedback', '../etc'],
+      main: ['cutoff', 'feedback', '../etc', 'nope'],
     };
     const back = migrateProject(p);
     expect(back.schemaVersion).toBe(PROJECT_SCHEMA_VERSION);

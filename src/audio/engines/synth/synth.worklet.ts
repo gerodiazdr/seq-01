@@ -5,6 +5,7 @@
  * El mismo módulo registra el crusher, los FX en vivo y la captura del resampleo.
  */
 import { LiveCore, LiveQueue, type CoreFx } from '../../live/liveCore';
+import { LadderSynth } from '../ladder/core';
 import { Fm4Synth } from './fm4core';
 import { SubtractSynth } from './subcore';
 
@@ -139,6 +140,10 @@ registerProcessor(
 registerProcessor(
   'seq-01-subtract',
   makeProcessor((sr) => new SubtractSynth(sr)),
+);
+registerProcessor(
+  'seq-01-ladder',
+  makeProcessor((sr) => new LadderSynth(sr)),
 );
 
 /**
